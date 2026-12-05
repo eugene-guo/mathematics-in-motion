@@ -301,7 +301,7 @@ export const App: React.FC = () => {
             pushEvent(`AI → animate_graph_construction(${Math.round(targetProgress * 100)}%)`);
             return {
               ok: true,
-              summary: `Animating graph unspool to ${Math.round(targetProgress * 100)}%.`,
+              summary: `Animating dots onto time axis (${Math.round(targetProgress * 100)}%).`,
             };
           }
           case 'highlight_feature': {
@@ -613,6 +613,9 @@ export const App: React.FC = () => {
               }
               onSeekTime={(t) =>
                 setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
+              }
+              onJumpAndPause={(t) =>
+                setVisualState((prev) => ({ ...prev, currentTimeSec: t, isPlaying: false }))
               }
               onSetUnspoolProgress={(p) =>
                 setVisualState((prev) => ({ ...prev, unspoolProgress: p }))
