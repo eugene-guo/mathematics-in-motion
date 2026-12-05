@@ -1,0 +1,38 @@
+{
+  "picks": {
+    "predict-1": 1, "predict-2": 1, "predict-3": 2,
+    "capture-1": 1, "capture-2": 1, "capture-3": 2,
+    "project-1": 3, "project-2": 1, "project-3": 1,
+    "cluster-1": 1, "cluster-2": 1, "cluster-3": 3,
+    "construct-1": 3, "construct-2": 2, "construct-3": 3,
+    "explain-1": 3, "explain-2": 3, "explain-3": 2,
+    "experiment-1": 1, "experiment-2": 2, "experiment-3": 2,
+    "reflect-1": 3, "reflect-2": 1, "reflect-3": 3
+  },
+  "notes": {
+    "predict-1": "Takes the zigzag seriously and asks about corners without giving the answer. Take 2 ignores the zigzag.",
+    "predict-2": "Asks why. Takes 2 and 3 say \"spot on\", which confirms the guess before the class has tested it.",
+    "predict-3": "The only take that leaves the answer to the class. Takes 1 and 3 say the capsule stops climbing.",
+    "capture-1": "Closest to what the tracker does: points over a turn give the path and its radius.",
+    "capture-2": "A question rather than the answer.",
+    "capture-3": "Adds a true point: the time for one spin stays the same (the Large A sample keeps T = 2.0 s).",
+    "project-1": "Accurate, and it switches to the edge view with the height line. Take 1 compares it to a bouncing weight, which clashes with the Bounce module. Take 2 speaks a tool name aloud.",
+    "project-2": "Leaves the answer to the class. Take 2 gives it away.",
+    "project-3": "The shortest clean switch to the edge view.",
+    "cluster-1": "Gives the right reason (vertical speed falls to zero at the top) at a moderate length.",
+    "cluster-2": "The only accurate take. Take 2's swing analogy says fastest at the lowest point, which contradicts the point. Take 3 says the capsule sweeps across horizontally in the middle, which is wrong.",
+    "cluster-3": "Highlights the clusters, then asks what the spacing says about vertical speed.",
+    "construct-1": "Asks how fast the height changes near the top. Takes 1 and 2 say the capsule itself slows down, when only its vertical speed does.",
+    "construct-2": "Plays the build once. Take 1 restarts it three times and take 3 twice.",
+    "construct-3": "Asks whether the height changes quickly or slowly at the peak, the clearest wording.",
+    "explain-1": "Links zero vertical speed to zero slope and leaves the last step to the class.",
+    "explain-2": "Highlights the steepest point and asks why.",
+    "explain-3": "The footprints picture, clear and correct.",
+    "experiment-1": "Turns on 2x with the ghost and explains T = 2π/B. Take 3 is the more Socratic option. Take 2 repeats a sentence and says \"half the distance\".",
+    "experiment-2": "Switches to 3D and ends on a question.",
+    "experiment-3": "Accurate, and ends on a question for the class.",
+    "reflect-1": "Hands the reasoning back to the class. Take 1 shows LaTeX dollar signs in its words.",
+    "reflect-2": "A clear mapping of A, B and D.",
+    "reflect-3": "Puts up a challenge card about doubling the radius. Take 2 repeats its opening line."
+  }
+}
