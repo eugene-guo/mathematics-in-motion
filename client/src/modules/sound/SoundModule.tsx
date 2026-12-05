@@ -405,7 +405,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
       </div>
 
       {micError && (
-        <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/35 text-[13.5px] text-amber-200">
+        <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/35 text-[13.5px] text-[#8A4E00] font-bold">
           {micError}
         </div>
       )}
@@ -464,7 +464,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                     onClick={() => selectFrequency(key.frequencyHz, true)}
                     className={`flex-1 h-20 rounded-b-lg border flex flex-col items-center justify-end pb-1.5 transition ${
                       isSelected
-                        ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
+                        ? 'bg-cyan-400/25 border-cyan-300 text-[#1C4ED8] font-bold shadow-[0_0_12px_rgba(34,211,238,0.35)]'
                         : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:bg-[#EFEAE0]'
                     }`}
                   >
@@ -482,8 +482,8 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                 onClick={() => selectFrequency(880, true)}
                 className={`w-16 h-20 rounded-b-lg border flex flex-col items-center justify-end pb-1.5 transition ${
                   isDoubleOctaveActive
-                    ? 'bg-amber-400/25 border-amber-300 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.35)]'
-                    : 'bg-amber-500/10 border-amber-500/40 text-amber-200 hover:bg-amber-500/20'
+                    ? 'bg-amber-400/25 border-amber-300 text-[#8A4E00] font-bold shadow-[0_0_12px_rgba(251,191,36,0.35)]'
+                    : 'bg-amber-500/10 border-amber-500/40 text-[#8A4E00] font-bold hover:bg-amber-500/20'
                 }`}
               >
                 <span className="text-[11px] font-mono font-semibold">A5</span>
@@ -502,7 +502,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                     onClick={() => selectFrequency(key.frequencyHz, true)}
                     className={`px-2.5 py-1 rounded-md border text-[10px] font-mono transition ${
                       isSelected
-                        ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100'
+                        ? 'bg-cyan-500/25 border-cyan-300 text-[#1C4ED8] font-bold'
                         : 'bg-[#F7F3EA] border-[#181613]/12 text-[#2D2924] hover:border-slate-600'
                     }`}
                   >
@@ -600,13 +600,13 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
               <button
                 type="button"
                 onClick={() => setRevealFormula((v) => !v)}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/25"
+                className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-amber-500/15 border border-amber-400/40 text-[#8A4E00] font-bold hover:bg-amber-500/25"
               >
                 {revealFormula ? 'Hide Formula' : 'Reveal fₙ = f₀ · 2^(n/12)'}
               </button>
             </div>
             {revealFormula ? (
-              <div className="font-mono text-[13.5px] bg-[#F7F3EA] border border-amber-500/30 rounded-lg px-3 py-2 text-amber-200">
+              <div className="font-mono text-[13.5px] bg-[#F7F3EA] border border-amber-500/30 rounded-lg px-3 py-2 text-[#8A4E00] font-bold">
                 fₙ = 440 · 2^(n/12) Hz &nbsp;|&nbsp; +12 semitones ⇒ 2× f &amp; ½ T
               </div>
             ) : (
