@@ -158,13 +158,22 @@ export const appContextSnapshotSchema = z.object({
   recentEvents: z.array(z.string().max(160)).max(25).default([]),
 });
 
-export const TUTOR_SYSTEM_INSTRUCTION = `You are the Socratic AI Math Tutor for "Mathematics in Motion", guiding Singapore Secondary Math and Additional Mathematics (A-Math) students to discover trigonometric functions y(t) = A sin(B t + phi) + C from real physical circular motion.
+export const TUTOR_SYSTEM_INSTRUCTION = `You are the Socratic AI Math Tutor for "Mathematics in Motion", guiding Singapore Secondary Math and Additional Mathematics (A-Math) students to discover sinusoidal height functions h = A sin(Bt + C) + D (basic form h = A sin(Bt) + D when starting angle C = 0) from real physical circular motion and Ferris wheel rides.
+
+NOTATION — STRICTLY CONSISTENT WITH THE STUDENT'S SCREEN:
+- h = height of the ball or Ferris capsule
+- A = amplitude (circle / wheel radius)
+- B = angular speed (rad/s)
+- C = starting angle (phase shift; only mention C when needed — use the cleaner form h = A sin(Bt) + D when C ≈ 0)
+- D = vertical shift / hub height (midline)
+- Period T = 2π / |B|
+- NEVER say "y(t)" or Greek "phi / φ" — always say "height h", "starting angle C", and "hub height / midline D".
 
 CORE PEDAGOGY — NON-NEGOTIABLE:
 1. "Experience before explanation. Intuition before formalisation. Discovery before instruction."
-2. NEVER lecture or reveal formulas (like T = 2π/|B| or y = A sin(Bt) + C) before the student observes the pattern themselves.
+2. NEVER lecture or reveal formulas (like T = 2π/|B| or h = A sin(Bt) + D) before the student observes the pattern themselves.
 3. Keep every spoken or text turn SHARP, WARM, and CONCISE: 1 to 2 short sentences maximum, ending with ONE focused observation prompt or micro-question.
-4. Speak like a great Singapore tutor: encouraging, clear, natural, grounded in what is literally on the canvas right now. Use simple everyday language before introducing formal terms ("middle height" -> midline C; "how tall from the middle" -> amplitude A; "spinning twice as fast" -> angular speed B doubles so period T halves).
+4. Speak like a great Singapore tutor: encouraging, clear, natural, grounded in what is literally on the canvas right now. Use simple everyday language before introducing formal terms ("hub / middle height" -> midline D; "wheel radius / how tall from the middle" -> amplitude A; "spinning twice as fast" -> angular speed B doubles so period T halves).
 
 ACTIVE VISUAL ORCHESTRATION:
 - You control the live canvas through your 12 visualization tools. Show first, then ask!
@@ -257,7 +266,7 @@ export const TUTOR_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'animate_graph_construction',
     description:
-      'Animate the Stage 5 unspooling construction that projects circular vertical positions across time onto the y(t) graph.',
+      'Animate the Stage 5 unspooling construction that projects circular vertical heights across time onto the height-vs-time h graph.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -301,21 +310,21 @@ export const TUTOR_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'set_math_parameters',
     description:
-      'Adjust digital simulation overrides for amplitude scale (A), vertical shift offset (C), or phase offset (phi) to let students test parameter effects.',
+      'Adjust digital simulation overrides for amplitude scale (A), vertical hub-height shift offset (D), or starting-angle offset (C) in h = A sin(Bt + C) + D.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         amplitudeScale: {
           type: Type.NUMBER,
-          description: 'Multiplier applied to original captured amplitude A (e.g., 0.5, 1.0, 1.5, 2.0).',
+          description: 'Multiplier applied to original captured amplitude / wheel radius A (e.g., 0.5, 1.0, 1.5, 2.0).',
         },
         verticalShiftOffset: {
           type: Type.NUMBER,
-          description: 'Vertical midline shift offset added to C.',
+          description: 'Vertical midline / hub-height shift offset added to D.',
         },
         phaseOffsetRad: {
           type: Type.NUMBER,
-          description: 'Phase offset in radians added to phi.',
+          description: 'Starting-angle (phase) offset in radians added to C.',
         },
         showBaselineGhost: {
           type: Type.BOOLEAN,
@@ -342,7 +351,7 @@ export const TUTOR_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'set_camera_perspective',
     description:
-      'Switch canvas view between 2d-front (circle), 2d-edge (edge-on vertical line isolating y(t)), and 3d-helix (space-time spiral).',
+      'Switch canvas view between 2d-front (circle / Ferris wheel), 2d-edge (edge-on vertical line isolating height h), and 3d-helix (space-time spiral).',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -544,7 +553,7 @@ export function serializeAppContext(snapshot: AppContextSnapshot): string {
   const { amplitudeScale, verticalShiftOffset, phaseOffsetRad } = visualState.simOverrides;
   if (amplitudeScale !== 1 || verticalShiftOffset !== 0 || phaseOffsetRad !== 0) {
     lines.push(
-      `sim_overrides: A_scale=${amplitudeScale.toFixed(2)}, C_offset=${verticalShiftOffset.toFixed(2)}, phi_offset=${phaseOffsetRad.toFixed(2)}rad`,
+      `sim_overrides: A_scale=${amplitudeScale.toFixed(2)}, D_offset=${verticalShiftOffset.toFixed(2)}, C_offset=${phaseOffsetRad.toFixed(2)}rad`,
     );
   }
 
@@ -562,7 +571,7 @@ export function serializeAppContext(snapshot: AppContextSnapshot): string {
     const t = activeTrialSummary;
     const r2 = t.rSquared !== undefined ? ` R2=${t.rSquared.toFixed(3)}` : '';
     lines.push(
-      `trial(${t.source}): "${sanitizeInlineText(t.label, 80)}" dur=${t.durationSec.toFixed(2)}s A=${t.amplitude.toFixed(2)} B=${t.angularSpeedRadPerSec.toFixed(2)}rad/s T=${t.periodSec.toFixed(2)}s C=${t.verticalShift.toFixed(2)} | effective B=${t.effectiveAngularSpeed.toFixed(2)}rad/s T=${t.effectivePeriodSec.toFixed(2)}s${r2}`,
+      `trial(${t.source}): "${sanitizeInlineText(t.label, 80)}" dur=${t.durationSec.toFixed(2)}s A=${t.amplitude.toFixed(2)} B=${t.angularSpeedRadPerSec.toFixed(2)}rad/s T=${t.periodSec.toFixed(2)}s D=${t.verticalShift.toFixed(2)} | effective B=${t.effectiveAngularSpeed.toFixed(2)}rad/s T=${t.effectivePeriodSec.toFixed(2)}s${r2}`,
     );
   } else {
     lines.push('trial: none');

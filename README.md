@@ -9,12 +9,13 @@ Built for the **JustBuildLah! Gemini 4 Buildathon**, **Mathematics in Motion** i
 
 ## Why This Exists (Beyond a Chatbot or Generic Grapher)
 
-Most students learn $y(t) = A\sin(Bt + \varphi) + C$ as static symbols on a worksheet—leading to persistent misconceptions:
-- Assuming a rotating ball moves up and down at **constant vertical speed** (predicting a sharp zigzag / triangle wave instead of a smooth curve).
-- Confusing **angular speed $B$** with **amplitude $A$** or **period $T$**.
+Most students learn $h = A\sin(Bt + C) + D$ (or $h = A\sin(Bt) + D$) as static symbols on a worksheet—leading to persistent misconceptions:
+- Assuming a rotating ball or Ferris wheel capsule moves up and down at **constant vertical speed** (predicting a sharp zigzag / triangle wave instead of a smooth curve).
+- Confusing **angular speed $B$** with **amplitude $A$** (wheel radius) or **period $T$**.
+- Confusing **vertical hub height $D$** with **amplitude $A$**.
 - Failing to distinguish **angular displacement $\theta(t)$** from **elapsed time $t$**.
 
-**Mathematics in Motion** bridges physical intuition to formal algebra through **8 structured discovery stages** (`Rotation` core studio) plus **2 pluggable real-world physics modules** (`Bounce` and `Sound`).
+**Mathematics in Motion** bridges physical intuition to formal algebra through **8 structured discovery stages** (`Rotation` core studio, with a **Ferris Wheel / Singapore Flyer** mode in both 2D and 3D) plus pluggable real-world physics modules (`Bounce`, `Sound`, and `Flight` quadratic preview).
 
 ---
 
@@ -22,19 +23,20 @@ Most students learn $y(t) = A\sin(Bt + \varphi) + C$ as static symbols on a work
 
 | Stage | Name | Pedagogical Purpose & Interactive Mechanics |
 | :--- | :--- | :--- |
-| **1** | **Predict** | Student sketches their predicted height-vs-time $y(t)$ curve before seeing any data; classified live (`Sharp Zigzag`, `Smooth Curved Wave`, `Flat`, `Step`). |
-| **2** | **Capture** | Deterministic browser-native CV tracks a physical spinning ball (built for a **bright ball inside dark netting on a lanyard**) via click-to-calibrate HSV + $rg$-chromaticity, morphological closing, distance-transform core extraction, and Pratt algebraic circle fit—or instant demo presets (`standard`, `large_radius`, `shifted_up`, `fast_spin`). |
-| **3** | **Project** | Synchronised projection beam collapses 2D circular motion onto a 1D vertical number line, isolating $y(t)$. |
-| **4** | **Cluster** | Equal-time ($\Delta t = \text{const}$) strobe snapshots appear equidistant around the circle yet visibly **cluster near peaks/troughs** ($v_y \to 0$) and **spread near the midline** ($|v_y|$ max). |
-| **5** | **Construct** | Signature 60 fps **unspooling choreography** glides the vertical strobe dots horizontally onto the time axis $(t_i, y_i)$ at their exact heights, revealing the sine wave alongside the student's Stage 1 prediction. |
-| **6** | **Explain** | Interactive **tangent-slope gradient lens** scrubs along $y(t)$ while highlighting strobe spacing and $v_y$—proving visually why $v_y = 0 \implies \text{slope} = 0$ at extrema. |
-| **7** | **Experiment** | Manipulate speed $B$ (`0.5×`, `1×`, `2×`, `3×`) with a **1× Baseline Ghost Overlay**, adjust amplitude $A$ and vertical shift $C$, toggle `DEG`/`RAD` angular gauges, and switch between `2d-front`, `2d-edge` (1D slit), and an orbitable Three.js **`3d-helix`** whose side projection is the sine curve. All UI badges strictly distinguish `Measured`, `Fitted Model`, and `Simulated` data. |
-| **8** | **Reflect** | Synthesizes discovery milestones across **7 conceptual objectives** (`vertical_projection`, `dot_clustering`, `sine_curve_shape`, `amplitude_A`, `vertical_translation_C`, `angular_speed_vs_period`, `inverse_B_T_relationship`) with Gemini Socratic voice reflection. |
+| **1** | **Predict** | Student sketches their predicted height-vs-time $h$ curve before seeing any data; classified live (`Sharp Zigzag`, `Smooth Curved Wave`, `Flat`, `Step`). |
+| **2** | **Capture** | Deterministic browser-native CV tracks a physical spinning ball (built for a **bright ball inside dark netting on a lanyard**) via motion-first + lighting-invariant tracking and Pratt algebraic circle fit—or instant demo presets (`standard`, `large_radius`, `shifted_up`, `fast_spin`). |
+| **3** | **Project** | Synchronised projection beam collapses 2D circular / Ferris wheel motion onto a 1D vertical number line, isolating height $h$. |
+| **4** | **Cluster** | Equal-time ($\Delta t = \text{const}$) strobe snapshots appear equidistant around the circle yet visibly **cluster near peaks/troughs** ($v_h \to 0$) and **spread near the midline** ($|v_h|$ max). |
+| **5** | **Construct** | Signature 60 fps **unspooling choreography** glides the vertical strobe dots horizontally onto the time axis $(t_i, h_i)$ at their exact heights, revealing the sine wave alongside the student's Stage 1 prediction. |
+| **6** | **Explain** | Interactive **tangent-slope gradient lens** scrubs along $h$ while highlighting strobe spacing and vertical speed $v_h$—proving visually why $v_h = 0 \implies \text{slope} = 0$ at extrema. |
+| **7** | **Experiment** | Manipulate spin speed $B$ (`0.5×`, `1×`, `2×`, `3×`) with a **1× Baseline Ghost Overlay**, adjust amplitude/radius $A$ and hub height $D$ in $h = A\sin(Bt + C) + D$, toggle `DEG`/`RAD` angular gauges, and switch between `Geometry` / `Ferris Wheel` and `2d-front`, `2d-edge` (1D slit), and an orbitable Three.js **`3d-helix`** whose side projection is the sine curve. All UI indicators strictly distinguish `Measured`, `Fitted Model`, and `Simulated` data. |
+| **8** | **Reflect** | Synthesizes discovery milestones across **7 conceptual objectives** (vertical height projection, dot clustering, sine curve shape, amplitude $A$, hub height $D$, angular speed $B$ vs period $T$, and inverse law $T = 2\pi/|B|$) with Gemini Socratic voice reflection. |
 
 ### Extensible Expansion Modules (`client/src/modules/`)
 
 - **Mathematics in Bounce (`BounceModule`)**: Parabolic peak detection on ball-drop trajectories, successive height ratios $r_k = h_k / h_{k-1}$, energy loss $(1 - r)\times 100\%$, and geometric progression / exponential decay $h_n = h_0 \cdot r^n$.
-- **Mathematics in Sound (`SoundModule`)**: Real-time microphone YIN autocorrelation pitch detection + Web Audio synthesis, trigger-locked oscilloscope displaying $y(t) = A\sin(2\pi f t)$, and interactive `A4` (440 Hz) vs `A5` (880 Hz) octave comparison showing period $T = 1/f$ halving—mirroring $2\times$ speed $B$ in `Rotation`.
+- **Mathematics in Sound (`SoundModule`)**: Real-time microphone YIN autocorrelation pitch detection + Web Audio synthesis, trigger-locked oscilloscope displaying $h = A\sin(2\pi f t)$, and interactive `A4` (440 Hz) vs `A5` (880 Hz) octave comparison showing period $T = 1/f$ halving—mirroring $2\times$ speed $B$ in `Rotation`.
+- **Mathematics in Flight (`Flight` preview)**: Expansion preview connecting a thrown ball's parabolic path to quadratic equations $h = ax^2 + bx + c$, vertex, and axis of symmetry.
 
 ---
 

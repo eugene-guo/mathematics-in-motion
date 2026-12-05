@@ -104,46 +104,46 @@ export const MISCONCEPTION_CATALOG: Record<
       'Watch those equal-time strobe dots near the very top compared to the middle — if vertical speed were constant, would the dots bunch up like that?',
   },
   misc_midline_amplitude: {
-    label: 'Confusing vertical translation C (midline) with amplitude A',
+    label: 'Confusing vertical shift / hub height D with amplitude A',
     objectiveId: 'vertical_translation_C',
     instructions:
-      'Does the student think shifting the whole circle/wave up or down (changing C) changes the amplitude A or stretches the wave?',
-    trueDescription: 'Student thinks moving the circle higher changes amplitude or stretches the graph.',
-    falseDescription: 'Student distinguishes vertical shift C from amplitude A.',
+      'Does the student think shifting the whole circle/Ferris wheel hub up or down (changing D) changes the amplitude A or stretches the wave?',
+    trueDescription: 'Student thinks moving the wheel hub higher changes amplitude or stretches the graph.',
+    falseDescription: 'Student distinguishes vertical hub shift D from amplitude A.',
     suggestedTools: [
       { name: 'set_stage', args: { stage: 'experiment' } },
       { name: 'set_math_parameters', args: { verticalShiftOffset: 0.5, showBaselineGhost: true } },
       { name: 'highlight_feature', args: { kind: 'vertical-shift', annotation: 'Whole wave shifts up equally' } },
     ],
     guidingQuestion:
-      'Compare the distance from the midline to the peak before and after shifting up — did the wave stretch, or did every point just ride the same lift upwards?',
+      'Compare the distance from the hub midline D to the peak before and after shifting up — did the wave stretch, or did every point just ride the same lift upwards?',
   },
 };
 
 const OBJECTIVE_RUBRICS: Record<ConceptObjectiveId, { name: string; focus: string }> = {
   vertical_projection: {
-    name: 'Vertical Projection y(t)',
-    focus: 'Isolating only the vertical height y(t) of circular motion onto a vertical number line.',
+    name: 'Vertical Height Projection h',
+    focus: 'Isolating only the vertical height h of circular / Ferris wheel motion onto a vertical number line.',
   },
   dot_clustering: {
     name: 'Equal-Time Strobe Dot Clustering',
-    focus: 'Noticing that equal-time dots bunch closely near top/bottom extrema (vy ≈ 0) and spread widest at the midline (max |vy|).',
+    focus: 'Noticing that equal-time dots bunch closely near top/bottom extrema (vertical speed v_h ≈ 0) and spread widest at the midline (max |v_h|).',
   },
   sine_curve_shape: {
     name: 'Smooth Sine Curve Shape',
-    focus: 'Connecting varying vertical velocity / dot spacing to the curved, rounded peaks and steepest midline slope of a sine graph.',
+    focus: 'Connecting varying vertical velocity / dot spacing to the curved, rounded peaks and steepest midline slope of the height graph h.',
   },
   amplitude_A: {
-    name: 'Amplitude A',
-    focus: 'Connecting circle radius to half the peak-to-trough height (distance from midline to peak), independent of spin speed.',
+    name: 'Amplitude A (Wheel Radius)',
+    focus: 'Connecting circle / Ferris wheel radius to half the peak-to-trough height (distance from midline D to peak), independent of spin speed B.',
   },
   vertical_translation_C: {
-    name: 'Vertical Translation C',
-    focus: 'Connecting the height of the circle center to the midline vertical shift C without altering amplitude or period.',
+    name: 'Vertical Shift / Hub Height D',
+    focus: 'Connecting the height of the circle / Ferris wheel hub to the midline vertical shift D in h = A sin(Bt + C) + D without altering amplitude A or period T.',
   },
   angular_speed_vs_period: {
     name: 'Angular Speed B vs Period T',
-    focus: 'Understanding that faster spinning (larger B) compresses the graph horizontally so each revolution completes sooner while A and C stay unchanged.',
+    focus: 'Understanding that faster spinning (larger B) compresses the graph horizontally so each revolution completes sooner while A and D stay unchanged.',
   },
   inverse_B_T_relationship: {
     name: 'Inverse Relationship T = 2π / |B|',
@@ -250,14 +250,14 @@ export function buildDecisionQuestions(): Record<string, Decisions.Question> {
     instructions:
       'Choose the most appropriate LearningStage to be in for the next tutoring step given the current stage and student response.',
     criteria: {
-      predict: 'Student should predict y(t) shape before seeing motion.',
-      capture: 'Student should capture or load circular ball motion.',
-      project: 'Isolate vertical height y(t) on a vertical number line.',
+      predict: 'Student should predict height-vs-time h shape before seeing motion.',
+      capture: 'Student should capture or load circular ball / Ferris wheel motion.',
+      project: 'Isolate vertical height h on a vertical number line.',
       cluster: 'Inspect equal-time strobe dot clustering at extrema vs midpoint.',
-      construct: 'Unspool vertical motion onto time axis to form the sine curve.',
-      explain: 'Connect dot spacing and vertical velocity dy/dt to curve slope/gradient.',
-      experiment: 'Manipulate A, B (playback speed), and C with baseline ghost overlays.',
-      reflect: 'Synthesize y(t) = A sin(Bt + phi) + C and inverse B-T relationship.',
+      construct: 'Unspool vertical height onto time axis to form the sine curve.',
+      explain: 'Connect dot spacing and vertical speed v_h to curve slope/gradient.',
+      experiment: 'Manipulate A (radius), B (spin speed), and D (hub height) with baseline ghost overlays.',
+      reflect: 'Synthesize h = A sin(Bt + C) + D (basic form h = A sin(Bt) + D) and inverse B-T relationship.',
     },
   };
 
@@ -596,7 +596,7 @@ export function runOfflineAssessment(req: AssessmentRequest, latencyMs = 1): Ass
 
   if (
     !hasAmplitudeNegation &&
-    /(shift|move up|higher center|vertical shift|c\b).*(stretch|bigger amplitude|taller amplitude|changes a)/.test(
+    /(shift|move up|higher center|hub height|vertical shift|\bd\b).*(stretch|bigger amplitude|taller amplitude|changes a)/.test(
       text,
     )
   ) {
@@ -662,11 +662,11 @@ export function runOfflineAssessment(req: AssessmentRequest, latencyMs = 1): Ass
     };
   }
 
-  if (/(midline|center height|shifts? up|shifts? down|moves? everything).*(c\b|vertical|translation|same height|same amplitude)/.test(text)) {
+  if (/(midline|center height|hub height|shifts? up|shifts? down|moves? everything).*(\bd\b|vertical|translation|same height|same amplitude)/.test(text)) {
     updatedAssessments.vertical_translation_C = {
       objectiveId: 'vertical_translation_C',
       signal: 'developing',
-      evidenceSummary: `Student described midline vertical shift C: "${req.utterance.trim().slice(0, 120)}"`,
+      evidenceSummary: `Student described midline / hub-height vertical shift D: "${req.utterance.trim().slice(0, 120)}"`,
       detectedMisconceptions: [],
       updatedAtIso: nowIso,
     };
