@@ -229,9 +229,8 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       // ──────────────────────────────────────────────────────────────────
       // 3. ARCHITECTURAL FERRIS WHEEL / GEOMETRIC ORBIT
       // ──────────────────────────────────────────────────────────────────
-      // Clockwise Ferris / Demo convention: θ=0 at 9 o'clock, rising CW (9->12->3->6) with positive h = A sin(Bt+C) + D
-      // Real live webcam captures preserve their physical measured x direction!
-      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
+      // Always clockwise convention: θ=0 at 9 o'clock, rising CW (9->12->3->6) with positive h = A sin(Bt+C) + D
+      const cwSign = -1;
       const ballX = circleCx + cwSign * motion.x * pxPerUnit * xScaleFactor;
       const ballY = yToPx(motion.y);
 

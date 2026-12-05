@@ -1143,7 +1143,17 @@ export function buildCapturedTrialFromPoints(
     samples = smoothMotionSamplesZeroPhase(samples, options.verticalShiftUnits ?? 0, winRadius);
   }
 
-  const fittedModel = fitSineModel(samples);
+  const rawFittedModel = fitSineModel(samples);
+  // For live webcam captures, normalize angular speed positive & phase = 0 so every real
+  // recorded spin starts cleanly at (0, 0) rising clockwise (9 -> 12 o'clock) with the
+  // student's exact measured amplitude A and period T = 2π/|B|.
+  const fittedModel: SineModelParams = options.id.startsWith('webcam-')
+    ? {
+        ...rawFittedModel,
+        angularSpeed: Math.abs(rawFittedModel.angularSpeed),
+        phase: 0,
+      }
+    : rawFittedModel;
   const rawDurationSec =
     samples.length >= 2 ? samples[samples.length - 1].t - samples[0].t : 0;
 

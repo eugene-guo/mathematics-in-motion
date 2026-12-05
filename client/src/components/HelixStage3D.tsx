@@ -184,7 +184,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
       disposeGroup(ferrisWheelGroup);
       disposeGroup(ferrisLegGroup);
 
-      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
+      const cwSign = -1;
       const worldScale = 1.15 / Math.max(0.5, eff.baseline.amplitude);
       const rScaled = eff.amplitude * worldScale;
       const cyScaled = eff.verticalShift * worldScale;
@@ -340,7 +340,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
 
       const { trial: tr, visualState: vs, visualThemeMode: mode } = stateRef.current;
       const eff = getEffectiveModel(tr, vs);
-      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
+      const cwSign = -1;
       const worldScale = 1.15 / Math.max(0.5, eff.baseline.amplitude);
       const m = evaluateMotionAtTime(tr, vs, vs.currentTimeSec);
       const z = tToZ(vs.currentTimeSec, tr.durationSec);
