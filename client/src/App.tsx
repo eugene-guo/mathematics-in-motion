@@ -33,8 +33,7 @@ import { AngularHudOverlay } from './components/AngularHudOverlay';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ReflectView } from './components/ReflectView';
 import { TutorDock } from './components/TutorDock';
-import { FlightPreviewSheet } from './components/FlightPreviewSheet';
-import { BounceModule, SoundModule } from './modules';
+import { FlightModule, BounceModule, SoundModule } from './modules';
 import type { GeminiLiveAudioClient } from './ai/liveAudioClient';
 
 declare global {
@@ -509,7 +508,9 @@ export const App: React.FC = () => {
             <SoundModule />
           </div>
         ) : activeModule === 'flight' ? (
-          <FlightPreviewSheet onReturnToRotation={() => setActiveModule('rotation')} />
+          <div className="h-full w-full overflow-y-auto atelier-paper">
+            <FlightModule />
+          </div>
         ) : visualState.stage === 'predict' ? (
           <PredictCanvas
             points={studentPrediction}
