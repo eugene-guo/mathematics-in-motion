@@ -45,21 +45,21 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
         : 'Measured';
 
   return (
-    <header className="shrink-0 h-[62px] px-6 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#181613]/15 flex items-center justify-between gap-4 z-30">
+    <header className="shrink-0 h-[62px] px-5 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#181613]/15 flex items-center justify-between gap-3 z-30">
       {/* Left: Editorial Wordmark + Borderless Module Text Tabs */}
-      <div className="flex items-center gap-5 shrink-0">
+      <div className="flex items-center gap-3.5 shrink-0">
         <button
           onClick={() => onSelectModule('rotation')}
-          className="text-left group flex items-baseline gap-2 cursor-pointer"
+          className="text-left group flex items-baseline gap-1.5 cursor-pointer"
         >
-          <span className="font-serif-editorial text-[26px] leading-none tracking-[-0.01em] text-[#181613]">
+          <span className="font-serif-editorial text-[23px] leading-none tracking-[-0.01em] text-[#181613]">
             Mathematics <em className="italic text-[#E63B2E]">in</em> Motion
           </span>
         </button>
 
         <span className="h-4 w-px bg-[#181613]/20 hidden md:inline-block" />
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {(
             [
               { id: 'rotation', label: 'Rotation' },
@@ -73,7 +73,7 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
               <button
                 key={m.id}
                 onClick={() => onSelectModule(m.id)}
-                className={`relative py-1 text-[13.5px] tracking-[0.01em] transition flex items-center gap-1.5 cursor-pointer ${
+                className={`relative py-1 text-[13px] tracking-[0.01em] transition flex items-center gap-1 cursor-pointer ${
                   active
                     ? 'font-bold text-[#181613]'
                     : 'font-semibold text-[#4A453E] hover:text-[#181613]'
@@ -81,7 +81,7 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
               >
                 <span>{m.label}</span>
                 {'soon' in m && m.soon && (
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#E63B2E]">
+                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#E63B2E]">
                     Soon
                   </span>
                 )}
@@ -96,11 +96,11 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
         </div>
       </div>
 
-      {/* Center: High-Contrast Numbered Editorial Stage Rail (01 Predict ... 08 Reflect) */}
+      {/* Center: High-Contrast Numbered Editorial Stage Rail (01 Predict ... 08 Reflect — zero clipping!) */}
       {activeModule === 'rotation' ? (
         <nav
           aria-label="Learning stages"
-          className="hidden xl:flex items-center gap-4 overflow-x-auto"
+          className="hidden xl:flex items-center gap-2.5"
         >
           {STAGES.map((stage) => {
             const active = stage.id === currentStage;
@@ -108,14 +108,14 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
               <button
                 key={stage.id}
                 onClick={() => onSelectStage(stage.id)}
-                className={`relative py-1 text-[13px] transition whitespace-nowrap flex items-baseline gap-1 cursor-pointer ${
+                className={`relative py-1 text-[12.5px] transition whitespace-nowrap flex items-baseline gap-1 cursor-pointer ${
                   active
                     ? 'font-bold text-[#181613]'
                     : 'font-semibold text-[#4A453E] hover:text-[#181613]'
                 }`}
               >
                 <span
-                  className={`font-mono text-[11px] font-bold ${
+                  className={`font-mono text-[10.5px] font-bold ${
                     active ? 'text-[#E63B2E]' : 'text-[#4A453E]'
                   }`}
                 >

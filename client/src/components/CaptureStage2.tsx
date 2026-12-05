@@ -19,6 +19,7 @@ import {
   COLOR_PRESETS,
   type ColorPresetId,
   type ColorTarget,
+  type TrackingMode,
 } from '../engine/tracker';
 import { buildCapturedTrialFromPoints } from '../engine/mathEngine';
 import { DEMO_TRIAL_SPECS, type DemoTrialPresetId } from '../engine/demoTrials';
@@ -48,6 +49,10 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   onAdvanceToProject,
 }) => {
   const [mode, setMode] = useState<'demo' | 'webcam'>('demo');
+  const [trackingMode, setTrackingMode] = useState<TrackingMode>('hybrid');
+  const [showVisionMask, setShowVisionMask] = useState(false);
+  const showVisionMaskRef = useRef(false);
+  showVisionMaskRef.current = showVisionMask;
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<ColorPresetId>('neon-green');
   const [activeColor, setActiveColor] = useState<ColorTarget>(COLOR_PRESETS['neon-green']);
@@ -66,8 +71,10 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
       gridHeight: 240,
       target: COLOR_PRESETS['neon-green'],
       morphCloseRadius: 2,
+      trackingMode: 'hybrid',
     })
   );
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastFrameRef = useRef<ImageData | null>(null);
   const trailRef = useRef<Array<{ nx: number; ny: number }>>([]);
   const recordingRef = useRef<{
@@ -92,6 +99,12 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
     procCanvas.height = 240;
     procCanvasRef.current = procCanvas;
     const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = 320;
+    maskCanvas.height = 240;
+    maskCanvasRef.current = maskCanvas;
+    const maskCtx = maskCanvas.getContext('2d');
 
     const startCamera = async () => {
       try {
@@ -201,6 +214,19 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             dCtx.scale(-1, 1);
             dCtx.drawImage(video, -w, 0, w, h);
             dCtx.restore();
+
+            // Optional diagnostic Vision Mask overlay (shows color/motion/hybrid pixels live!)
+            if (showVisionMaskRef.current && maskCtx) {
+              const maskData = trackerRef.current.getLastMaskOverlay();
+              if (maskData && maskData.length === 320 * 240 * 4) {
+                const img = new ImageData(new Uint8ClampedArray(maskData), 320, 240);
+                maskCtx.putImageData(img, 0, 0);
+                dCtx.save();
+                dCtx.globalAlpha = 0.65;
+                dCtx.drawImage(maskCanvas, 0, 0, w, h);
+                dCtx.restore();
+              }
+            }
 
             if (trailRef.current.length > 2) {
               dCtx.strokeStyle = '#1C4ED8';
@@ -409,13 +435,54 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           <div className="lg:col-span-4 lg:border-l border-[#181613]/12 lg:pl-7 flex flex-col justify-between gap-6">
             <div className="flex flex-col gap-5">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0D8A65]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0D8A65]">
                   Optical Sensing · Netted Ball Ready
                 </div>
-                <p className="mt-1.5 text-[12.5px] text-[#6E685F] leading-relaxed">
-                  Click your ball directly in the video to calibrate colour, or select a preset
-                  below. Dark mesh lines are bridged automatically.
+
+                {/* Borderless Tracking Mode Switcher: Hybrid (Auto) | Motion Lock | Colour */}
+                <div className="mt-2.5 flex items-center gap-3 text-[13px]">
+                  {(
+                    [
+                      { id: 'hybrid', label: 'Hybrid (Auto)' },
+                      { id: 'motion', label: 'Motion Lock' },
+                      { id: 'color', label: 'Colour' },
+                    ] as const
+                  ).map((tm) => (
+                    <button
+                      key={tm.id}
+                      onClick={() => {
+                        setTrackingMode(tm.id);
+                        trackerRef.current.setTrackingMode(tm.id);
+                        trailRef.current = [];
+                      }}
+                      className={`pb-0.5 transition cursor-pointer ${
+                        trackingMode === tm.id
+                          ? 'font-bold text-[#181613] border-b-2 border-[#E63B2E]'
+                          : 'font-semibold text-[#4A453E] hover:text-[#181613]'
+                      }`}
+                    >
+                      {tm.label}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="mt-2 text-[13px] text-[#3A352F] leading-relaxed">
+                  Motion Lock tracks any spinning object under stage lighting with zero colour
+                  calibration.
                 </p>
+
+                <div className="mt-2.5">
+                  <button
+                    onClick={() => setShowVisionMask((v) => !v)}
+                    className={`font-mono text-[12px] font-bold pb-0.5 transition cursor-pointer ${
+                      showVisionMask
+                        ? 'text-[#1C4ED8] border-b-2 border-[#1C4ED8]'
+                        : 'text-[#4A453E] hover:text-[#181613]'
+                    }`}
+                  >
+                    {showVisionMask ? '● Vision Mask: ON' : '○ Vision Mask: OFF'}
+                  </button>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-3 border-t border-[#181613]/12 pt-4">
