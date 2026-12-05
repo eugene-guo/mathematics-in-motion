@@ -338,4 +338,47 @@ describe('demoTrials - 4 Reproducible Presets', () => {
       1,
     );
   });
+
+  it('rejects stray radial outlier spikes (>0.35*R) and adapts strobe density to >=12 dots/rev on fast 2 rev/s hand spins', () => {
+    // Fast ~2 rev/s real hand spin (T = 0.5s, B = 4*pi rad/s) at 30fps with stray walk-back/glitch outliers
+    const raw = makeCircularRawPoints({
+      cx: 0.5,
+      cy: 0.55,
+      radius: 0.24,
+      omega: Math.PI * 4, // T = 0.50 s
+      phase: 0.1,
+      durationSec: 2.0,
+      fps: 30,
+      noiseSigma: 0.004,
+      seed: 2026,
+    });
+
+    // Inject high-confidence stray radial spikes (e.g. walk-back / jacket glitch > 0.35*R)
+    raw[3] = { ...raw[3], nx: 0.12, ny: 0.15, confidence: 0.85 };
+    raw[20] = { ...raw[20], nx: 0.92, ny: 0.88, confidence: 0.82 };
+    raw[45] = { ...raw[45], nx: 0.5, ny: 0.55, confidence: 0.78 }; // right at center!
+
+    const trial = buildCapturedTrialFromPoints(raw, {
+      id: 'fast-real-spin-outliers',
+      label: 'Fast Hand Spin with Outliers',
+      targetRadiusUnits: 10,
+      strobeIntervalSec: 1 / 12, // Would only give 6 dots/rev without adaptive period/12 scaling!
+    });
+
+    // Outliers rejected -> high circle quality, accurate sine recovery, and smooth zero-jump playback!
+    expect(trial.circleFit.quality).toBeGreaterThan(0.88);
+    expect(trial.fittedModel.period).toBeCloseTo(0.5, 1);
+    expect(trial.fittedModel.rSquared).toBeGreaterThan(0.97);
+    expect(trial.durationSec).toBeGreaterThanOrEqual(3.0);
+
+    // Verify zero-jump smooth playback along the fitted motion
+    for (let i = 1; i < trial.samples.length; i++) {
+      const stepY = Math.abs(trial.samples[i].y - trial.samples[i - 1].y);
+      expect(stepY).toBeLessThan(3.0);
+    }
+
+    // Adaptive strobe density yields ~12 dots/rev across the clean playback window
+    const strobeCount = trial.samples.filter((s) => s.isStrobe).length;
+    expect(strobeCount).toBeGreaterThanOrEqual(36);
+  });
 });

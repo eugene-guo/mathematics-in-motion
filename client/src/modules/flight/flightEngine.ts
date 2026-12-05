@@ -523,27 +523,79 @@ export function buildFlightTrialFromPoints(
   const n = arcPts.length;
   const t0 = n > 0 ? arcPts[0].t : 0;
 
-  const samples: FlightSample[] = arcPts.map((p) => ({
+  let rawSamples: FlightSample[] = arcPts.map((p) => ({
     t: p.t - t0,
     x: p.nx * frameWidthCm,
     h: (1 - p.ny) * frameHeightCm, // Invert image Y so upwards height is positive!
     vh: 0,
   }));
 
-  // Compute local vertical velocity v_h = dh/dt via central differences
-  for (let i = 0; i < n; i++) {
-    const prev = Math.max(0, i - 1);
-    const next = Math.min(n - 1, i + 1);
-    const dt = samples[next].t - samples[prev].t;
-    samples[i].vh = dt > 1e-5 ? (samples[next].h - samples[prev].h) / dt : 0;
+  // Pass 1: initial quadratic fit on extracted arc
+  let spatialFit = fitQuadratic1D(
+    rawSamples.map((s) => s.x),
+    rawSamples.map((s) => s.h),
+    'fitted',
+  );
+
+  // Pass 2: trim strictly to the contiguous airborne parabolic inlier segment
+  // (drops pre-release / post-catch jumps whose vertical residual exceeds 18% of arc height)
+  if (options.trimToArc !== false && rawSamples.length >= 8 && spatialFit.a < -1e-6) {
+    const minH = Math.min(...rawSamples.map((s) => s.h));
+    const arcHeight = Math.max(15, spatialFit.vertexH - minH);
+    const maxVertErr = 0.18 * arcHeight;
+
+    const isInlier = rawSamples.map(
+      (s) => Math.abs(s.h - evaluateQuadratic(spatialFit, s.x)) <= maxVertErr,
+    );
+
+    // Find peak index inside rawSamples and keep longest contiguous inlier run containing (or nearest) peak
+    let peakIdx = 0;
+    for (let i = 1; i < rawSamples.length; i++) {
+      if (rawSamples[i].h > rawSamples[peakIdx].h) peakIdx = i;
+    }
+
+    let bestStart = 0;
+    let bestEnd = -1;
+    let curStart = -1;
+    for (let i = 0; i <= rawSamples.length; i++) {
+      if (i < rawSamples.length && isInlier[i]) {
+        if (curStart === -1) curStart = i;
+      } else if (curStart !== -1) {
+        const curEnd = i - 1;
+        const containsPeak = curStart <= peakIdx && peakIdx <= curEnd;
+        const bestContainsPeak = bestStart <= peakIdx && peakIdx <= bestEnd;
+        const curLen = curEnd - curStart + 1;
+        const bestLen = bestEnd - bestStart + 1;
+        if (
+          (containsPeak && !bestContainsPeak) ||
+          (containsPeak === bestContainsPeak && curLen > bestLen)
+        ) {
+          bestStart = curStart;
+          bestEnd = curEnd;
+        }
+        curStart = -1;
+      }
+    }
+
+    if (bestEnd - bestStart + 1 >= 5 && bestEnd - bestStart + 1 < rawSamples.length) {
+      const baseT = rawSamples[bestStart].t;
+      rawSamples = rawSamples.slice(bestStart, bestEnd + 1).map((s) => ({
+        ...s,
+        t: s.t - baseT,
+      }));
+      spatialFit = fitQuadratic1D(
+        rawSamples.map((s) => s.x),
+        rawSamples.map((s) => s.h),
+        'fitted',
+      );
+    }
   }
 
-  const xs = samples.map((s) => s.x);
-  const ts = samples.map((s) => s.t);
-  const hs = samples.map((s) => s.h);
-
-  const spatialFit = fitQuadratic1D(xs, hs, 'fitted');
-  const rawTimeFit = fitQuadratic1D(ts, hs, 'fitted');
+  const rawTimeFit = fitQuadratic1D(
+    rawSamples.map((s) => s.t),
+    rawSamples.map((s) => s.h),
+    'fitted',
+  );
   const timeFit: TimeQuadraticFit = {
     aT: rawTimeFit.a,
     bT: rawTimeFit.b,
@@ -554,14 +606,44 @@ export function buildFlightTrialFromPoints(
     rSquared: rawTimeFit.rSquared,
   };
 
+  const xStart = rawSamples.length > 0 ? rawSamples[0].x : 0;
+  const xEnd = rawSamples.length > 0 ? rawSamples[rawSamples.length - 1].x : frameWidthCm;
+  const xMinCm = rawSamples.length > 0 ? Math.min(...rawSamples.map((s) => s.x)) : 0;
+  const xMaxCm = rawSamples.length > 0 ? Math.max(...rawSamples.map((s) => s.x)) : frameWidthCm;
+  const durationSec =
+    rawSamples.length >= 2
+      ? Math.max(0.25, rawSamples[rawSamples.length - 1].t - rawSamples[0].t)
+      : 0;
+
+  // Smooth airborne resampling along the student's fitted parabola h(x) = ax^2 + bx + c
+  // so replayed ball & equal-time strobe dots glide smoothly with zero before/after jumpiness!
+  let samples: FlightSample[];
+  if (rawSamples.length >= 5 && Number.isFinite(spatialFit.a) && durationSec > 0.05) {
+    const smoothSteps = Math.max(48, Math.round(durationSec * 60));
+    const vx = (xEnd - xStart) / durationSec;
+    samples = new Array(smoothSteps + 1);
+    for (let i = 0; i <= smoothSteps; i++) {
+      const frac = i / smoothSteps;
+      const t = frac * durationSec;
+      const x = xStart + frac * (xEnd - xStart);
+      const h = evaluateQuadratic(spatialFit, x);
+      const vh = (2 * spatialFit.a * x + spatialFit.b) * vx;
+      samples[i] = { t, x, h, vh };
+    }
+  } else {
+    samples = rawSamples;
+    for (let i = 0; i < samples.length; i++) {
+      const prev = Math.max(0, i - 1);
+      const next = Math.min(samples.length - 1, i + 1);
+      const dt = samples[next].t - samples[prev].t;
+      samples[i].vh = dt > 1e-5 ? (samples[next].h - samples[prev].h) / dt : 0;
+    }
+  }
+
   const secondDiffs = selectFlightStrobesAndSecondDiffs(
     samples,
     options.targetStrobeCount ?? 11,
   );
-
-  const xMinCm = xs.length > 0 ? Math.min(...xs) : 0;
-  const xMaxCm = xs.length > 0 ? Math.max(...xs) : frameWidthCm;
-  const durationSec = n >= 2 ? samples[n - 1].t - samples[0].t : 0;
 
   return {
     id: options.id,
@@ -569,7 +651,7 @@ export function buildFlightTrialFromPoints(
     label: options.label,
     description:
       options.description ??
-      'Captured ball throw reconstructed as a quadratic trajectory h(x) = ax² + bx + c.',
+      'Captured ball throw reconstructed as a smooth airborne parabola h(x) = ax² + bx + c.',
     source: options.source ?? 'measured',
     durationSec,
     xMinCm,

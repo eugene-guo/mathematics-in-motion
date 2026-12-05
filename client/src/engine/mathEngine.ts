@@ -67,6 +67,15 @@ export interface BuildTrialOptions extends ReconstructMotionOptions {
   source?: DataSourceKind;
   unitLabel?: string;
   createdAtIso?: string;
+  /** Override 3-point phase-preserving smoothing (default: auto-enabled on noisy captures) */
+  smoothSamples?: boolean;
+  /** Maximum fractional radial deviation |r - R| / R to keep during inlier refinement (default 0.35) */
+  radialOutlierTolerance?: number;
+  /**
+   * Resample playback trajectory smoothly along the fitted real motion (A, B, phi, C)
+   * to eliminate pre/post-spin jumpiness on live webcam recordings (default: true for non-demo captures).
+   */
+  resampleSmoothPlayback?: boolean;
 }
 
 /**
@@ -998,25 +1007,193 @@ export function createSimulatedTrial(
 }
 
 /**
+ * Apply a zero-phase 3-point weighted moving average [0.2, 0.6, 0.2] to interior (x, y)
+ * samples (preserving endpoints and phase) and recompute consistent unwrapped angleRad,
+ * omegaRadPerSec, and vy so live webcam captures project smoothly onto Stages 3-4.
+ */
+function smoothMotionSamplesZeroPhase(
+  samples: ProcessedMotionSample[],
+  verticalShift: number,
+  windowRadius: number,
+): ProcessedMotionSample[] {
+  const n = samples.length;
+  if (n < 5) return samples;
+
+  const times = new Float64Array(n);
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const unwrapped = new Float64Array(n);
+
+  for (let i = 0; i < n; i++) {
+    times[i] = samples[i].t;
+    if (i === 0 || i === n - 1) {
+      xs[i] = samples[i].x;
+      ys[i] = samples[i].y;
+    } else {
+      xs[i] = 0.2 * samples[i - 1].x + 0.6 * samples[i].x + 0.2 * samples[i + 1].x;
+      ys[i] = 0.2 * samples[i - 1].y + 0.6 * samples[i].y + 0.2 * samples[i + 1].y;
+    }
+  }
+
+  let prevWrapped = 0;
+  for (let i = 0; i < n; i++) {
+    const wrapped = Math.atan2(ys[i] - verticalShift, xs[i]);
+    if (i === 0) {
+      unwrapped[0] = Object.is(wrapped, -0) ? 0 : wrapped;
+    } else {
+      unwrapped[i] = unwrapped[i - 1] + wrapAngleDelta(wrapped - prevWrapped);
+    }
+    prevWrapped = wrapped;
+  }
+
+  const omegas = computeLocalSlopes(times, unwrapped, windowRadius);
+  const vys = computeLocalSlopes(times, ys, windowRadius);
+
+  return samples.map((s, i) => ({
+    ...s,
+    x: xs[i],
+    y: ys[i],
+    angleRad: unwrapped[i],
+    omegaRadPerSec: omegas[i],
+    vy: vys[i],
+  }));
+}
+
+/**
  * End-to-end reconstruction pipeline: RawTrackingPoint[] -> CapturedTrial.
+ * Includes:
+ * 1. Iterative radial-inlier outlier rejection (drops stray walk-back / dark-jacket spikes > 0.35*R)
+ * 2. Phase-preserving 3-point weighted smoothing on noisy captures for crisp Stage 3/4 projection
+ * 3. Adaptive equal-time strobe sampling (~12 dots/rev minimum even on fast T ~ 0.5s hand spins)
  */
 export function buildCapturedTrialFromPoints(
   points: readonly RawTrackingPoint[],
   options: BuildTrialOptions,
 ): CapturedTrial {
-  const circleFit = fitCircle(points, {
-    minConfidence: options.minConfidence,
-    aspectRatio: options.aspectRatio,
+  const minConf = options.minConfidence ?? 0.35;
+  const aspectRatio = options.aspectRatio ?? 1.0;
+  const radialTol = options.radialOutlierTolerance ?? 0.35;
+
+  const valid = points.filter(
+    (p) => p.confidence >= minConf && Number.isFinite(p.t) && Number.isFinite(p.nx) && Number.isFinite(p.ny),
+  );
+
+  // Pass 1: initial circle fit
+  let workingPoints: readonly RawTrackingPoint[] = valid;
+  let circleFit = fitCircle(workingPoints, {
+    minConfidence: minConf,
+    aspectRatio,
   });
 
-  const samples = reconstructMotion(points, circleFit, options);
+  // Pass 2: iterative radial-inlier refinement dropping stray spikes > 0.35 * R
+  if (circleFit.radius > 1e-4 && valid.length >= 10) {
+    const maxRadialErr = radialTol * circleFit.radius;
+    let inliers = valid.filter((p) => {
+      const dist = Math.hypot((p.nx - circleFit.cx) * aspectRatio, p.ny - circleFit.cy);
+      return Math.abs(dist - circleFit.radius) <= maxRadialErr;
+    });
+
+    // Trim leading/trailing stationary pre-spin / post-spin frames where angular step is tiny
+    if (inliers.length >= 12) {
+      const angles = inliers.map((p) =>
+        Math.atan2(-(p.ny - circleFit.cy), (p.nx - circleFit.cx) * aspectRatio),
+      );
+      let firstMoving = 0;
+      while (
+        firstMoving + 1 < inliers.length - 8 &&
+        Math.abs(wrapAngleDelta(angles[firstMoving + 1] - angles[firstMoving])) < 0.025
+      ) {
+        firstMoving++;
+      }
+      let lastMoving = inliers.length - 1;
+      while (
+        lastMoving - 1 > firstMoving + 8 &&
+        Math.abs(wrapAngleDelta(angles[lastMoving] - angles[lastMoving - 1])) < 0.025
+      ) {
+        lastMoving--;
+      }
+      if (lastMoving - firstMoving + 1 >= 8) {
+        inliers = inliers.slice(firstMoving, lastMoving + 1);
+      }
+    }
+
+    if (inliers.length >= Math.max(8, Math.floor(valid.length * 0.4)) && inliers.length < valid.length) {
+      workingPoints = inliers;
+      circleFit = fitCircle(workingPoints, {
+        minConfidence: minConf,
+        aspectRatio,
+      });
+    }
+  }
+
+  let samples = reconstructMotion(workingPoints, circleFit, {
+    ...options,
+    strobeIntervalSec: undefined, // Applied after sine fit so fast spins get >= 12 dots/rev
+  });
+
+  // Lightweight zero-phase 3-point smoothing when measurement jitter is present (or forced)
+  const relResidual =
+    circleFit.radius > 1e-6 ? circleFit.rmsResidual / circleFit.radius : 0;
+  const shouldSmooth =
+    options.smoothSamples === true ||
+    (options.smoothSamples !== false && relResidual > 0.005);
+
+  if (shouldSmooth && samples.length >= 5) {
+    const winRadius = options.derivativeWindowRadius ?? (samples.length >= 7 ? 2 : 1);
+    samples = smoothMotionSamplesZeroPhase(samples, options.verticalShiftUnits ?? 0, winRadius);
+  }
+
   const fittedModel = fitSineModel(samples);
-  const durationSec =
+  const rawDurationSec =
     samples.length >= 2 ? samples[samples.length - 1].t - samples[0].t : 0;
+
+  // Adaptive equal-time strobe interval: ensure fast hand spins (e.g. T ~ 0.5s)
+  // always get ~12 crisp equal-time dots per revolution rather than <8 sparse dots.
+  let effectiveStrobeInterval = options.strobeIntervalSec;
+  if (fittedModel.period > 0.15) {
+    if (
+      effectiveStrobeInterval === undefined ||
+      !(effectiveStrobeInterval > 0) ||
+      effectiveStrobeInterval > fittedModel.period / 8
+    ) {
+      effectiveStrobeInterval = fittedModel.period / 12;
+    }
+  }
+
+  // Smooth reconstructed playback for live captures: evaluate clean 60Hz trajectory
+  // directly from the student's fitted real motion (A, B, phi, C) over a clean window
+  // so Stages 3-7 replay smoothly with zero before/after jumpiness.
+  const shouldResampleSmooth =
+    options.resampleSmoothPlayback ?? (!options.id.startsWith('demo-') && fittedModel.amplitude > 1e-4 && Math.abs(fittedModel.angularSpeed) > 1e-3);
+
+  let durationSec = rawDurationSec;
+  if (shouldResampleSmooth && fittedModel.period > 0.1) {
+    durationSec = Math.min(6.0, Math.max(rawDurationSec, 2 * fittedModel.period, 3.0));
+    samples = generateSimulatedSamples(
+      fittedModel,
+      durationSec,
+      60,
+      effectiveStrobeInterval,
+    );
+  } else if (
+    effectiveStrobeInterval !== undefined &&
+    effectiveStrobeInterval > 0 &&
+    samples.length > 0
+  ) {
+    const strobeSet = new Set(selectStrobeIndices(samples, effectiveStrobeInterval));
+    for (let i = 0; i < samples.length; i++) {
+      samples[i].isStrobe = strobeSet.has(i);
+    }
+  }
+
+  const trackedNote =
+    !options.id.startsWith('demo-') && !options.label.includes('tracked')
+      ? `${options.label} (${workingPoints.length} tracked frames)`
+      : options.label;
 
   return {
     id: options.id,
-    label: options.label,
+    label: trackedNote,
     source: options.source ?? 'measured',
     createdAtIso: options.createdAtIso ?? new Date().toISOString(),
     durationSec,
