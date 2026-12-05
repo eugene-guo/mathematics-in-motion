@@ -343,36 +343,48 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
 
   return (
     <div className="flex flex-col gap-4 text-[#181613]">
-      {/* Header Bar */}
-      <div className="studio-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Live-Microphone-First Editorial Header Bar */}
+      <div className="px-6 py-4 border-b border-[#181613]/15 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-semibold tracking-tight text-[#181613]">
-              Mathematics in Sound
+          <div className="flex items-center gap-3">
+            <h2 className="font-serif-editorial text-[28px] leading-none text-[#181613]">
+              Mathematics in <em className="italic text-[#1C4ED8]">Sound</em>
             </h2>
             <span
-              className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold border ${
-                isMicActive
-                  ? 'bg-emerald-500/15 text-[#0D8A65] border-emerald-400/40'
-                  : 'bg-violet-500/15 text-[#7C3AED] border-violet-400/40'
+              className={`font-mono text-[12px] font-bold ${
+                isMicActive ? 'text-[#0D8A65]' : 'text-[#7C3AED]'
               }`}
             >
-              {isMicActive ? 'LIVE MIC · MEASURED' : 'SYNTH · SIMULATED'}
+              ● {isMicActive ? 'LIVE MIC · MEASURED' : 'READY FOR LIVE MIC'}
             </span>
           </div>
-          <p className="text-[13.5px] text-[#2D2924] mt-0.5">
-            Acoustic sine waves h = A sin(2πft), inverse period T = 1/f &amp; exponential octave ratios
+          <p className="text-[14px] font-medium text-[#2D2924] mt-1">
+            Whistle, hum, or sing into your microphone to see live acoustic waves h = A sin(2πft) &amp; period T = 1/f
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void toggleMic()}
+            className={`px-5 py-2 rounded-full text-[14.5px] font-bold transition cursor-pointer ${
+              isMicActive
+                ? 'bg-[#E63B2E] text-[#F7F3EA] shadow-[0_0_0_4px_rgba(230,59,46,0.2)]'
+                : 'bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA]'
+            }`}
+          >
+            {isMicActive ? '● Stop Live Mic' : 'Start Live Mic — Whistle, Hum, or Sing'}
+          </button>
+
+          <span className="h-5 w-px bg-[#181613]/20 hidden sm:inline-block" />
+
           <button
             type="button"
             onClick={compareOctaveA4A5}
-            className={`px-3 py-1.5 rounded-lg text-[13.5px] font-medium border transition ${
+            className={`text-[14px] font-bold pb-0.5 transition cursor-pointer ${
               isDoubleOctaveActive
-                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613] hover:border-amber-400/50'
+                ? 'text-[#D98A00] border-b-2 border-[#D98A00]'
+                : 'text-[#1C4ED8] hover:text-[#181613]'
             }`}
           >
             {isDoubleOctaveActive ? 'A5 880 Hz (2× A4)' : 'Compare A4 ↔ A5 (2× f)'}
@@ -381,25 +393,13 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
           <button
             type="button"
             onClick={toggleAudio}
-            className={`px-3 py-1.5 rounded-lg text-[13.5px] font-medium border transition ${
+            className={`text-[14px] font-bold pb-0.5 transition cursor-pointer ${
               isAudioOn
-                ? 'bg-cyan-500/20 border-cyan-400/60 text-[#1C4ED8]'
-                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:border-cyan-400/50'
+                ? 'text-[#0D8A65] border-b-2 border-[#0D8A65]'
+                : 'text-[#2D2924] hover:text-[#181613]'
             }`}
           >
             {isAudioOn ? 'Tone: ON' : 'Play Tone'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void toggleMic()}
-            className={`px-3 py-1.5 rounded-lg text-[13.5px] font-medium border transition ${
-              isMicActive
-                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
-                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:border-emerald-400/50'
-            }`}
-          >
-            {isMicActive ? 'Stop Mic Pitch' : 'Live Mic Pitch'}
           </button>
         </div>
       </div>
