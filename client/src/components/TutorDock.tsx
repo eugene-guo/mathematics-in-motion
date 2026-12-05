@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Send, X, PhoneOff } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Mic, MicOff, Send, X, Radio } from 'lucide-react';
 import type {
   AppControlAPI,
   ConceptObjectiveId,
+  LearningStage,
   ObjectiveAssessment,
   TutorToolCall,
 } from '../../../shared/contracts';
@@ -20,6 +21,7 @@ interface TutorMessage {
 
 interface TutorDockProps {
   open: boolean;
+  currentStage: LearningStage;
   onToggleOpen: () => void;
   api: AppControlAPI;
   liveClientRef: React.MutableRefObject<GeminiLiveAudioClient | null>;
@@ -33,11 +35,75 @@ interface TutorDockProps {
   onToolToast: (summary: string) => void;
 }
 
-const QUICK_PROMPTS = [
-  'Why do dots cluster at the top?',
-  'Why does the period halve when B doubles?',
-  'Show me in 3D!',
-];
+const STAGE_STARTERS: Record<
+  LearningStage,
+  { cue: string; prompts: string[] }
+> = {
+  predict: {
+    cue: 'Talk out your intuition before or while sketching — why do you think height h takes that shape?',
+    prompts: [
+      'I think height h rises in a sharp zigzag',
+      'I think it curves smoothly at the top',
+      'What happens to vertical speed at the peak?',
+    ],
+  },
+  capture: {
+    cue: 'Spin your ball or watch the wheel — notice how steady the rotation speed stays around the circle.',
+    prompts: [
+      'How does the tracker fit a circle?',
+      'What stays constant while spinning?',
+      'Switch to the Large A demo spin',
+    ],
+  },
+  project: {
+    cue: 'Follow the red projection beam from the capsule to the vertical height line.',
+    prompts: [
+      'Why does circular motion become 1D up-and-down?',
+      'Where is the capsule moving fastest vertically?',
+      'Show me the 2D Edge view',
+    ],
+  },
+  cluster: {
+    cue: 'Look at the equal-time strobe dots on the wheel vs on the vertical line — what pattern jumps out?',
+    prompts: [
+      'Why do dots cluster at the top?',
+      'Why are dots spread out in the middle?',
+      'Highlight extrema clustering',
+    ],
+  },
+  construct: {
+    cue: 'Compare your Stage 1 sketch against the unspooled sine wave — where did intuition differ?',
+    prompts: [
+      'Why is the real graph curved instead of zigzag?',
+      'Replay the unspooling animation',
+      'Why do dots cluster at the top?',
+    ],
+  },
+  explain: {
+    cue: 'Scrub the slope lens along the wave — link vertical speed v_h to steepness dh/dt.',
+    prompts: [
+      'Why is the slope zero at the peak?',
+      'Where is the wave steepest?',
+      'How does dot spacing prove the slope?',
+    ],
+  },
+  experiment: {
+    cue: 'Ask me to double spin speed B, lift hub height D, or switch to the 3D Ferris Wheel Helix!',
+    prompts: [
+      'Why does the period halve when B doubles?',
+      'Show me in 3D!',
+      'What does changing hub height D do?',
+    ],
+  },
+  reflect: {
+    cue: 'Hold Spacebar and explain h = A sin(Bt + C) + D in your own words!',
+    prompts: [
+      'Explain why T = 2π / |B|',
+      'How do A, B, and D map to the Ferris wheel?',
+      'Check my conceptual mastery',
+    ],
+  },
+};
 
 const DEMO_TOOL_SHORTCUTS: Array<{ label: string; call: TutorToolCall }> = [
   {
@@ -82,6 +148,7 @@ function formatToolActionSummary(call: TutorToolCall): string {
 
 export const TutorDock: React.FC<TutorDockProps> = ({
   open,
+  currentStage,
   onToggleOpen,
   api,
   liveClientRef,
@@ -94,7 +161,8 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 }) => {
   const [serverMode, setServerMode] = useState<'live' | 'demo' | 'offline'>('demo');
   const [liveState, setLiveState] = useState<LiveConnectionState>('disconnected');
-  const [micMuted, setMicMuted] = useState(false);
+  const [isHoldingTalk, setIsHoldingTalk] = useState(false);
+  const [handsFree, setHandsFree] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -103,12 +171,17 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     {
       id: 'welcome',
       role: 'tutor',
-      text: 'Observe the Ferris capsule as it rises and falls. Ask me anything by voice or text — I can also adjust the wheel speed, unspool the dots, or switch to 3D with you.',
+      text: 'Hold Spacebar anytime to talk out your thinking — I’ll listen, reply by voice, and drive the Ferris wheel or graph with you.',
       provider: 'Socratic Guide',
     },
   ]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const handsFreeRef = useRef(false);
+  handsFreeRef.current = handsFree;
+  const liveStateRef = useRef<LiveConnectionState>('disconnected');
+  liveStateRef.current = liveState;
+  const connectingRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -172,7 +245,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
             {
               id: `err-${Date.now()}`,
               role: 'tutor',
-              text: `Voice note: ${err.message}. You can continue using text prompts below.`,
+              text: `Voice note: ${err.message}. You can also use text prompts below.`,
             },
           ]);
         },
@@ -191,38 +264,93 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     }
   }, [messages, open]);
 
-  useEffect(() => {
-    if (open && pendingPrompt) {
-      const promptToSend = pendingPrompt;
-      onConsumePendingPrompt?.();
-      void handleSendText(promptToSend);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, pendingPrompt]);
-
-  const handleToggleVoice = async () => {
+  const ensureVoiceConnected = useCallback(async () => {
     const client = liveClientRef.current;
-    if (!client) return;
-    if (liveState === 'connected' || liveState === 'speaking' || liveState === 'connecting') {
-      await client.disconnect();
-      setMicMuted(false);
-      return;
+    if (!client) return false;
+    if (liveStateRef.current === 'connected' || liveStateRef.current === 'speaking') {
+      return true;
     }
+    if (connectingRef.current) return false;
+    connectingRef.current = true;
     try {
       await client.connect();
       await client.startMicrophone();
-      client.sendContextUpdate({ note: 'Student opened Live Voice session.' });
+      client.sendContextUpdate({ note: 'Student activated Gemini Voice session.' });
+      return true;
     } catch (err) {
       setMessages((prev) => [
         ...prev,
         {
           id: `v-err-${Date.now()}`,
           role: 'tutor',
-          text: `Could not start Live Voice (${err instanceof Error ? err.message : 'server offline'}). Try the prompts below.`,
+          text: `Voice connection note (${err instanceof Error ? err.message : 'offline'}). Tap any prompt below to chat!`,
         },
       ]);
+      return false;
+    } finally {
+      connectingRef.current = false;
     }
-  };
+  }, [liveClientRef]);
+
+  const startPushToTalk = useCallback(async () => {
+    setIsHoldingTalk(true);
+    const ok = await ensureVoiceConnected();
+    if (ok) {
+      liveClientRef.current?.setMicMuted(false);
+    }
+  }, [ensureVoiceConnected, liveClientRef]);
+
+  const stopPushToTalk = useCallback(() => {
+    setIsHoldingTalk(false);
+    if (!handsFreeRef.current) {
+      liveClientRef.current?.setMicMuted(true);
+    }
+  }, [liveClientRef]);
+
+  const handleToggleHandsFree = useCallback(async () => {
+    const client = liveClientRef.current;
+    if (!client) return;
+    if (handsFree) {
+      setHandsFree(false);
+      client.setMicMuted(true);
+    } else {
+      setHandsFree(true);
+      const ok = await ensureVoiceConnected();
+      if (ok) {
+        client.setMicMuted(false);
+      } else {
+        setHandsFree(false);
+      }
+    }
+  }, [ensureVoiceConnected, handsFree, liveClientRef]);
+
+  // Global Hold-Spacebar-to-Talk across ALL 8 stages!
+  useEffect(() => {
+    const isEditable = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || isEditable(e.target)) return;
+      e.preventDefault();
+      void startPushToTalk();
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || isEditable(e.target)) return;
+      e.preventDefault();
+      stopPushToTalk();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [startPushToTalk, stopPushToTalk]);
 
   const handleSendText = async (overrideText?: string) => {
     const text = (overrideText ?? inputText).trim();
@@ -269,7 +397,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     } catch {
       const lower = text.toLowerCase();
       let reply =
-        'Look closely at how the capsule’s vertical motion slows near the top and bottom even while the wheel rotates steadily. What happens to the strobe spacing?';
+        'Great instinct — test it on the Ferris wheel! Notice how the capsule’s vertical speed v_h changes near the top vs the middle.';
       let localCall: TutorToolCall | null = null;
 
       if (lower.includes('cluster') || lower.includes('top') || lower.includes('dot')) {
@@ -293,6 +421,9 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         reply =
           'Switching to the 3D Ferris Wheel Helix. Orbit from Front (Wheel) to Side (Sine Wall) to see how a sine wave is literally circular motion extruded through time.';
         localCall = { name: 'set_camera_perspective', args: { perspective: '3d-helix' } };
+      } else if (lower.includes('unspool') || lower.includes('replay')) {
+        reply = 'Replaying the unspooling choreography — watch each strobe dot keep its exact height h!';
+        localCall = { name: 'animate_graph_construction', args: { targetProgress: 1, durationMs: 2000 } };
       }
 
       if (localCall) {
@@ -310,30 +441,40 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (open && pendingPrompt) {
+      const promptToSend = pendingPrompt;
+      onConsumePendingPrompt?.();
+      void handleSendText(promptToSend);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingPrompt]);
+
   if (!open) return null;
 
   const isVoiceActive = liveState === 'connected' || liveState === 'speaking';
+  const isListeningNow = isHoldingTalk || (handsFree && isVoiceActive);
+  const stageStarter = STAGE_STARTERS[currentStage];
 
   return (
-    <aside className="fixed top-[62px] right-0 bottom-0 w-[356px] z-40 bg-[#FBF9F4]/98 backdrop-blur-lg border-l border-[#181613]/15 flex flex-col">
+    <aside className="w-[348px] xl:w-[368px] shrink-0 h-full bg-[#FBF9F4] border-l border-[#181613]/15 flex flex-col z-20">
       {/* Editorial Header */}
-      <div className="px-6 py-4 border-b border-[#181613]/12 flex items-center justify-between">
+      <div className="px-5 py-3.5 border-b border-[#181613]/12 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          {/* Organic Riso-Ink Audio Ripple Orb */}
           <div className="relative w-8 h-8 flex items-center justify-center">
-            {liveState === 'speaking' && (
-              <span className="absolute inset-0 rounded-full bg-[#E63B2E]/25 animate-ping" />
+            {(liveState === 'speaking' || isListeningNow) && (
+              <span className="absolute inset-0 rounded-full bg-[#E63B2E]/28 animate-ping" />
             )}
             <span
               className={`w-6 h-6 rounded-full transition-transform duration-150 ${
-                liveState === 'speaking'
+                isListeningNow
                   ? 'bg-[#E63B2E] scale-110'
-                  : isVoiceActive
-                    ? 'bg-[#0D8A65]'
+                  : liveState === 'speaking'
+                    ? 'bg-[#0D8A65] scale-105'
                     : 'bg-[#181613]'
               }`}
               style={
-                isVoiceActive
+                isListeningNow
                   ? { transform: `scale(${1 + Math.min(0.35, micLevel * 2.5)})` }
                   : undefined
               }
@@ -342,9 +483,9 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
           <div className="leading-tight">
             <div className="font-serif-editorial text-[24px] text-[#181613] leading-none">
-              Gemini <em className="italic text-[#E63B2E]">Tutor</em>
+              Gemini <em className="italic text-[#E63B2E]">Companion</em>
             </div>
-            <div className="mt-1 font-mono text-[11.5px] font-semibold text-[#3A352F] flex items-center gap-2">
+            <div className="mt-1 font-mono text-[11.5px] font-bold text-[#2D2924] flex items-center gap-2">
               <span className={serverMode === 'live' ? 'text-[#0D8A65]' : 'text-[#D98A00]'}>
                 ● {serverMode === 'live' ? 'LIVE 4' : 'DEMO'}
               </span>
@@ -358,66 +499,65 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
         <button
           onClick={onToggleOpen}
-          className="p-1 text-[#3A352F] hover:text-[#181613] transition cursor-pointer"
-          title="Collapse Tutor Dock"
+          className="p-1 text-[#2D2924] hover:text-[#181613] transition cursor-pointer"
+          title="Collapse Tutor Rail"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Minimal Voice Action Row */}
-      <div className="px-6 py-3 border-b border-[#181613]/12 flex items-center justify-between gap-3">
+      {/* Hold Spacebar to Talk + Hands-Free Control Bar */}
+      <div className="px-5 py-3 border-b border-[#181613]/12 flex flex-col gap-2">
         <button
-          onClick={handleToggleVoice}
-          className={`flex-1 py-2.5 px-4 rounded-full text-[13.5px] font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
-            isVoiceActive
-              ? 'bg-[#E63B2E] text-[#FBF9F4]'
+          onPointerDown={() => void startPushToTalk()}
+          onPointerUp={stopPushToTalk}
+          onPointerLeave={() => {
+            if (isHoldingTalk) stopPushToTalk();
+          }}
+          className={`w-full py-2.5 px-4 rounded-full text-[14.5px] font-bold flex items-center justify-center gap-2 transition select-none cursor-pointer ${
+            isListeningNow
+              ? 'bg-[#E63B2E] text-[#FBF9F4] shadow-[0_0_0_4px_rgba(230,59,46,0.2)]'
               : 'bg-[#181613] hover:bg-[#E63B2E] text-[#FBF9F4]'
           }`}
         >
-          {isVoiceActive ? (
+          {isListeningNow ? (
             <>
-              <PhoneOff className="w-4 h-4" />
-              End Voice ({liveState})
+              <Mic className="w-4 h-4 animate-pulse" />
+              {handsFree ? 'Listening (Hands-Free)' : 'Listening — Release Spacebar'}
             </>
           ) : (
             <>
               <Mic className="w-4 h-4" />
-              {liveState === 'connecting' ? 'Connecting...' : 'Start Voice Session'}
+              Hold [Space] to Talk
             </>
           )}
         </button>
 
-        {isVoiceActive && (
+        <div className="flex items-center justify-between text-[12.5px]">
           <button
-            onClick={() => {
-              const next = !micMuted;
-              setMicMuted(next);
-              liveClientRef.current?.setMicMuted(next);
-            }}
-            className={`p-2 rounded-full transition cursor-pointer ${
-              micMuted ? 'text-[#E63B2E]' : 'text-[#181613]'
+            onClick={() => void handleToggleHandsFree()}
+            className={`font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+              handsFree ? 'text-[#0D8A65]' : 'text-[#2D2924] hover:text-[#181613]'
             }`}
-            title={micMuted ? 'Unmute microphone' : 'Mute microphone'}
           >
-            {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            {handsFree ? <Radio className="w-3.5 h-3.5 animate-pulse" /> : <MicOff className="w-3.5 h-3.5" />}
+            <span>{handsFree ? 'Hands-Free: ON' : 'Hands-Free: OFF'}</span>
           </button>
-        )}
 
-        <button
-          onClick={() => setShowDemoTools((s) => !s)}
-          className={`font-mono text-[12px] font-bold transition cursor-pointer ${
-            showDemoTools ? 'text-[#1C4ED8]' : 'text-[#3A352F] hover:text-[#181613]'
-          }`}
-          title="Toggle Quick Tool Triggers"
-        >
-          Tools
-        </button>
+          <button
+            onClick={() => setShowDemoTools((s) => !s)}
+            className={`font-mono text-[12px] font-bold transition cursor-pointer ${
+              showDemoTools ? 'text-[#1C4ED8]' : 'text-[#2D2924] hover:text-[#181613]'
+            }`}
+          >
+            Tools
+          </button>
+        </div>
       </div>
 
-      {/* Optional Tool Shortcuts Strip (borderless inline links) */}
+      {/* Optional Tool Shortcuts */}
       {showDemoTools && (
-        <div className="px-6 py-2.5 bg-[#EFEAE0]/70 border-b border-[#181613]/12 flex flex-wrap gap-x-3.5 gap-y-1.5">
+        <div className="px-5 py-2.5 bg-[#EFEAE0]/70 border-b border-[#181613]/12 flex flex-wrap gap-x-3.5 gap-y-1.5">
           {DEMO_TOOL_SHORTCUTS.map((item) => (
             <button
               key={item.label}
@@ -430,7 +570,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
                   { id: `demo-${Date.now()}`, role: 'tool', text: summary },
                 ]);
               }}
-              className="font-mono text-[12px] font-semibold text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
+              className="font-mono text-[12px] font-bold text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
             >
               {item.label}
             </button>
@@ -438,13 +578,18 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         </div>
       )}
 
-      {/* Editorial Transcript Stream (Projector-Grade 15px Ink!) */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-5">
+      {/* Stage-Aware Cognitive Cue Banner */}
+      <div className="px-5 py-2.5 bg-[#F7F3EA]/80 border-b border-[#181613]/10 text-[13.5px] font-medium text-[#2D2924] leading-snug">
+        {stageStarter.cue}
+      </div>
+
+      {/* Editorial Transcript Stream (15.5px High-Contrast Ink!) */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
         {messages.map((m) =>
           m.role === 'tool' ? (
             <div
               key={m.id}
-              className="border-l-2 border-[#0D8A65] pl-3 py-0.5 font-mono text-[12px] font-semibold text-[#0D8A65]"
+              className="border-l-2 border-[#0D8A65] pl-3 py-0.5 font-mono text-[12px] font-bold text-[#0D8A65]"
             >
               {m.text}
             </div>
@@ -454,25 +599,27 @@ export const TutorDock: React.FC<TutorDockProps> = ({
                 <span className={m.role === 'student' ? 'text-[#1C4ED8]' : 'text-[#E63B2E]'}>
                   {m.role === 'student' ? 'You' : 'Gemini'}
                 </span>
-                {m.provider && <span className="text-[#4A453E]">{m.provider}</span>}
+                {m.provider && <span className="text-[#2D2924]">{m.provider}</span>}
               </div>
-              <p className="text-[15px] leading-[1.58] font-medium text-[#181613] m-0">{m.text}</p>
+              <p className="text-[15.5px] leading-[1.52] font-medium text-[#181613] m-0">
+                {m.text}
+              </p>
             </div>
           )
         )}
       </div>
 
-      {/* Projector-Readable Prompt Links */}
-      <div className="px-6 py-3 border-t border-[#181613]/12 flex flex-col gap-2">
-        {QUICK_PROMPTS.map((q) => (
+      {/* Stage-Aware Clickable Cognitive Starters */}
+      <div className="px-5 py-3 border-t border-[#181613]/12 flex flex-col gap-2">
+        {stageStarter.prompts.map((q) => (
           <button
             key={q}
             onClick={() => void handleSendText(q)}
             disabled={isSending}
-            className="text-left text-[13.5px] font-semibold text-[#2B2723] hover:text-[#E63B2E] transition flex items-center justify-between group cursor-pointer"
+            className="text-left text-[14px] font-semibold text-[#181613] hover:text-[#E63B2E] transition flex items-center justify-between gap-2 cursor-pointer"
           >
-            <span>{q}</span>
-            <span className="font-mono text-[12px] text-[#E63B2E]">→</span>
+            <span className="leading-snug">{q}</span>
+            <span className="font-mono text-[13px] font-bold text-[#E63B2E] shrink-0">→</span>
           </button>
         ))}
       </div>
@@ -483,14 +630,14 @@ export const TutorDock: React.FC<TutorDockProps> = ({
           e.preventDefault();
           void handleSendText();
         }}
-        className="px-6 py-3.5 border-t border-[#181613]/12 flex items-center gap-2"
+        className="px-5 py-3 border-t border-[#181613]/12 flex items-center gap-2"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder="Ask about clustering, slope, period..."
-          className="flex-1 bg-transparent text-[14px] font-medium text-[#181613] placeholder:text-[#4A453E] outline-none"
+          placeholder="Or type your reasoning here..."
+          className="flex-1 bg-transparent text-[14.5px] font-medium text-[#181613] placeholder:text-[#2D2924]/70 outline-none"
         />
         <button
           type="submit"

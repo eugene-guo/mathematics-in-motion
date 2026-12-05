@@ -530,7 +530,10 @@ export class GeminiLiveAudioClient {
 
   setMicMuted(muted: boolean): void {
     this.isMicMuted = muted;
-    if (muted) {
+    if (!muted) {
+      // Instant barge-in: halt any playing Gemini audio when student starts talking
+      this.playback.cancelAll();
+    } else {
       if (this.liveSession) {
         this.liveSession.sendRealtimeInput({ audioStreamEnd: true });
       } else if (this.relayWs?.readyState === WebSocket.OPEN) {

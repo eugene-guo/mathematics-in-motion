@@ -48,7 +48,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   onTrialCaptured,
   onAdvanceToProject,
 }) => {
-  const [mode, setMode] = useState<'demo' | 'webcam'>('demo');
+  const [mode, setMode] = useState<'demo' | 'webcam'>('webcam');
   const [trackingMode, setTrackingMode] = useState<TrackingMode>('hybrid');
   const [showVisionMask, setShowVisionMask] = useState(false);
   const showVisionMaskRef = useRef(false);
@@ -324,7 +324,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           className={`pb-0.5 transition cursor-pointer ${
             mode === 'demo'
               ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
-              : 'font-semibold text-[#4A453E] hover:text-[#181613]'
+              : 'font-semibold text-[#2D2924] hover:text-[#181613]'
           }`}
         >
           Demo Trials
@@ -335,7 +335,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           className={`pb-0.5 flex items-center gap-1.5 transition cursor-pointer ${
             mode === 'webcam'
               ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
-              : 'font-semibold text-[#4A453E] hover:text-[#181613]'
+              : 'font-semibold text-[#2D2924] hover:text-[#181613]'
           }`}
         >
           <Camera className="w-4 h-4" />
@@ -355,7 +355,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           {/* Minimal Floating Trial Notes (projector contrast) */}
           <div className="absolute top-14 left-6 z-20 max-w-sm">
             <div className="font-mono text-[13px] font-bold text-[#1C4ED8]">{trial.label}</div>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#3A352F] font-medium">
+            <p className="mt-1 text-[13px] leading-relaxed text-[#2D2924] font-medium">
               {DEMO_TRIAL_SPECS[trial.id.replace('demo-', '') as DemoTrialPresetId]?.description ??
                 `Measured trial · A = ${trial.fittedModel.amplitude.toFixed(1)} ${trial.unitLabel}, T = ${trial.fittedModel.period.toFixed(2)}s`}
             </p>
@@ -368,7 +368,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                     className={`pb-0.5 transition cursor-pointer ${
                       trial.id === `demo-${id}` || trial.id === id
                         ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
-                        : 'font-semibold text-[#4A453E] hover:text-[#181613]'
+                        : 'font-semibold text-[#2D2924] hover:text-[#181613]'
                     }`}
                   >
                     {id === 'standard'
@@ -393,7 +393,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
               <div className="max-w-md text-center p-8">
                 <CameraOff className="w-9 h-9 text-[#E63B2E] mx-auto mb-3" />
                 <div className="font-serif-editorial text-2xl text-[#181613]">Webcam Unavailable</div>
-                <p className="mt-1.5 text-[12.5px] text-[#6E685F] leading-relaxed">{cameraError}</p>
+                <p className="mt-1.5 text-[12.5px] text-[#2D2924] leading-relaxed">{cameraError}</p>
                 <button
                   onClick={() => setMode('demo')}
                   className="mt-4 px-5 py-2 rounded-full text-xs font-semibold bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] transition cursor-pointer"
@@ -458,7 +458,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                       className={`pb-0.5 transition cursor-pointer ${
                         trackingMode === tm.id
                           ? 'font-bold text-[#181613] border-b-2 border-[#E63B2E]'
-                          : 'font-semibold text-[#4A453E] hover:text-[#181613]'
+                          : 'font-semibold text-[#2D2924] hover:text-[#181613]'
                       }`}
                     >
                       {tm.label}
@@ -466,7 +466,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                   ))}
                 </div>
 
-                <p className="mt-2 text-[13px] text-[#3A352F] leading-relaxed">
+                <p className="mt-2 text-[13px] text-[#2D2924] leading-relaxed">
                   Motion Lock tracks any spinning object under stage lighting with zero colour
                   calibration.
                 </p>
@@ -477,7 +477,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                     className={`font-mono text-[12px] font-bold pb-0.5 transition cursor-pointer ${
                       showVisionMask
                         ? 'text-[#1C4ED8] border-b-2 border-[#1C4ED8]'
-                        : 'text-[#4A453E] hover:text-[#181613]'
+                        : 'text-[#2D2924] hover:text-[#181613]'
                     }`}
                   >
                     {showVisionMask ? '● Vision Mask: ON' : '○ Vision Mask: OFF'}
@@ -495,7 +495,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                       className={`flex items-center gap-1.5 text-[12px] pb-0.5 transition cursor-pointer ${
                         activePreset === id
                           ? 'font-semibold text-[#181613] border-b border-[#181613]'
-                          : 'text-[#6E685F] hover:text-[#181613]'
+                          : 'text-[#2D2924] hover:text-[#181613]'
                       }`}
                     >
                       <span
@@ -510,7 +510,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
 
               <div className="border-t border-[#181613]/12 pt-4">
                 <div className="flex items-center justify-between text-[11.5px] mb-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#2D2924]">
                     Ball Lock Confidence
                   </span>
                   <span className="font-mono font-semibold text-[#0D8A65]">
@@ -523,7 +523,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                     style={{ width: `${Math.round(confidence * 100)}%` }}
                   />
                 </div>
-                <div className="mt-2 font-mono text-[10.5px] text-[#6E685F]">
+                <div className="mt-2 font-mono text-[10.5px] text-[#2D2924]">
                   Active target: <span className="text-[#181613]">{activeColor.name}</span>
                 </div>
               </div>
@@ -540,11 +540,11 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
               )}
             </div>
 
-            <div className="flex flex-col gap-2.5 border-t border-[#181613]/12 pt-4">
+            <div className="flex flex-col gap-2.5 border-t border-[#181613]/15 pt-4">
               <button
                 onClick={startRecording}
                 disabled={isRecording || Boolean(cameraError)}
-                className="w-full py-2.5 rounded-full text-[12px] font-semibold bg-[#E63B2E] hover:bg-[#181613] disabled:opacity-40 text-[#F7F3EA] flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-2.5 rounded-full text-[14.5px] font-bold bg-[#E63B2E] hover:bg-[#181613] disabled:opacity-40 text-[#F7F3EA] flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <CircleDot className="w-4 h-4" />
                 {isRecording ? 'Recording Spin...' : 'Record 4s Spin'}
@@ -552,11 +552,40 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
 
               <button
                 onClick={onAdvanceToProject}
-                className="w-full py-2 text-[12px] font-semibold text-[#181613] hover:text-[#1C4ED8] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full py-2 text-[14px] font-bold text-[#181613] hover:text-[#1C4ED8] flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 Continue to 03 Project
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
+
+              {/* Secondary 1-click recorded demo fallback */}
+              <div className="pt-2 border-t border-[#181613]/12">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#2D2924] mb-1.5">
+                  No ball handy? Try a recorded spin:
+                </div>
+                <div className="flex flex-wrap gap-3 text-[13.5px]">
+                  {(['standard', 'large_radius', 'shifted_up', 'fast_spin'] as DemoTrialPresetId[]).map(
+                    (id) => (
+                      <button
+                        key={id}
+                        onClick={() => {
+                          onSelectDemoPreset(id);
+                          setMode('demo');
+                        }}
+                        className="font-semibold text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
+                      >
+                        {id === 'standard'
+                          ? 'Standard'
+                          : id === 'large_radius'
+                            ? 'Large A'
+                            : id === 'shifted_up'
+                              ? 'Shifted +D'
+                              : 'Fast B'}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

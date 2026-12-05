@@ -22,7 +22,7 @@ interface ReflectViewProps {
 }
 
 const SIGNAL_STYLES: Record<UnderstandingSignal, { label: string; color: string }> = {
-  not_observed: { label: 'Not observed', color: 'text-[#6E685F]' },
+  not_observed: { label: 'Not observed', color: 'text-[#2D2924]' },
   misconception_detected: { label: 'Revisit', color: 'text-[#E63B2E]' },
   emerging: { label: 'Emerging', color: 'text-[#D98A00]' },
   developing: { label: 'Developing', color: 'text-[#1C4ED8]' },
@@ -69,7 +69,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
             )
             {eff.verticalShift >= 0 ? ' + ' : ' − '}
             <span className="text-[#D98A00]">{Math.abs(eff.verticalShift).toFixed(1)}</span>{' '}
-            <span className="text-[#4A453E] text-[13px]">{trial.unitLabel}</span>
+            <span className="text-[#2D2924] text-[13px]">{trial.unitLabel}</span>
           </div>
         </div>
 
@@ -79,13 +79,13 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
           <div className="lg:col-span-8 flex flex-col gap-8">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-[#181613]/12 pb-6">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#2D2924]">
                   Stage 01 Prediction
                 </div>
                 <div className="mt-1.5 text-[14px] font-semibold text-[#E63B2E]">
                   {studentPrediction.length > 7 ? predClass.label : 'Not sketched yet'}
                 </div>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
+                <p className="mt-1 text-[12px] leading-relaxed text-[#2D2924]">
                   {studentPrediction.length > 7
                     ? predClass.description
                     : 'Sketch in Stage 01 to compare intuition vs reality.'}
@@ -93,26 +93,26 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
               </div>
 
               <div>
-                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#2D2924]">
                   Key Physical Insight
                 </div>
                 <div className="mt-1.5 text-[16px] font-bold text-[#D98A00]">
                   v_h = 0 at Extrema
                 </div>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-[#3A352F]">
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[#2D2924]">
                   Equal-time strobe dots crowd at peaks and troughs, forcing the gradient to flatten
                   smoothly.
                 </p>
               </div>
 
               <div>
-                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#2D2924]">
                   Inverse Speed–Period Law
                 </div>
                 <div className="mt-1.5 font-mono text-[16px] font-bold text-[#7C3AED]">
                   T = 2π / |B| = {eff.period.toFixed(2)} s
                 </div>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-[#3A352F]">
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[#2D2924]">
                   Doubling spin speed B packs 2 cycles into the original period while leaving radius A
                   and hub height D unchanged.
                 </p>
@@ -141,7 +141,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
                     >
                       <div className="min-w-0">
                         <div className="text-[13px] font-semibold text-[#181613]">{obj.title}</div>
-                        <div className="text-[12px] text-[#6E685F]">
+                        <div className="text-[12px] text-[#2D2924]">
                           {assessment.evidenceSummary || obj.shortDesc}
                         </div>
                       </div>
@@ -166,7 +166,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
               <h2 className="mt-1 font-serif-editorial text-[26px] leading-tight text-[#181613]">
                 Reflect with <em className="italic text-[#E63B2E]">Gemini</em>
               </h2>
-              <p className="mt-2 text-[12.5px] leading-relaxed text-[#6E685F]">
+              <p className="mt-2 text-[12.5px] leading-relaxed text-[#2D2924]">
                 Explain your discoveries in your own words. Select a prompt below or start a live
                 voice reflection:
               </p>
@@ -218,7 +218,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
               </button>
               <button
                 onClick={() => onJumpToStage('experiment')}
-                className="w-full py-1.5 text-[12px] font-medium text-[#6E685F] hover:text-[#181613] flex items-center justify-center gap-1 transition cursor-pointer"
+                className="w-full py-1.5 text-[12px] font-medium text-[#2D2924] hover:text-[#181613] flex items-center justify-center gap-1 transition cursor-pointer"
               >
                 Return to 07 Experiment <ArrowRight className="w-3 h-3" />
               </button>

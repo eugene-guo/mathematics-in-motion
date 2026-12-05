@@ -91,7 +91,7 @@ export const App: React.FC = () => {
   const [recentEvents, setRecentEvents] = useState<string[]>([
     'Loaded Standard Spin demo trial (10 cm, T = 2.0 s)',
   ]);
-  const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(true);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<ActiveChallenge | null>(null);
   const [toolToast, setToolToast] = useState<string | null>(null);
@@ -497,8 +497,9 @@ export const App: React.FC = () => {
         onToggleTutor={() => setTutorOpen((o) => !o)}
       />
 
-      {/* Full-Bleed Borderless Atelier Workspace */}
-      <main className="relative flex-1 min-h-0 w-full overflow-hidden">
+      {/* Main Flex Row: Canvas Stage (flex-1) + Co-Present Gemini Companion Sidebar (zero overlap!) */}
+      <div className="flex-1 min-h-0 w-full flex overflow-hidden">
+      <main className="relative flex-1 min-w-0 h-full overflow-hidden">
         {activeModule === 'bounce' ? (
           <div className="h-full w-full overflow-y-auto atelier-paper">
             <BounceModule />
@@ -723,9 +724,10 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Editorial Slide-Over Gemini Voice & Text Tutor Drawer */}
+      {/* Always-Open Co-Present Gemini Companion Sidebar (Flex Sibling — Zero Overlap!) */}
       <TutorDock
         open={tutorOpen}
+        currentStage={visualState.stage}
         onToggleOpen={() => setTutorOpen((o) => !o)}
         api={appControlApi}
         liveClientRef={liveClientRef}
@@ -736,6 +738,7 @@ export const App: React.FC = () => {
         onMergeAssessments={mergeAssessments}
         onToolToast={showToolToast}
       />
+      </div>
     </div>
   );
 };
