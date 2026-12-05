@@ -16,3 +16,6 @@ build/
 .next/
 .vite/
 .DS_Store
+
+# Git worktrees for parallel swarm workers
+.worktrees/
