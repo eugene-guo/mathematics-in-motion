@@ -821,14 +821,14 @@ export const App: React.FC = () => {
 
         {/* Whisper-Minimal Tool Action Status Line (top-left below callout) */}
         {toolToast && (
-          <div className="absolute top-[48px] left-7 z-30 border-l-2 border-[#0D8A65] pl-2.5 py-0.5 bg-[#F7F3EA]/90 font-mono text-[11px] font-medium text-[#0D8A65]">
+          <div className="absolute top-[118px] left-7 z-30 border-l-2 border-[#0D8A65] pl-2.5 pr-2 py-1 bg-[#F7F3EA]/95 font-mono text-[11.5px] font-medium text-[#0D8A65]">
             {toolToast}
           </div>
         )}
 
         {/* Editorial Challenge Margin Note */}
         {activeChallenge && (
-          <div className="absolute bottom-16 left-6 z-30 max-w-sm bg-[#FBF9F4]/95 border-l-2 border-[#E63B2E] pl-3.5 pr-3 py-2.5">
+          <div className="absolute top-[152px] left-6 z-30 max-w-sm bg-[#FBF9F4]/95 border-l-2 border-[#E63B2E] pl-3.5 pr-3 py-2.5 shadow-[0_2px_10px_rgba(24,22,19,0.08)]">
             <div className="flex items-start justify-between gap-2">
               <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] font-semibold text-[#E63B2E]">
                 {activeChallenge.title}
