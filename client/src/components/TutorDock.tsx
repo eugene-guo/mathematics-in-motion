@@ -35,6 +35,8 @@ interface TutorDockProps {
   liveClientRef: React.MutableRefObject<GeminiLiveAudioClient | null>;
   masteredCount: number;
   totalObjectives: number;
+  pendingPrompt?: string | null;
+  onConsumePendingPrompt?: () => void;
   onMergeAssessments: (
     updates: Partial<Record<ConceptObjectiveId, ObjectiveAssessment>>
   ) => void;
@@ -95,6 +97,8 @@ export const TutorDock: React.FC<TutorDockProps> = ({
   liveClientRef,
   masteredCount,
   totalObjectives,
+  pendingPrompt,
+  onConsumePendingPrompt,
   onMergeAssessments,
   onToolToast,
 }) => {
@@ -199,6 +203,16 @@ export const TutorDock: React.FC<TutorDockProps> = ({
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, open]);
+
+  // Auto-send a Stage 8 reflection prompt when clicked
+  useEffect(() => {
+    if (open && pendingPrompt) {
+      const promptToSend = pendingPrompt;
+      onConsumePendingPrompt?.();
+      void handleSendText(promptToSend);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingPrompt]);
 
   const handleToggleVoice = async () => {
     const client = liveClientRef.current;

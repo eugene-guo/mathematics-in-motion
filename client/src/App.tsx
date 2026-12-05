@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sparkles, X, Layers } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import type {
   AppContextSnapshot,
   AppControlAPI,
@@ -33,6 +33,7 @@ import { AngularHudOverlay } from './components/AngularHudOverlay';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ReflectView } from './components/ReflectView';
 import { TutorDock } from './components/TutorDock';
+import { BounceModule, SoundModule } from './modules';
 import type { GeminiLiveAudioClient } from './ai/liveAudioClient';
 
 declare global {
@@ -89,6 +90,7 @@ export const App: React.FC = () => {
     'Loaded Standard Spin demo trial (10 cm, T = 2.0 s)',
   ]);
   const [tutorOpen, setTutorOpen] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<ActiveChallenge | null>(null);
   const [toolToast, setToolToast] = useState<string | null>(null);
 
@@ -496,29 +498,13 @@ export const App: React.FC = () => {
 
       {/* Main Canvas-First Studio Workspace */}
       <main className="relative flex-1 min-h-0 w-full overflow-hidden">
-        {activeModule !== 'rotation' ? (
-          <div className="h-full w-full flex items-center justify-center p-8">
-            <div className="max-w-lg studio-glass rounded-2xl p-6 text-center border border-cyan-500/25">
-              <Layers className="w-10 h-10 text-cyan-300 mx-auto mb-3" />
-              <h2 className="text-lg font-semibold text-slate-100">
-                {activeModule === 'bounce'
-                  ? 'Mathematics in Bounce (Expansion Slot)'
-                  : 'Mathematics in Sound (Expansion Slot)'}
-              </h2>
-              <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                Pluggable discovery module slot ready to mount{' '}
-                <span className="font-mono text-cyan-300">
-                  client/src/modules/{activeModule}
-                </span>{' '}
-                upon Phase 2 integration.
-              </p>
-              <button
-                onClick={() => setActiveModule('rotation')}
-                className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
-              >
-                Return to Rotation Studio
-              </button>
-            </div>
+        {activeModule === 'bounce' ? (
+          <div className="h-full w-full overflow-y-auto">
+            <BounceModule />
+          </div>
+        ) : activeModule === 'sound' ? (
+          <div className="h-full w-full overflow-y-auto">
+            <SoundModule />
           </div>
         ) : visualState.stage === 'predict' ? (
           <PredictCanvas
@@ -595,6 +581,10 @@ export const App: React.FC = () => {
             assessments={assessments}
             onJumpToStage={handleSelectStage}
             onOpenTutor={() => setTutorOpen(true)}
+            onAskReflectionPrompt={(prompt) => {
+              setPendingPrompt(prompt);
+              setTutorOpen(true);
+            }}
           />
         ) : (
           <>
@@ -693,10 +683,10 @@ export const App: React.FC = () => {
           </>
         )}
 
-        {/* Non-Intrusive Floating Gemini Tool-Action Toast */}
+        {/* Non-Intrusive Floating Gemini Tool-Action Toast (anchored top-left to never overlap HUD/Tutor) */}
         {toolToast && (
-          <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 studio-glass rounded-full px-4 py-1.5 border border-emerald-400/50 shadow-2xl flex items-center gap-2 text-xs font-medium text-emerald-200 animate-fade-in">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+          <div className="absolute top-[52px] left-4 z-30 studio-glass rounded-full px-3.5 py-1.5 border border-emerald-400/50 shadow-2xl flex items-center gap-2 text-xs font-medium text-emerald-200">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             <span>{toolToast}</span>
           </div>
         )}
@@ -731,6 +721,8 @@ export const App: React.FC = () => {
         liveClientRef={liveClientRef}
         masteredCount={masteredCount}
         totalObjectives={CONCEPT_OBJECTIVES.length}
+        pendingPrompt={pendingPrompt}
+        onConsumePendingPrompt={() => setPendingPrompt(null)}
         onMergeAssessments={mergeAssessments}
         onToolToast={showToolToast}
       />

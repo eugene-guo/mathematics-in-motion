@@ -793,17 +793,17 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       }
 
       // ──────────────────────────────────────────────────────────────────
-      // 5. NON-INTRUSIVE CANVAS CALLOUT ANNOTATION (from Gemini / highlight)
+      // 5. NON-INTRUSIVE CANVAS CALLOUT ANNOTATION (anchored top-left so it never collides with HUD/Tutor)
       // ──────────────────────────────────────────────────────────────────
       if (vs.highlight.annotation) {
         const text = vs.highlight.annotation;
         ctx.save();
         ctx.font = '600 12px Inter, sans-serif';
         const textW = ctx.measureText(text).width;
-        const pillW = textW + 28;
-        const pillX = w / 2 - pillW / 2;
+        const pillW = Math.min(w - 40, textW + 28);
+        const pillX = 18;
         const pillY = 14;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
         ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
         ctx.lineWidth = 1.25;
         ctx.beginPath();
@@ -812,8 +812,8 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.stroke();
 
         ctx.fillStyle = '#e0f2fe';
-        ctx.textAlign = 'center';
-        ctx.fillText(text, w / 2, pillY + 19);
+        ctx.textAlign = 'left';
+        ctx.fillText(text, pillX + 14, pillY + 19);
         ctx.restore();
       }
 
