@@ -49,6 +49,7 @@ interface ActiveChallenge {
 }
 
 const VALID_STAGES = new Set<LearningStage>(STAGES.map((s) => s.id));
+const STAGE_ORDER: LearningStage[] = STAGES.map((s) => s.id);
 const VALID_PERSPECTIVES = new Set<PerspectiveMode>(['2d-front', '2d-edge', '3d-helix']);
 const VALID_OBJECTIVES = new Set<ConceptObjectiveId>(CONCEPT_OBJECTIVES.map((o) => o.id));
 const VALID_LAYERS = new Set<keyof VisualState['layers']>([
@@ -202,16 +203,75 @@ export const App: React.FC = () => {
     recentEvents,
   };
 
+  // One-time Camera + Mic permission pre-warm on app load (green LED stays OFF until needed)
+  useEffect(() => {
+    let cancelled = false;
+    const prewarmMediaPermissions = async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) return;
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        if (!cancelled || stream) {
+          stream.getTracks().forEach((t) => t.stop());
+        }
+      } catch {
+        // Gracefully ignore in headless / no-device / denied environments
+      }
+    };
+    void prewarmMediaPermissions();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Push immediate context update whenever activeModule OR visualState.stage changes
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      liveClientRef.current?.sendContextUpdate({
+        trigger: 'stage_transition',
+        note: `Student is now on module '${activeModule}', stage '${visualState.stage}'. Stay strictly on this tab and stage.`,
+      });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [activeModule, visualState.stage]);
+
   const appControlApi = useMemo<AppControlAPI>(
     () => ({
       executeToolCall(call: TutorToolCall) {
         if (!call || typeof call !== 'object' || !('name' in call)) {
           return { ok: false, summary: 'Invalid tool call payload.' };
         }
+        const currentStage = latestRef.current.visualState.stage;
+
+        // Hard client-side guardrail: never allow spoiler visual tools in Stage 1 (predict) or Stage 2 (capture)
+        if (
+          (currentStage === 'predict' || currentStage === 'capture') &&
+          (call.name === 'set_playback_speed' ||
+            call.name === 'animate_graph_construction' ||
+            call.name === 'set_math_parameters' ||
+            call.name === 'set_camera_perspective')
+        ) {
+          return {
+            ok: false,
+            summary: `Student is still in ${currentStage} — stay conversational here without spoiling the graph.`,
+          };
+        }
+
         switch (call.name) {
           case 'set_stage': {
             if (!VALID_STAGES.has(call.args?.stage)) {
               return { ok: false, summary: `Unknown stage '${String(call.args?.stage)}'.` };
+            }
+            const curIdx = STAGE_ORDER.indexOf(currentStage);
+            const targetIdx = STAGE_ORDER.indexOf(call.args.stage);
+            if (
+              currentStage === 'predict' ||
+              currentStage === 'capture' ||
+              targetIdx - curIdx > 1
+            ) {
+              return {
+                ok: false,
+                summary: `STAY on the student's current stage (${currentStage}) — do NOT jump tabs or reveal later stages! Keep conversing back-and-forth right here.`,
+              };
             }
             setToolToast(null);
             setActiveModule('rotation');
@@ -529,14 +589,17 @@ export const App: React.FC = () => {
               pushEvent(`Loaded demo trial: ${presetId}`);
             }}
             onTrialCaptured={(captured) => {
+              const isFastSpin = captured.fittedModel.period < 1.2;
               setTrial(captured);
               setVisualState((prev) => ({
                 ...prev,
                 currentTimeSec: 0,
-                playbackSpeed: 1,
+                playbackSpeed: isFastSpin ? 0.5 : 1,
                 simOverrides: { amplitudeScale: 1, verticalShiftOffset: 0, phaseOffsetRad: 0 },
               }));
-              pushEvent(`Captured live webcam spin (T = ${captured.fittedModel.period.toFixed(2)}s)`);
+              pushEvent(
+                `Captured live webcam spin (T = ${captured.fittedModel.period.toFixed(2)}s${isFastSpin ? ', 0.5× study speed' : ''})`
+              );
               liveClientRef.current?.sendContextUpdate({
                 trigger: 'capture_completed',
                 note: `Student completed live webcam capture: A=${captured.fittedModel.amplitude.toFixed(1)}cm, T=${captured.fittedModel.period.toFixed(2)}s`,
