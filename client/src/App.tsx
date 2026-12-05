@@ -1,0 +1,741 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Sparkles, X, Layers } from 'lucide-react';
+import type {
+  AppContextSnapshot,
+  AppControlAPI,
+  CapturedTrial,
+  ConceptObjectiveId,
+  LearningStage,
+  ObjectiveAssessment,
+  PerspectiveMode,
+  StudentPredictionPoint,
+  TutorToolCall,
+  VisualState,
+} from '../../shared/contracts';
+import {
+  classifyPredictionShape,
+  DEMO_TRIALS,
+  type DemoTrialPresetId,
+  getEffectiveModel,
+} from './data/demoTrials';
+import {
+  CONCEPT_OBJECTIVES,
+  createInitialAssessments,
+  getVisualStateForStage,
+  STAGES,
+} from './state/stagePresets';
+import { TopStageNav, type ExperimentModuleId } from './components/TopStageNav';
+import { PredictCanvas } from './components/PredictCanvas';
+import { CaptureStage2 } from './components/CaptureStage2';
+import { MotionStage2D } from './components/MotionStage2D';
+import { HelixStage3D } from './components/HelixStage3D';
+import { AngularHudOverlay } from './components/AngularHudOverlay';
+import { BottomControlDock } from './components/BottomControlDock';
+import { ReflectView } from './components/ReflectView';
+import { TutorDock } from './components/TutorDock';
+import type { GeminiLiveAudioClient } from './ai/liveAudioClient';
+
+declare global {
+  interface Window {
+    __MATH_IN_MOTION_API__?: AppControlAPI;
+  }
+}
+
+interface ActiveChallenge {
+  title: string;
+  prompt: string;
+  targetObjectiveId: ConceptObjectiveId;
+}
+
+const VALID_STAGES = new Set<LearningStage>(STAGES.map((s) => s.id));
+const VALID_PERSPECTIVES = new Set<PerspectiveMode>(['2d-front', '2d-edge', '3d-helix']);
+const VALID_OBJECTIVES = new Set<ConceptObjectiveId>(CONCEPT_OBJECTIVES.map((o) => o.id));
+const VALID_LAYERS = new Set<keyof VisualState['layers']>([
+  'showTrajectory',
+  'showVerticalProjection',
+  'showStrobeDots',
+  'showVelocityVector',
+  'showSineCurve',
+  'showFittedModel',
+  'showStudentPrediction',
+  'showAngularGauge',
+  'showSlopeProbe',
+  'showBaselineGhostOverlay',
+]);
+
+export const App: React.FC = () => {
+  const [activeModule, setActiveModule] = useState<ExperimentModuleId>('rotation');
+  const [trial, setTrial] = useState<CapturedTrial>(DEMO_TRIALS.standard);
+  const [visualState, setVisualState] = useState<VisualState>(() =>
+    getVisualStateForStage('construct')
+  );
+  const [studentPrediction, setStudentPrediction] = useState<StudentPredictionPoint[]>(() => {
+    const pts: StudentPredictionPoint[] = [];
+    for (let i = 0; i <= 80; i++) {
+      const tNorm = i / 80;
+      const phase = (tNorm * 2) % 1;
+      let yNorm = 0;
+      if (phase < 0.25) yNorm = phase * 4;
+      else if (phase < 0.75) yNorm = 1 - (phase - 0.25) * 4;
+      else yNorm = -1 + (phase - 0.75) * 4;
+      pts.push({ tNorm, yNorm });
+    }
+    return pts;
+  });
+  const [assessments, setAssessments] = useState<Record<ConceptObjectiveId, ObjectiveAssessment>>(
+    createInitialAssessments
+  );
+  const [recentEvents, setRecentEvents] = useState<string[]>([
+    'Loaded Standard Spin demo trial (10 cm, T = 2.0 s)',
+  ]);
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [activeChallenge, setActiveChallenge] = useState<ActiveChallenge | null>(null);
+  const [toolToast, setToolToast] = useState<string | null>(null);
+
+  const liveClientRef = useRef<GeminiLiveAudioClient | null>(null);
+  const unspoolAnimRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const pushEvent = useCallback((msg: string) => {
+    setRecentEvents((prev) => [msg, ...prev.slice(0, 11)]);
+  }, []);
+
+  const showToolToast = useCallback((summary: string) => {
+    setToolToast(summary);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToolToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  const mergeAssessments = useCallback(
+    (updates: Partial<Record<ConceptObjectiveId, ObjectiveAssessment>>) => {
+      setAssessments((prev) => {
+        const next = { ...prev };
+        for (const [k, v] of Object.entries(updates)) {
+          const id = k as ConceptObjectiveId;
+          if (VALID_OBJECTIVES.has(id) && v) {
+            next[id] = v;
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  // Master 60fps playback clock
+  useEffect(() => {
+    if (
+      activeModule !== 'rotation' ||
+      !visualState.isPlaying ||
+      visualState.stage === 'predict' ||
+      visualState.stage === 'reflect'
+    ) {
+      return;
+    }
+    let rafId = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      setVisualState((prev) => {
+        if (!prev.isPlaying) return prev;
+        const dur = Math.max(0.1, trial.durationSec);
+        let nextT = prev.currentTimeSec + dt;
+        if (nextT > dur) nextT = nextT % dur;
+        return { ...prev, currentTimeSec: nextT };
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [activeModule, visualState.isPlaying, visualState.stage, trial.durationSec]);
+
+  const runUnspoolAnimation = useCallback(
+    (targetProgress = 1, durationMs = 2000, startFromZero = true) => {
+      if (unspoolAnimRef.current !== null) cancelAnimationFrame(unspoolAnimRef.current);
+      const clampedTarget = Math.max(0, Math.min(1, targetProgress));
+      const startVal = startFromZero ? 0 : visualState.unspoolProgress;
+      const t0 = performance.now();
+
+      const step = (now: number) => {
+        const frac = Math.min(1, (now - t0) / Math.max(100, durationMs));
+        const eased = 1 - Math.pow(1 - frac, 3);
+        const val = startVal + (clampedTarget - startVal) * eased;
+        setVisualState((prev) => ({ ...prev, unspoolProgress: val }));
+        if (frac < 1) {
+          unspoolAnimRef.current = requestAnimationFrame(step);
+        } else {
+          unspoolAnimRef.current = null;
+        }
+      };
+
+      unspoolAnimRef.current = requestAnimationFrame(step);
+    },
+    [visualState.unspoolProgress]
+  );
+
+  const handleSelectStage = useCallback(
+    (stage: LearningStage) => {
+      setVisualState((prev) => getVisualStateForStage(stage, prev));
+      pushEvent(`Switched to Stage: ${stage}`);
+      // Push compact context update to active Gemini Live session on stage transitions
+      window.setTimeout(() => {
+        liveClientRef.current?.sendContextUpdate({
+          trigger: 'stage_transition',
+          note: `Student moved to Stage: ${stage}`,
+        });
+      }, 60);
+    },
+    [pushEvent]
+  );
+
+  // Refs for stable AppControlAPI snapshot
+  const latestRef = useRef({
+    activeModule,
+    trial,
+    visualState,
+    studentPrediction,
+    assessments,
+    recentEvents,
+  });
+  latestRef.current = {
+    activeModule,
+    trial,
+    visualState,
+    studentPrediction,
+    assessments,
+    recentEvents,
+  };
+
+  // Full defensively-guarded AppControlAPI implementation from shared/contracts.ts
+  const appControlApi = useMemo<AppControlAPI>(
+    () => ({
+      executeToolCall(call: TutorToolCall) {
+        if (!call || typeof call !== 'object' || !('name' in call)) {
+          return { ok: false, summary: 'Invalid tool call payload.' };
+        }
+        switch (call.name) {
+          case 'set_stage': {
+            if (!VALID_STAGES.has(call.args?.stage)) {
+              return { ok: false, summary: `Unknown stage '${String(call.args?.stage)}'.` };
+            }
+            setToolToast(null);
+            setActiveModule('rotation');
+            setVisualState((prev) => getVisualStateForStage(call.args.stage, prev));
+            pushEvent(`AI → set_stage(${call.args.stage})`);
+            return { ok: true, summary: `Moved to stage '${call.args.stage}'.` };
+          }
+          case 'control_playback': {
+            const { action, seekTimeSec } = call.args ?? {};
+            if (action !== 'play' && action !== 'pause' && action !== 'replay') {
+              return { ok: false, summary: `Invalid playback action '${String(action)}'.` };
+            }
+            setVisualState((prev) => ({
+              ...prev,
+              isPlaying: action === 'pause' ? false : true,
+              currentTimeSec:
+                action === 'replay'
+                  ? 0
+                  : typeof seekTimeSec === 'number' && Number.isFinite(seekTimeSec)
+                    ? Math.max(0, Math.min(latestRef.current.trial.durationSec, seekTimeSec))
+                    : prev.currentTimeSec,
+            }));
+            pushEvent(`AI → control_playback(${action})`);
+            return { ok: true, summary: `Playback ${action}.` };
+          }
+          case 'set_playback_speed': {
+            const { speed, showBaselineGhost } = call.args ?? {};
+            if (typeof speed !== 'number' || !Number.isFinite(speed) || speed <= 0 || speed > 5) {
+              return { ok: false, summary: `Invalid speed '${String(speed)}'.` };
+            }
+            setVisualState((prev) => {
+              const isEarlyStage =
+                prev.stage === 'capture' || prev.stage === 'project' || prev.stage === 'cluster';
+              const nextStage =
+                prev.stage === 'predict' || prev.stage === 'reflect' ? 'experiment' : prev.stage;
+              // Do NOT prematurely reveal Stage 5 sine curve when slowing down in Stages 2-4
+              const revealCurve = !isEarlyStage || Boolean(showBaselineGhost);
+              return {
+                ...prev,
+                stage: nextStage,
+                playbackSpeed: speed,
+                unspoolProgress: revealCurve ? 1 : prev.unspoolProgress,
+                layers: {
+                  ...prev.layers,
+                  showSineCurve: revealCurve ? true : prev.layers.showSineCurve,
+                  showFittedModel: revealCurve ? true : prev.layers.showFittedModel,
+                  showBaselineGhostOverlay:
+                    typeof showBaselineGhost === 'boolean'
+                      ? showBaselineGhost
+                      : prev.layers.showBaselineGhostOverlay,
+                },
+              };
+            });
+            pushEvent(`AI → set_playback_speed(${speed}×, ghost=${Boolean(showBaselineGhost)})`);
+            return {
+              ok: true,
+              summary: `Speed set to ${speed}× (ghost=${Boolean(showBaselineGhost)}).`,
+            };
+          }
+          case 'toggle_visual_layer': {
+            const { layer, visible } = call.args ?? {};
+            if (!VALID_LAYERS.has(layer)) {
+              return { ok: false, summary: `Unknown layer '${String(layer)}'.` };
+            }
+            setVisualState((prev) => ({
+              ...prev,
+              layers: { ...prev.layers, [layer]: Boolean(visible) },
+            }));
+            pushEvent(`AI → toggle_visual_layer(${layer}=${Boolean(visible)})`);
+            return { ok: true, summary: `Layer '${layer}' set to ${Boolean(visible)}.` };
+          }
+          case 'animate_graph_construction': {
+            const targetProgress =
+              typeof call.args?.targetProgress === 'number' &&
+              Number.isFinite(call.args.targetProgress)
+                ? Math.max(0, Math.min(1, call.args.targetProgress))
+                : 1;
+            const durationMs =
+              typeof call.args?.durationMs === 'number' && call.args.durationMs > 50
+                ? call.args.durationMs
+                : 2000;
+            setActiveModule('rotation');
+            setVisualState((prev) => ({
+              ...getVisualStateForStage('construct', prev),
+              unspoolProgress: 0,
+            }));
+            runUnspoolAnimation(targetProgress, durationMs, true);
+            pushEvent(`AI → animate_graph_construction(${Math.round(targetProgress * 100)}%)`);
+            return {
+              ok: true,
+              summary: `Animating graph unspool to ${Math.round(targetProgress * 100)}%.`,
+            };
+          }
+          case 'highlight_feature': {
+            if (!call.args?.kind) {
+              return { ok: false, summary: 'Missing highlight kind.' };
+            }
+            setVisualState((prev) => ({
+              ...prev,
+              highlight: call.args,
+            }));
+            pushEvent(`AI → highlight_feature(${call.args.kind})`);
+            return { ok: true, summary: `Highlighted '${call.args.kind}'.` };
+          }
+          case 'set_math_parameters': {
+            const { amplitudeScale, verticalShiftOffset, phaseOffsetRad, showBaselineGhost } =
+              call.args ?? {};
+            setVisualState((prev) => ({
+              ...prev,
+              stage: prev.stage === 'predict' || prev.stage === 'reflect' ? 'experiment' : prev.stage,
+              unspoolProgress: 1,
+              layers: {
+                ...prev.layers,
+                showSineCurve: true,
+                showBaselineGhostOverlay:
+                  typeof showBaselineGhost === 'boolean'
+                    ? showBaselineGhost
+                    : prev.layers.showBaselineGhostOverlay,
+              },
+              simOverrides: {
+                amplitudeScale:
+                  typeof amplitudeScale === 'number' && Number.isFinite(amplitudeScale) && amplitudeScale > 0.1
+                    ? Math.min(3, amplitudeScale)
+                    : prev.simOverrides.amplitudeScale,
+                verticalShiftOffset:
+                  typeof verticalShiftOffset === 'number' && Number.isFinite(verticalShiftOffset)
+                    ? verticalShiftOffset
+                    : prev.simOverrides.verticalShiftOffset,
+                phaseOffsetRad:
+                  typeof phaseOffsetRad === 'number' && Number.isFinite(phaseOffsetRad)
+                    ? phaseOffsetRad
+                    : prev.simOverrides.phaseOffsetRad,
+              },
+            }));
+            pushEvent(
+              `AI → set_math_parameters(A=${amplitudeScale ?? '—'}, C=${verticalShiftOffset ?? '—'})`
+            );
+            return { ok: true, summary: `Updated math parameters.` };
+          }
+          case 'set_angle_unit': {
+            if (call.args?.unit !== 'deg' && call.args?.unit !== 'rad') {
+              return { ok: false, summary: `Invalid angle unit '${String(call.args?.unit)}'.` };
+            }
+            setVisualState((prev) => ({ ...prev, angleUnit: call.args.unit }));
+            pushEvent(`AI → set_angle_unit(${call.args.unit})`);
+            return { ok: true, summary: `Angle unit set to ${call.args.unit}.` };
+          }
+          case 'set_camera_perspective': {
+            if (!VALID_PERSPECTIVES.has(call.args?.perspective)) {
+              return {
+                ok: false,
+                summary: `Unknown perspective '${String(call.args?.perspective)}'.`,
+              };
+            }
+            setActiveModule('rotation');
+            setVisualState((prev) => ({
+              ...prev,
+              stage: prev.stage === 'predict' || prev.stage === 'reflect' ? 'experiment' : prev.stage,
+              perspective: call.args.perspective,
+            }));
+            pushEvent(`AI → set_camera_perspective(${call.args.perspective})`);
+            return { ok: true, summary: `Perspective switched to ${call.args.perspective}.` };
+          }
+          case 'load_demo_trial': {
+            const presetId = call.args?.presetId as DemoTrialPresetId;
+            const nextTrial = DEMO_TRIALS[presetId];
+            if (!nextTrial) {
+              return { ok: false, summary: `Unknown demo preset '${String(presetId)}'.` };
+            }
+            setTrial(nextTrial);
+            setVisualState((prev) => ({ ...prev, currentTimeSec: 0 }));
+            pushEvent(`AI → load_demo_trial(${presetId})`);
+            return { ok: true, summary: `Loaded demo trial '${nextTrial.label}'.` };
+          }
+          case 'record_assessment_signal': {
+            const { objectiveId, signal, evidenceSummary, misconception } = call.args ?? {};
+            if (!VALID_OBJECTIVES.has(objectiveId)) {
+              return { ok: false, summary: `Unknown objectiveId '${String(objectiveId)}'.` };
+            }
+            setAssessments((prev) => ({
+              ...prev,
+              [objectiveId]: {
+                objectiveId,
+                signal,
+                evidenceSummary: evidenceSummary ?? '',
+                detectedMisconceptions: misconception
+                  ? [...prev[objectiveId].detectedMisconceptions, misconception]
+                  : prev[objectiveId].detectedMisconceptions,
+                updatedAtIso: new Date().toISOString(),
+              },
+            }));
+            pushEvent(`AI → assessment(${objectiveId} = ${signal})`);
+            return { ok: true, summary: `Recorded ${signal} for ${objectiveId}.` };
+          }
+          case 'present_challenge': {
+            if (!call.args?.title || !call.args?.prompt) {
+              return { ok: false, summary: 'Challenge requires title and prompt.' };
+            }
+            setActiveChallenge(call.args);
+            pushEvent(`AI → present_challenge(${call.args.title})`);
+            return { ok: true, summary: `Presented challenge '${call.args.title}'.` };
+          }
+          default:
+            return { ok: false, summary: 'Unsupported tool call.' };
+        }
+      },
+
+      getContextSnapshot(): AppContextSnapshot {
+        const {
+          activeModule: mod,
+          trial: tr,
+          visualState: vs,
+          studentPrediction: pred,
+          assessments: assess,
+          recentEvents: evs,
+        } = latestRef.current;
+        const eff = getEffectiveModel(tr, vs);
+        const predClass = classifyPredictionShape(pred);
+
+        return {
+          experimentModule: mod,
+          stage: vs.stage,
+          visualState: vs,
+          activeTrialSummary: {
+            id: tr.id,
+            label: tr.label,
+            source: eff.dataSource,
+            durationSec: tr.durationSec,
+            amplitude: eff.amplitude,
+            angularSpeedRadPerSec: tr.fittedModel.angularSpeed,
+            periodSec: tr.fittedModel.period,
+            verticalShift: eff.verticalShift,
+            effectiveAngularSpeed: eff.angularSpeed,
+            effectivePeriodSec: eff.period,
+            rSquared: tr.fittedModel.rSquared,
+          },
+          hasStudentPrediction: pred.length > 7,
+          studentPredictionShapeSummary: pred.length > 7 ? predClass.label : undefined,
+          assessments: assess,
+          recentEvents: evs,
+        };
+      },
+    }),
+    [pushEvent, runUnspoolAnimation]
+  );
+
+  useEffect(() => {
+    window.__MATH_IN_MOTION_API__ = appControlApi;
+    return () => {
+      delete window.__MATH_IN_MOTION_API__;
+    };
+  }, [appControlApi]);
+
+  const effectiveModel = getEffectiveModel(trial, visualState);
+  const masteredCount = Object.values(assessments).filter(
+    (a) => a.signal === 'demonstrated' || a.signal === 'developing'
+  ).length;
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-[#070b14] text-slate-100 overflow-hidden select-none">
+      {/* Top 8-Stage Navigation + Module Switcher + Data Source Badge */}
+      <TopStageNav
+        activeModule={activeModule}
+        onSelectModule={setActiveModule}
+        currentStage={visualState.stage}
+        dataSource={effectiveModel.dataSource}
+        tutorOpen={tutorOpen}
+        onSelectStage={handleSelectStage}
+        onToggleTutor={() => setTutorOpen((o) => !o)}
+      />
+
+      {/* Main Canvas-First Studio Workspace */}
+      <main className="relative flex-1 min-h-0 w-full overflow-hidden">
+        {activeModule !== 'rotation' ? (
+          <div className="h-full w-full flex items-center justify-center p-8">
+            <div className="max-w-lg studio-glass rounded-2xl p-6 text-center border border-cyan-500/25">
+              <Layers className="w-10 h-10 text-cyan-300 mx-auto mb-3" />
+              <h2 className="text-lg font-semibold text-slate-100">
+                {activeModule === 'bounce'
+                  ? 'Mathematics in Bounce (Expansion Slot)'
+                  : 'Mathematics in Sound (Expansion Slot)'}
+              </h2>
+              <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+                Pluggable discovery module slot ready to mount{' '}
+                <span className="font-mono text-cyan-300">
+                  client/src/modules/{activeModule}
+                </span>{' '}
+                upon Phase 2 integration.
+              </p>
+              <button
+                onClick={() => setActiveModule('rotation')}
+                className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+              >
+                Return to Rotation Studio
+              </button>
+            </div>
+          </div>
+        ) : visualState.stage === 'predict' ? (
+          <PredictCanvas
+            points={studentPrediction}
+            onChangePoints={setStudentPrediction}
+            onContinue={(keyframeJpeg) => {
+              if (keyframeJpeg) {
+                liveClientRef.current?.sendContextUpdate({
+                  trigger: 'prediction_submitted',
+                  keyframeJpegBase64: keyframeJpeg,
+                  note: `Student submitted Stage 1 prediction (${classifyPredictionShape(studentPrediction).label}).`,
+                });
+              }
+              handleSelectStage('capture');
+            }}
+          />
+        ) : visualState.stage === 'capture' ? (
+          <>
+            <CaptureStage2
+              trial={trial}
+              visualState={visualState}
+              studentPrediction={studentPrediction}
+              onSeekTime={(t) =>
+                setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
+              }
+              onSelectDemoPreset={(presetId) => {
+                setTrial(DEMO_TRIALS[presetId]);
+                setVisualState((prev) => ({ ...prev, currentTimeSec: 0 }));
+                pushEvent(`Loaded demo trial: ${presetId}`);
+              }}
+              onTrialCaptured={(captured) => {
+                setTrial(captured);
+                setVisualState((prev) => ({
+                  ...prev,
+                  currentTimeSec: 0,
+                  playbackSpeed: 1,
+                  simOverrides: { amplitudeScale: 1, verticalShiftOffset: 0, phaseOffsetRad: 0 },
+                }));
+                pushEvent(`Captured live webcam spin (T = ${captured.fittedModel.period.toFixed(2)}s)`);
+                liveClientRef.current?.sendContextUpdate({
+                  trigger: 'capture_completed',
+                  note: `Student completed live webcam capture: A=${captured.fittedModel.amplitude.toFixed(1)}cm, T=${captured.fittedModel.period.toFixed(2)}s`,
+                });
+              }}
+              onAdvanceToProject={() => handleSelectStage('project')}
+            />
+
+            <AngularHudOverlay
+              trial={trial}
+              visualState={visualState}
+              tutorOpen={tutorOpen}
+              onToggleAngleUnit={(unit) =>
+                setVisualState((prev) => ({ ...prev, angleUnit: unit }))
+              }
+              onToggleOneCycleHighlight={() =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  highlight:
+                    prev.highlight.kind === 'one-cycle'
+                      ? { kind: 'none' }
+                      : {
+                          kind: 'one-cycle',
+                          annotation: `1 full cycle = ${effectiveModel.period.toFixed(2)}s (360° / 2π rad)`,
+                        },
+                }))
+              }
+            />
+          </>
+        ) : visualState.stage === 'reflect' ? (
+          <ReflectView
+            trial={trial}
+            visualState={visualState}
+            studentPrediction={studentPrediction}
+            assessments={assessments}
+            onJumpToStage={handleSelectStage}
+            onOpenTutor={() => setTutorOpen(true)}
+          />
+        ) : (
+          <>
+            {visualState.perspective === '3d-helix' ? (
+              <HelixStage3D trial={trial} visualState={visualState} />
+            ) : (
+              <MotionStage2D
+                trial={trial}
+                visualState={visualState}
+                studentPrediction={studentPrediction}
+                onSeekTime={(t) =>
+                  setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
+                }
+              />
+            )}
+
+            <AngularHudOverlay
+              trial={trial}
+              visualState={visualState}
+              tutorOpen={tutorOpen}
+              onToggleAngleUnit={(unit) =>
+                setVisualState((prev) => ({ ...prev, angleUnit: unit }))
+              }
+              onToggleOneCycleHighlight={() =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  highlight:
+                    prev.highlight.kind === 'one-cycle'
+                      ? { kind: 'none' }
+                      : {
+                          kind: 'one-cycle',
+                          annotation: `1 full cycle = ${effectiveModel.period.toFixed(2)}s (360° / 2π rad)`,
+                        },
+                }))
+              }
+            />
+
+            <BottomControlDock
+              trial={trial}
+              visualState={visualState}
+              hasPrediction={studentPrediction.length > 7}
+              onTogglePlay={() =>
+                setVisualState((prev) => ({ ...prev, isPlaying: !prev.isPlaying }))
+              }
+              onReplay={() =>
+                setVisualState((prev) => ({ ...prev, currentTimeSec: 0, isPlaying: true }))
+              }
+              onSeekTime={(t) =>
+                setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
+              }
+              onSetUnspoolProgress={(p) =>
+                setVisualState((prev) => ({ ...prev, unspoolProgress: p }))
+              }
+              onAnimateUnspool={() => runUnspoolAnimation(1, 2200, true)}
+              onSetSpeed={(speed) =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  playbackSpeed: speed,
+                  highlight:
+                    speed !== 1 && prev.layers.showBaselineGhostOverlay
+                      ? {
+                          kind: 'period-comparison',
+                          annotation: `${speed}× angular speed B → period T is ${(1 / speed).toFixed(2)}× original`,
+                        }
+                      : prev.highlight,
+                }))
+              }
+              onToggleLayer={(layer) =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  layers: { ...prev.layers, [layer]: !prev.layers[layer] },
+                }))
+              }
+              onSetSimOverrides={(overrides) =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  simOverrides: { ...prev.simOverrides, ...overrides },
+                }))
+              }
+              onSetPerspective={(perspective) =>
+                setVisualState((prev) => ({ ...prev, perspective }))
+              }
+              onSelectTrial={(presetId: DemoTrialPresetId) => {
+                setTrial(DEMO_TRIALS[presetId]);
+                setVisualState((prev) => ({ ...prev, currentTimeSec: 0 }));
+              }}
+              onResetParams={() =>
+                setVisualState((prev) => ({
+                  ...prev,
+                  playbackSpeed: 1,
+                  simOverrides: { amplitudeScale: 1, verticalShiftOffset: 0, phaseOffsetRad: 0 },
+                  highlight: { kind: 'none' },
+                }))
+              }
+            />
+          </>
+        )}
+
+        {/* Non-Intrusive Floating Gemini Tool-Action Toast */}
+        {toolToast && (
+          <div className="absolute top-14 left-1/2 -translate-x-1/2 z-30 studio-glass rounded-full px-4 py-1.5 border border-emerald-400/50 shadow-2xl flex items-center gap-2 text-xs font-medium text-emerald-200 animate-fade-in">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+            <span>{toolToast}</span>
+          </div>
+        )}
+
+        {/* Active Gemini Challenge Banner */}
+        {activeChallenge && (
+          <div className="absolute bottom-20 left-4 z-30 max-w-sm studio-glass rounded-2xl p-3.5 border border-cyan-400/45 shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+                <Sparkles className="w-3.5 h-3.5" />
+                {activeChallenge.title}
+              </div>
+              <button
+                onClick={() => setActiveChallenge(null)}
+                className="text-slate-400 hover:text-slate-100"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-200 leading-relaxed">
+              {activeChallenge.prompt}
+            </p>
+          </div>
+        )}
+      </main>
+
+      {/* Floating Collapsible Gemini Live Voice + Text + Decisions API Tutor Dock */}
+      <TutorDock
+        open={tutorOpen}
+        onToggleOpen={() => setTutorOpen((o) => !o)}
+        api={appControlApi}
+        liveClientRef={liveClientRef}
+        masteredCount={masteredCount}
+        totalObjectives={CONCEPT_OBJECTIVES.length}
+        onMergeAssessments={mergeAssessments}
+        onToolToast={showToolToast}
+      />
+    </div>
+  );
+};
+
+export default App;
