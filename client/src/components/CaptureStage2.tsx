@@ -36,7 +36,30 @@ interface CaptureStage2Props {
   onAdvanceToProject: () => void;
 }
 
-const RECORD_DURATION_SEC = 4.0;
+const RECORD_DURATION_SEC = 3.5;
+
+function playCountdownBeep(freqHz: number, durationMs = 120) {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freqHz;
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
+    window.setTimeout(() => {
+      void ctx.close().catch(() => {});
+    }, durationMs + 100);
+  } catch {
+    // Ignore audio errors if blocked or unavailable
+  }
+}
 
 export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   trial,
@@ -59,8 +82,10 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   const [confidence, setConfidence] = useState(0);
   const [latencyMs, setLatencyMs] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
+  const [countdownLabel, setCountdownLabel] = useState<'3' | '2' | '1' | 'SPIN!' | null>(null);
   const [recordProgress, setRecordProgress] = useState(0);
   const [captureStatus, setCaptureStatus] = useState<string | null>(null);
+  const countdownTimersRef = useRef<number[]>([]);
 
   const onTrialCapturedRef = useRef(onTrialCaptured);
   onTrialCapturedRef.current = onTrialCaptured;
@@ -192,6 +217,18 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                       strobeIntervalSec: 1 / 12,
                     });
                     onTrialCapturedRef.current(captured);
+                    fetch('/api/debug/capture', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        pointsCount: pts.length,
+                        validCount,
+                        durationSec: captured.durationSec,
+                        circleFit: captured.circleFit,
+                        fittedModel: captured.fittedModel,
+                        sampleHead: captured.samples.slice(0, 6),
+                      }),
+                    }).catch(() => {});
                     setCaptureStatus(
                       `Captured! Pratt circle fit ${(captured.circleFit.quality * 100).toFixed(0)}%, R² = ${(captured.fittedModel.rSquared ?? 0).toFixed(3)}, T = ${captured.fittedModel.period.toFixed(2)}s`
                     );
@@ -312,7 +349,22 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
     trailRef.current = [];
   };
 
-  const startRecording = () => {
+  const clearCountdownTimers = () => {
+    countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
+    countdownTimersRef.current = [];
+  };
+
+  useEffect(() => () => clearCountdownTimers(), []);
+
+  const cancelCountdown = () => {
+    clearCountdownTimers();
+    setCountdownLabel(null);
+    recordingRef.current.active = false;
+    setIsRecording(false);
+    setRecordProgress(0);
+  };
+
+  const beginCaptureNow = () => {
     trailRef.current = [];
     setCaptureStatus(null);
     setRecordProgress(0);
@@ -322,6 +374,33 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
       startTimeMs: performance.now(),
       points: [],
     };
+  };
+
+  const startRecording = () => {
+    clearCountdownTimers();
+    setCaptureStatus(null);
+    setRecordProgress(0);
+    setCountdownLabel('3');
+    playCountdownBeep(440, 120);
+
+    const t1 = window.setTimeout(() => {
+      setCountdownLabel('2');
+      playCountdownBeep(440, 120);
+    }, 1000);
+    const t2 = window.setTimeout(() => {
+      setCountdownLabel('1');
+      playCountdownBeep(440, 120);
+    }, 2000);
+    const t3 = window.setTimeout(() => {
+      setCountdownLabel('SPIN!');
+      playCountdownBeep(880, 180);
+      beginCaptureNow();
+    }, 3000);
+    const t4 = window.setTimeout(() => {
+      setCountdownLabel(null);
+    }, 3550);
+
+    countdownTimersRef.current = [t1, t2, t3, t4];
   };
 
   return (
@@ -422,10 +501,30 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                   <Crosshair className="w-3.5 h-3.5 text-[#E63B2E]" />
                   Click on ball to calibrate · {latencyMs.toFixed(1)} ms/frame
                 </div>
+                {countdownLabel && (
+                  <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#181613]/40 backdrop-blur-[2px]">
+                    <div className="font-serif-editorial text-[112px] leading-none font-bold text-[#F7F3EA] drop-shadow-md select-none">
+                      {countdownLabel}
+                    </div>
+                    <div className="mt-2 font-mono text-[13px] font-bold uppercase tracking-[0.14em] text-[#F7F3EA]/90">
+                      {countdownLabel === 'SPIN!'
+                        ? 'Recording 3.5s of steady rotation…'
+                        : 'Step back & start spinning steadily'}
+                    </div>
+                    {countdownLabel !== 'SPIN!' && (
+                      <button
+                        onClick={cancelCountdown}
+                        className="mt-5 px-5 py-1.5 rounded-full bg-[#F7F3EA]/90 hover:bg-[#F7F3EA] text-[#181613] text-[13px] font-bold transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                )}
                 {isRecording && (
                   <div className="absolute bottom-4 left-4 right-4 bg-[#F7F3EA]/95 border border-[#E63B2E] p-3">
                     <div className="flex items-center justify-between text-xs font-medium text-[#E63B2E] mb-1.5">
-                      <span>Recording 4s Spin — keep spinning steadily</span>
+                      <span>Recording 3.5s Spin — keep spinning steadily</span>
                       <span className="font-mono">{Math.round(recordProgress * 100)}%</span>
                     </div>
                     <div className="w-full h-1 bg-[#181613]/15 overflow-hidden">
@@ -552,11 +651,15 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             <div className="flex flex-col gap-2.5 border-t border-[#181613]/15 pt-4">
               <button
                 onClick={startRecording}
-                disabled={isRecording || Boolean(cameraError)}
+                disabled={isRecording || countdownLabel !== null || Boolean(cameraError)}
                 className="w-full py-2.5 rounded-full text-[14.5px] font-bold bg-[#E63B2E] hover:bg-[#181613] disabled:opacity-40 text-[#F7F3EA] flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <CircleDot className="w-4 h-4" />
-                {isRecording ? 'Recording Spin...' : 'Record 4s Spin'}
+                {countdownLabel
+                  ? `Get Ready (${countdownLabel})…`
+                  : isRecording
+                    ? 'Recording Spin...'
+                    : 'Record 4s Spin'}
               </button>
 
               <button
