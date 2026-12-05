@@ -1,0 +1,1598 @@
+{
+  "recordedOn": "5 December 2026",
+  "model": "gemini-4-live",
+  "voice": "Aoede",
+  "moments": [
+    {
+      "id": "predict-1",
+      "stage": "predict",
+      "prompt": "I think height h rises in a sharp zigzag",
+      "audio": "coach/predict-1.m4a",
+      "durationSec": 9.8,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "That's an "
+        },
+        {
+          "t": 1,
+          "text": "interesting prediction!"
+        },
+        {
+          "t": 2,
+          "text": " When something"
+        },
+        {
+          "t": 3,
+          "text": " spins smoothly"
+        },
+        {
+          "t": 4,
+          "text": " in a circle,"
+        },
+        {
+          "t": 5,
+          "text": " do you think its vertical"
+        },
+        {
+          "t": 6,
+          "text": " rise and fall"
+        },
+        {
+          "t": 7,
+          "text": " has sharp corners,"
+        },
+        {
+          "t": 8,
+          "text": " or does it change"
+        },
+        {
+          "t": 9.08,
+          "text": " more gradually?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "predict-2",
+      "stage": "predict",
+      "prompt": "I think it curves smoothly at the top",
+      "audio": "coach/predict-2.m4a",
+      "durationSec": 7.5,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "That smooth curve "
+        },
+        {
+          "t": 0.94,
+          "text": "is a great"
+        },
+        {
+          "t": 1.94,
+          "text": " observation!"
+        },
+        {
+          "t": 2.94,
+          "text": " Why do you think"
+        },
+        {
+          "t": 3.94,
+          "text": " the capsule's vertical"
+        },
+        {
+          "t": 4.94,
+          "text": " motion behaves"
+        },
+        {
+          "t": 5.94,
+          "text": " that way right at"
+        },
+        {
+          "t": 7.1,
+          "text": " the very peak?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "predict-3",
+      "stage": "predict",
+      "prompt": "What happens to vertical speed at the peak?",
+      "audio": "coach/predict-3.m4a",
+      "durationSec": 8.97,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about riding "
+        },
+        {
+          "t": 0.77,
+          "text": "a Ferris wheel."
+        },
+        {
+          "t": 1.77,
+          "text": " As your capsule"
+        },
+        {
+          "t": 2.77,
+          "text": " reaches the very top,"
+        },
+        {
+          "t": 3.77,
+          "text": " does it keep climbing"
+        },
+        {
+          "t": 4.77,
+          "text": " at the same pace,"
+        },
+        {
+          "t": 5.77,
+          "text": " or does that upward"
+        },
+        {
+          "t": 6.77,
+          "text": " motion pause"
+        },
+        {
+          "t": 7.65,
+          "text": " for a brief moment?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "capture-1",
+      "stage": "capture",
+      "prompt": "How does the tracker fit a circle?",
+      "audio": "coach/capture-1.m4a",
+      "durationSec": 8.61,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "It tracks the "
+        },
+        {
+          "t": 0.77,
+          "text": "object's position"
+        },
+        {
+          "t": 1.77,
+          "text": " frame by frame,"
+        },
+        {
+          "t": 2.77,
+          "text": " recording the coordinates."
+        },
+        {
+          "t": 3.77,
+          "text": " Over"
+        },
+        {
+          "t": 4.77,
+          "text": " a full rotation,"
+        },
+        {
+          "t": 5.77,
+          "text": " those points map"
+        },
+        {
+          "t": 6.77,
+          "text": " out the circular path"
+        },
+        {
+          "t": 7.85,
+          "text": " and its radius."
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "capture-2",
+      "stage": "capture",
+      "prompt": "What stays constant while spinning?",
+      "audio": "coach/capture-2.m4a",
+      "durationSec": 6.16,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about the "
+        },
+        {
+          "t": 1,
+          "text": "wheel itself."
+        },
+        {
+          "t": 2,
+          "text": " Even as it spins,"
+        },
+        {
+          "t": 3,
+          "text": " does its size"
+        },
+        {
+          "t": 4,
+          "text": " or distance from the center"
+        },
+        {
+          "t": 4.96,
+          "text": " ever change?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "capture-3",
+      "stage": "capture",
+      "prompt": "Switch to the Large A demo spin",
+      "audio": "coach/capture-3.m4a",
+      "durationSec": 8.08,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "I've switched to "
+        },
+        {
+          "t": 0.76,
+          "text": "the Large Radius"
+        },
+        {
+          "t": 1.76,
+          "text": " spin. Notice"
+        },
+        {
+          "t": 2.76,
+          "text": " how the height reaches"
+        },
+        {
+          "t": 3.76,
+          "text": " higher up compared"
+        },
+        {
+          "t": 4.76,
+          "text": " to before, even"
+        },
+        {
+          "t": 5.76,
+          "text": " though the time for one"
+        },
+        {
+          "t": 6.76,
+          "text": " full spin stays"
+        },
+        {
+          "t": 7.64,
+          "text": " the same!"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0,
+          "call": {
+            "name": "load_demo_trial",
+            "args": {
+              "presetId": "large_radius"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "project-1",
+      "stage": "project",
+      "prompt": "Why does circular motion become 1D up-and-down?",
+      "audio": "coach/project-1.m4a",
+      "durationSec": 21.05,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about watching "
+        },
+        {
+          "t": 0.76,
+          "text": "a Ferris wheel"
+        },
+        {
+          "t": 1.76,
+          "text": " from the side."
+        },
+        {
+          "t": 2.76,
+          "text": " As it spins,"
+        },
+        {
+          "t": 3.76,
+          "text": " the side-to-side"
+        },
+        {
+          "t": 4.76,
+          "text": " motion disappears,"
+        },
+        {
+          "t": 5.76,
+          "text": " leaving only"
+        },
+        {
+          "t": 6.76,
+          "text": " the pure up-and-down"
+        },
+        {
+          "t": 7.84,
+          "text": " height changing."
+        },
+        {
+          "t": 8.2,
+          "text": " It isolates "
+        },
+        {
+          "t": 8.97,
+          "text": "the vertical"
+        },
+        {
+          "t": 9.97,
+          "text": " change, letting you focus"
+        },
+        {
+          "t": 10.97,
+          "text": " purely on how"
+        },
+        {
+          "t": 11.97,
+          "text": " the height varies over"
+        },
+        {
+          "t": 13.13,
+          "text": " time."
+        },
+        {
+          "t": 13.21,
+          "text": " Notice how "
+        },
+        {
+          "t": 13.97,
+          "text": "the horizontal"
+        },
+        {
+          "t": 14.97,
+          "text": " movement seems to vanish"
+        },
+        {
+          "t": 15.97,
+          "text": " when you view it edge-on."
+        },
+        {
+          "t": 16.97,
+          "text": " You're left with a"
+        },
+        {
+          "t": 17.97,
+          "text": " single vertical line"
+        },
+        {
+          "t": 18.97,
+          "text": " tracking only"
+        },
+        {
+          "t": 20.13,
+          "text": " the changing height."
+        }
+      ],
+      "tools": [
+        {
+          "t": 1.36,
+          "call": {
+            "name": "set_camera_perspective",
+            "args": {
+              "perspective": "2d-edge"
+            }
+          }
+        },
+        {
+          "t": 1.45,
+          "call": {
+            "name": "toggle_visual_layer",
+            "args": {
+              "visible": true,
+              "layer": "showVerticalProjection"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "project-2",
+      "stage": "project",
+      "prompt": "Where is the capsule moving fastest vertically?",
+      "audio": "coach/project-2.m4a",
+      "durationSec": 8.19,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about the "
+        },
+        {
+          "t": 0.99,
+          "text": "ride smoothly"
+        },
+        {
+          "t": 1.99,
+          "text": " spinning. Where do"
+        },
+        {
+          "t": 2.99,
+          "text": " you think the capsule"
+        },
+        {
+          "t": 3.99,
+          "text": " is zooming up or down"
+        },
+        {
+          "t": 4.99,
+          "text": " the quickest, near"
+        },
+        {
+          "t": 5.99,
+          "text": " the very top,"
+        },
+        {
+          "t": 6.99,
+          "text": " or passing through"
+        },
+        {
+          "t": 8.19,
+          "text": " the middle?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "project-3",
+      "stage": "project",
+      "prompt": "Show me the 2D Edge view",
+      "audio": "coach/project-3.m4a",
+      "durationSec": 7.01,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "I've switched us "
+        },
+        {
+          "t": 0.81,
+          "text": "to the 2D"
+        },
+        {
+          "t": 1.81,
+          "text": " Edge view. Notice"
+        },
+        {
+          "t": 2.81,
+          "text": " how looking at the motion"
+        },
+        {
+          "t": 3.81,
+          "text": " from the side isolates"
+        },
+        {
+          "t": 4.81,
+          "text": " just the up"
+        },
+        {
+          "t": 5.77,
+          "text": " and down height changes."
+        }
+      ],
+      "tools": [
+        {
+          "t": 0,
+          "call": {
+            "name": "set_camera_perspective",
+            "args": {
+              "perspective": "2d-edge"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cluster-1",
+      "stage": "cluster",
+      "prompt": "Why do dots cluster at the top?",
+      "audio": "coach/cluster-1.m4a",
+      "durationSec": 15.28,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about how "
+        },
+        {
+          "t": 1,
+          "text": "fast the capsule"
+        },
+        {
+          "t": 2,
+          "text": " moves up and down"
+        },
+        {
+          "t": 3,
+          "text": " as it nears the very"
+        },
+        {
+          "t": 4,
+          "text": " peak compared to when it's"
+        },
+        {
+          "t": 5,
+          "text": " passing the middle."
+        },
+        {
+          "t": 6,
+          "text": " Notice how the vertical"
+        },
+        {
+          "t": 7.12,
+          "text": " spacing changes?"
+        },
+        {
+          "t": 7.96,
+          "text": " Since it changes direction "
+        },
+        {
+          "t": 8.96,
+          "text": "at the very"
+        },
+        {
+          "t": 9.96,
+          "text": " top, its vertical"
+        },
+        {
+          "t": 10.96,
+          "text": " speed temporarily"
+        },
+        {
+          "t": 11.96,
+          "text": " slows to zero,"
+        },
+        {
+          "t": 12.96,
+          "text": " causing those"
+        },
+        {
+          "t": 14,
+          "text": " dots to bunch up together."
+        }
+      ],
+      "tools": [
+        {
+          "t": 0.83,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "annotation": "Notice the vertical spacing changes",
+              "kind": "extrema-clustering"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cluster-2",
+      "stage": "cluster",
+      "prompt": "Why are dots spread out in the middle?",
+      "audio": "coach/cluster-2.m4a",
+      "durationSec": 22.09,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about the "
+        },
+        {
+          "t": 0.9,
+          "text": "wheel's motion:"
+        },
+        {
+          "t": 1.9,
+          "text": " when you're passing"
+        },
+        {
+          "t": 2.9,
+          "text": " right through the middle,"
+        },
+        {
+          "t": 3.9,
+          "text": " you're moving vertically"
+        },
+        {
+          "t": 4.9,
+          "text": " at your fastest."
+        },
+        {
+          "t": 5.9,
+          "text": " As you approach"
+        },
+        {
+          "t": 6.9,
+          "text": " the very top or bottom,"
+        },
+        {
+          "t": 7.9,
+          "text": " that upward"
+        },
+        {
+          "t": 8.9,
+          "text": " or downward climb"
+        },
+        {
+          "t": 9.86,
+          "text": " slows down to a stop."
+        },
+        {
+          "t": 11.22,
+          "text": " To help you see "
+        },
+        {
+          "t": 12.22,
+          "text": "how the speed"
+        },
+        {
+          "t": 13.22,
+          "text": " changes, I'll"
+        },
+        {
+          "t": 14.22,
+          "text": " also highlight where the dots"
+        },
+        {
+          "t": 15.22,
+          "text": " cluster together at the"
+        },
+        {
+          "t": 16.38,
+          "text": " peaks."
+        },
+        {
+          "t": 16.38,
+          "text": " Notice how "
+        },
+        {
+          "t": 17.13,
+          "text": "those spaces"
+        },
+        {
+          "t": 18.13,
+          "text": " get wider near the"
+        },
+        {
+          "t": 19.13,
+          "text": " horizontal center"
+        },
+        {
+          "t": 20.13,
+          "text": " and bunch up tightly"
+        },
+        {
+          "t": 21.13,
+          "text": " at the very top"
+        },
+        {
+          "t": 22.09,
+          "text": " and bottom?"
+        }
+      ],
+      "tools": [
+        {
+          "t": 1.19,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "annotation": "Fastest vertical movement here",
+              "kind": "midpoint-spread"
+            }
+          }
+        },
+        {
+          "t": 12.07,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "annotation": "Slowing down at the top",
+              "kind": "extrema-clustering"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cluster-3",
+      "stage": "cluster",
+      "prompt": "Highlight extrema clustering",
+      "audio": "coach/cluster-3.m4a",
+      "durationSec": 9.27,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Notice how the "
+        },
+        {
+          "t": 0.99,
+          "text": "tracking dots bunch"
+        },
+        {
+          "t": 1.99,
+          "text": " up closely near"
+        },
+        {
+          "t": 2.99,
+          "text": " the very top and bottom?"
+        },
+        {
+          "t": 3.99,
+          "text": " Take a look at"
+        },
+        {
+          "t": 4.99,
+          "text": " the spacing there versus"
+        },
+        {
+          "t": 5.99,
+          "text": " the middle. What do"
+        },
+        {
+          "t": 6.99,
+          "text": " you think that tells us about"
+        },
+        {
+          "t": 8.11,
+          "text": " the vertical speed?"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "annotation": "Notice how the dots bunch up here!",
+              "kind": "extrema-clustering"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "construct-1",
+      "stage": "construct",
+      "prompt": "Why is the real graph curved instead of zigzag?",
+      "audio": "coach/construct-1.m4a",
+      "durationSec": 10.71,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about how "
+        },
+        {
+          "t": 0.95,
+          "text": "a Ferris"
+        },
+        {
+          "t": 1.95,
+          "text": " wheel smoothly changes"
+        },
+        {
+          "t": 2.95,
+          "text": " direction at the very"
+        },
+        {
+          "t": 3.95,
+          "text": " top and bottom,"
+        },
+        {
+          "t": 4.95,
+          "text": " unlike sharp corners."
+        },
+        {
+          "t": 5.95,
+          "text": " Watch"
+        },
+        {
+          "t": 6.95,
+          "text": " the capsule's height change"
+        },
+        {
+          "t": 7.95,
+          "text": " over time. Does"
+        },
+        {
+          "t": 8.95,
+          "text": " it speed up or slow"
+        },
+        {
+          "t": 9.87,
+          "text": " down as it rounds the peak?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "construct-2",
+      "stage": "construct",
+      "prompt": "Replay the graph-building animation",
+      "audio": "coach/construct-2.m4a",
+      "durationSec": 6.36,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "I've just unspooled "
+        },
+        {
+          "t": 0.76,
+          "text": "that motion"
+        },
+        {
+          "t": 1.76,
+          "text": " for you. Notice"
+        },
+        {
+          "t": 2.76,
+          "text": " how those circular"
+        },
+        {
+          "t": 3.76,
+          "text": " heights smoothly"
+        },
+        {
+          "t": 4.76,
+          "text": " trace out that wave"
+        },
+        {
+          "t": 5.68,
+          "text": " pattern over time?"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0,
+          "call": {
+            "name": "animate_graph_construction",
+            "args": {
+              "targetProgress": 1,
+              "durationMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "construct-3",
+      "stage": "construct",
+      "prompt": "Why do dots cluster at the top?",
+      "audio": "coach/construct-3.m4a",
+      "durationSec": 10.21,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about how "
+        },
+        {
+          "t": 0.77,
+          "text": "fast the capsule"
+        },
+        {
+          "t": 1.77,
+          "text": " moves up and down"
+        },
+        {
+          "t": 2.77,
+          "text": " when it's near the very"
+        },
+        {
+          "t": 3.77,
+          "text": " top, compared"
+        },
+        {
+          "t": 4.77,
+          "text": " to when it's passing through"
+        },
+        {
+          "t": 5.77,
+          "text": " the middle. As the"
+        },
+        {
+          "t": 6.77,
+          "text": " wheel turns, does"
+        },
+        {
+          "t": 7.77,
+          "text": " the vertical height"
+        },
+        {
+          "t": 8.77,
+          "text": " change quickly or slowly"
+        },
+        {
+          "t": 9.89,
+          "text": " at the peak?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "explain-1",
+      "stage": "explain",
+      "prompt": "Why is the slope zero at the peak?",
+      "audio": "coach/explain-1.m4a",
+      "durationSec": 12.89,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about the motion "
+        },
+        {
+          "t": 0.77,
+          "text": "at the very"
+        },
+        {
+          "t": 1.77,
+          "text": " top of the wheel."
+        },
+        {
+          "t": 2.77,
+          "text": " In that brief"
+        },
+        {
+          "t": 3.77,
+          "text": " moment, the capsule"
+        },
+        {
+          "t": 4.77,
+          "text": " stops climbing"
+        },
+        {
+          "t": 5.77,
+          "text": " before it starts moving"
+        },
+        {
+          "t": 6.77,
+          "text": " back down. Since"
+        },
+        {
+          "t": 7.77,
+          "text": " vertical speed"
+        },
+        {
+          "t": 8.77,
+          "text": " becomes zero there,"
+        },
+        {
+          "t": 9.77,
+          "text": " what does that tell you"
+        },
+        {
+          "t": 10.77,
+          "text": " about the steepness,"
+        },
+        {
+          "t": 11.77,
+          "text": " or slope, of the"
+        },
+        {
+          "t": 12.89,
+          "text": " graph?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "explain-2",
+      "stage": "explain",
+      "prompt": "Where is the wave steepest?",
+      "audio": "coach/explain-2.m4a",
+      "durationSec": 13.84,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Notice how the "
+        },
+        {
+          "t": 1,
+          "text": "curve rises"
+        },
+        {
+          "t": 2,
+          "text": " and falls most"
+        },
+        {
+          "t": 3,
+          "text": " sharply as it crosses"
+        },
+        {
+          "t": 4,
+          "text": " the middle height."
+        },
+        {
+          "t": 5,
+          "text": " Let's look closely"
+        },
+        {
+          "t": 6,
+          "text": " at that mid-level"
+        },
+        {
+          "t": 7.16,
+          "text": " transition."
+        },
+        {
+          "t": 7.64,
+          "text": " Compared to the "
+        },
+        {
+          "t": 8.64,
+          "text": "gentle slope"
+        },
+        {
+          "t": 9.64,
+          "text": " at the very top, why"
+        },
+        {
+          "t": 10.64,
+          "text": " do you think the vertical"
+        },
+        {
+          "t": 11.64,
+          "text": " climb is fastest"
+        },
+        {
+          "t": 12.8,
+          "text": " right through the center?"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0.75,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "annotation": "Steepest at the middle!",
+              "kind": "slope-at-midpoint"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain-3",
+      "stage": "explain",
+      "prompt": "How does dot spacing prove the slope?",
+      "audio": "coach/explain-3.m4a",
+      "durationSec": 14.24,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think of the "
+        },
+        {
+          "t": 0.96,
+          "text": "dots like footprints"
+        },
+        {
+          "t": 1.96,
+          "text": " on a path."
+        },
+        {
+          "t": 2.96,
+          "text": " When they cluster closely"
+        },
+        {
+          "t": 3.96,
+          "text": " near the top"
+        },
+        {
+          "t": 4.96,
+          "text": " and bottom, your vertical"
+        },
+        {
+          "t": 5.96,
+          "text": " climb slows"
+        },
+        {
+          "t": 6.96,
+          "text": " to a stop, making"
+        },
+        {
+          "t": 7.96,
+          "text": " the graph's slope flat."
+        },
+        {
+          "t": 8.96,
+          "text": " When they spread"
+        },
+        {
+          "t": 9.96,
+          "text": " out near the middle,"
+        },
+        {
+          "t": 10.96,
+          "text": " you’re moving vertically"
+        },
+        {
+          "t": 11.96,
+          "text": " at your fastest,"
+        },
+        {
+          "t": 12.96,
+          "text": " creating the steepest"
+        },
+        {
+          "t": 14.04,
+          "text": " part of the curve."
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "experiment-1",
+      "stage": "experiment",
+      "prompt": "Why does the period halve when B doubles?",
+      "audio": "coach/experiment-1.m4a",
+      "durationSec": 21.15,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think of B "
+        },
+        {
+          "t": 0.95,
+          "text": "as your spinning"
+        },
+        {
+          "t": 1.95,
+          "text": " speed. When"
+        },
+        {
+          "t": 2.95,
+          "text": " you spin twice as fast,"
+        },
+        {
+          "t": 3.95,
+          "text": " you complete"
+        },
+        {
+          "t": 4.95,
+          "text": " one full circle in"
+        },
+        {
+          "t": 6.15,
+          "text": " half the time."
+        },
+        {
+          "t": 6.55,
+          "text": " Since the period "
+        },
+        {
+          "t": 7.3,
+          "text": "is the time"
+        },
+        {
+          "t": 8.3,
+          "text": " for one full cycle,"
+        },
+        {
+          "t": 9.3,
+          "text": " doubling your speed"
+        },
+        {
+          "t": 10.3,
+          "text": " means finishing"
+        },
+        {
+          "t": 11.3,
+          "text": " that cycle twice"
+        },
+        {
+          "t": 12.14,
+          "text": " as quickly."
+        },
+        {
+          "t": 12.66,
+          "text": " Mathematically, "
+        },
+        {
+          "t": 13.39,
+          "text": "that's"
+        },
+        {
+          "t": 14.39,
+          "text": " because period"
+        },
+        {
+          "t": 15.39,
+          "text": " T is two"
+        },
+        {
+          "t": 16.39,
+          "text": " pi divided by B."
+        },
+        {
+          "t": 17.39,
+          "text": " As B"
+        },
+        {
+          "t": 18.39,
+          "text": " gets bigger, the total"
+        },
+        {
+          "t": 19.39,
+          "text": " time for one cycle"
+        },
+        {
+          "t": 20.39,
+          "text": " naturally shrinks."
+        }
+      ],
+      "tools": [
+        {
+          "t": 0.96,
+          "call": {
+            "name": "set_playback_speed",
+            "args": {
+              "showBaselineGhost": true,
+              "speed": 2
+            }
+          }
+        },
+        {
+          "t": 1.02,
+          "call": {
+            "name": "highlight_feature",
+            "args": {
+              "kind": "period-comparison"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "experiment-2",
+      "stage": "experiment",
+      "prompt": "Show me in 3D!",
+      "audio": "coach/experiment-2.m4a",
+      "durationSec": 9.88,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Switching to our "
+        },
+        {
+          "t": 0.76,
+          "text": "3D helix"
+        },
+        {
+          "t": 1.76,
+          "text": " view! Notice"
+        },
+        {
+          "t": 2.76,
+          "text": " how the circular"
+        },
+        {
+          "t": 3.76,
+          "text": " motion stretches"
+        },
+        {
+          "t": 4.76,
+          "text": " out over time,"
+        },
+        {
+          "t": 5.76,
+          "text": " revealing how it forms"
+        },
+        {
+          "t": 6.76,
+          "text": " that smooth wave."
+        },
+        {
+          "t": 7.76,
+          "text": " What do you notice"
+        },
+        {
+          "t": 8.76,
+          "text": " about the peaks as it"
+        },
+        {
+          "t": 9.88,
+          "text": " spins?"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0,
+          "call": {
+            "name": "set_camera_perspective",
+            "args": {
+              "perspective": "3d-helix"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "experiment-3",
+      "stage": "experiment",
+      "prompt": "What does changing hub height D do?",
+      "audio": "coach/experiment-3.m4a",
+      "durationSec": 12.6,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think of the "
+        },
+        {
+          "t": 1,
+          "text": "hub height D"
+        },
+        {
+          "t": 2,
+          "text": " as the middle line"
+        },
+        {
+          "t": 3,
+          "text": " of the ride. Increasing"
+        },
+        {
+          "t": 4,
+          "text": " D shifts"
+        },
+        {
+          "t": 5,
+          "text": " the entire circular"
+        },
+        {
+          "t": 6,
+          "text": " path upwards,"
+        },
+        {
+          "t": 7,
+          "text": " raising both the peak"
+        },
+        {
+          "t": 8,
+          "text": " and lowest points"
+        },
+        {
+          "t": 9,
+          "text": " equally. What happens"
+        },
+        {
+          "t": 10,
+          "text": " to the wave on your"
+        },
+        {
+          "t": 11,
+          "text": " screen when you adjust"
+        },
+        {
+          "t": 11.96,
+          "text": " that value?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "reflect-1",
+      "stage": "reflect",
+      "prompt": "Explain why T = 2π / |B|",
+      "audio": "coach/reflect-1.m4a",
+      "durationSec": 13.66,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think about a "
+        },
+        {
+          "t": 0.94,
+          "text": "full spin around"
+        },
+        {
+          "t": 1.94,
+          "text": " the circle. That’s"
+        },
+        {
+          "t": 2.94,
+          "text": " an angle of two"
+        },
+        {
+          "t": 3.94,
+          "text": " pi radians,"
+        },
+        {
+          "t": 4.94,
+          "text": " which takes exactly"
+        },
+        {
+          "t": 5.94,
+          "text": " one full period,"
+        },
+        {
+          "t": 6.94,
+          "text": " T, to complete."
+        },
+        {
+          "t": 7.94,
+          "text": " Since"
+        },
+        {
+          "t": 8.94,
+          "text": " angular speed, B,"
+        },
+        {
+          "t": 9.94,
+          "text": " is the angle covered"
+        },
+        {
+          "t": 10.94,
+          "text": " per second, how do"
+        },
+        {
+          "t": 11.94,
+          "text": " you connect those three"
+        },
+        {
+          "t": 13.1,
+          "text": " ideas together?"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "reflect-2",
+      "stage": "reflect",
+      "prompt": "How do A, B, and D map to the Ferris wheel?",
+      "audio": "coach/reflect-2.m4a",
+      "durationSec": 13.24,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "Think of A "
+        },
+        {
+          "t": 1,
+          "text": "as the wheel's"
+        },
+        {
+          "t": 2,
+          "text": " radius, showing"
+        },
+        {
+          "t": 3,
+          "text": " how far you rise"
+        },
+        {
+          "t": 4,
+          "text": " above the center."
+        },
+        {
+          "t": 5,
+          "text": " B relates to how"
+        },
+        {
+          "t": 6,
+          "text": " fast the wheel spins,"
+        },
+        {
+          "t": 7,
+          "text": " determining the time"
+        },
+        {
+          "t": 8,
+          "text": " for one full revolution."
+        },
+        {
+          "t": 9,
+          "text": " Finally,"
+        },
+        {
+          "t": 10,
+          "text": " D is the height"
+        },
+        {
+          "t": 11,
+          "text": " of the center hub itself,"
+        },
+        {
+          "t": 11.92,
+          "text": " acting as your midline."
+        }
+      ],
+      "tools": []
+    },
+    {
+      "id": "reflect-3",
+      "stage": "reflect",
+      "prompt": "Check my conceptual mastery",
+      "audio": "coach/reflect-3.m4a",
+      "durationSec": 17.2,
+      "transcript": [
+        {
+          "t": 0,
+          "text": "You've done fantastic "
+        },
+        {
+          "t": 1,
+          "text": "exploratory work"
+        },
+        {
+          "t": 2,
+          "text": " across these stages."
+        },
+        {
+          "t": 3,
+          "text": " To check your mastery,"
+        },
+        {
+          "t": 4,
+          "text": " let's"
+        },
+        {
+          "t": 5,
+          "text": " try a quick thought"
+        },
+        {
+          "t": 6,
+          "text": " experiment on how"
+        },
+        {
+          "t": 7,
+          "text": " circular dimensions"
+        },
+        {
+          "t": 8.04,
+          "text": " translate to your graph."
+        },
+        {
+          "t": 9.2,
+          "text": " If the wheel's "
+        },
+        {
+          "t": 10.2,
+          "text": "radius becomes"
+        },
+        {
+          "t": 11.2,
+          "text": " twice as large,"
+        },
+        {
+          "t": 12.2,
+          "text": " how do you think"
+        },
+        {
+          "t": 13.2,
+          "text": " that affects the peak"
+        },
+        {
+          "t": 14.2,
+          "text": " and trough heights on your"
+        },
+        {
+          "t": 15.2,
+          "text": " graph? Take your time,"
+        },
+        {
+          "t": 16.16,
+          "text": " and let me know what you envision!"
+        }
+      ],
+      "tools": [
+        {
+          "t": 0.95,
+          "call": {
+            "name": "present_challenge",
+            "args": {
+              "title": "Visualizing Scale Changes",
+              "prompt": "If the Ferris wheel's radius doubles while its speed stays the same, how will that change the appearance of your height graph?",
+              "targetObjectiveId": "amplitude_A"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
