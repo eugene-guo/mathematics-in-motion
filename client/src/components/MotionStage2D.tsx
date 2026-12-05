@@ -906,20 +906,37 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       }
 
       // ──────────────────────────────────────────────────────────────────
-      // 6. BORDERLESS EDITORIAL CALLOUT ANNOTATION (projector-grade top-left on paper)
+      // 6. BORDERLESS EDITORIAL CALLOUT ANNOTATION (2-line wrap so it never touches top-right HUD)
       // ──────────────────────────────────────────────────────────────────
       if (vs.highlight.annotation) {
         const text = vs.highlight.annotation;
         ctx.save();
+        ctx.font = '700 14.5px "Plus Jakarta Sans", sans-serif';
+        const maxCalloutW = Math.min(420, Math.max(220, w * 0.34));
+        const words = text.split(' ');
+        const lines: string[] = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? `${cur} ${word}` : word;
+          if (ctx.measureText(test).width > maxCalloutW && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+
         ctx.fillStyle = RISO.vermilion;
         ctx.beginPath();
-        ctx.arc(28, 30, 4.5, 0, Math.PI * 2);
+        ctx.arc(28, 28, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = RISO.ink;
-        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(text, 41, 35);
+        lines.slice(0, 2).forEach((line, idx) => {
+          ctx.fillText(line, 41, 33 + idx * 20);
+        });
         ctx.restore();
       }
 
