@@ -1,0 +1,24 @@
+{
+  "name": "mathematics-in-motion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive mathematical discovery platform turning real-world circular motion into sinusoidal functions with Gemini 4 Live voice tutoring and Decisions API adaptive assessment.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "node -e \"const { spawn } = require('node:child_process'); const a = spawn('npm', ['--prefix', 'server', 'run', 'dev'], { stdio: 'inherit', shell: true }); const b = spawn('npm', ['--prefix', 'client', 'run', 'dev'], { stdio: 'inherit', shell: true }); const stop = () => { a.kill(); b.kill(); process.exit(0); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);\"",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "build": "npm run build:client && npm run build:server",
+    "start": "npm --prefix server run start",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "test": "npm run test:server && npm run test:client",
+    "smoke:live": "npm --prefix server run smoke:live"
+  }
+}

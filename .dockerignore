@@ -1,0 +1,13 @@
+.git
+.gitignore
+.worktrees
+.coord
+.env
+.env.*
+!.env.example
+prototypes
+**/node_modules
+**/dist
+**/coverage
+*.log
+.DS_Store
