@@ -23,7 +23,7 @@ interface MotionStage2DProps {
 const RISO = {
   paper: '#F7F3EA',
   ink: '#181613',
-  muted: '#6E685F',
+  muted: '#2D2924',
   cobalt: '#1C4ED8',
   vermilion: '#E63B2E',
   emerald: '#0D8A65',
@@ -204,7 +204,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.lineTo(showGraphZone ? graphRight : axisX + 24, zeroPy);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#3A352F';
+        ctx.fillStyle = '#2D2924';
         ctx.font = '600 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
         ctx.fillText('h = 0', circleCx - orbitRadiusPx - 22, zeroPy - 6);
@@ -229,7 +229,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       // ──────────────────────────────────────────────────────────────────
       // 3. ARCHITECTURAL FERRIS WHEEL / GEOMETRIC ORBIT
       // ──────────────────────────────────────────────────────────────────
-      const ballX = circleCx + motion.x * pxPerUnit * xScaleFactor;
+      // Clockwise Ferris / Demo convention: θ=0 at 9 o'clock, rising CW (9->12->3->6) with positive h = A sin(Bt+C) + D
+      // Real live webcam captures preserve their physical measured x direction!
+      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
+      const ballX = circleCx + cwSign * motion.x * pxPerUnit * xScaleFactor;
       const ballY = yToPx(motion.y);
 
       // Ghost 1× circle when A or C changes
@@ -292,13 +295,13 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.lineTo(circleCx + braceSpan, braceY);
         ctx.stroke();
 
-        // 16 rotating structural spokes
+        // 16 rotating structural spokes (rotating clockwise when cwSign === -1)
         const spokeCount = 16;
         ctx.strokeStyle = 'rgba(28, 78, 216, 0.24)';
         ctx.lineWidth = 1;
         for (let s = 0; s < spokeCount; s++) {
           const a = motion.angleRad + (s / spokeCount) * Math.PI * 2;
-          const sx = circleCx + orbitRadiusPx * Math.cos(a) * xScaleFactor;
+          const sx = circleCx + cwSign * orbitRadiusPx * Math.cos(a) * xScaleFactor;
           const sy = circleCenterPy - orbitRadiusPx * Math.sin(a);
           ctx.beginPath();
           ctx.moveTo(circleCx, circleCenterPy);
@@ -349,7 +352,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         const capsuleCount = 12;
         for (let c = 1; c < capsuleCount; c++) {
           const a = motion.angleRad + (c / capsuleCount) * Math.PI * 2;
-          const cxPos = circleCx + orbitRadiusPx * Math.cos(a) * xScaleFactor;
+          const cxPos = circleCx + cwSign * orbitRadiusPx * Math.cos(a) * xScaleFactor;
           const cyPos = circleCenterPy - orbitRadiusPx * Math.sin(a);
           ctx.fillStyle = RISO.paper;
           ctx.strokeStyle = 'rgba(24, 22, 19, 0.48)';
@@ -390,7 +393,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         }
       }
 
-      // Angular arc sector (in 2d-front)
+      // Angular arc sector (sweeps clockwise from 9 o'clock when cwSign === -1)
       if (xScaleFactor > 0.35) {
         const wrappedAngle = ((motion.angleRad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const arcR = Math.min(32, orbitRadiusPx * 0.32);
@@ -403,7 +406,11 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(circleCx, circleCenterPy);
-        ctx.arc(circleCx, circleCenterPy, arcR, 0, -wrappedAngle, true);
+        if (cwSign === -1) {
+          ctx.arc(circleCx, circleCenterPy, arcR, Math.PI, Math.PI + wrappedAngle, false);
+        } else {
+          ctx.arc(circleCx, circleCenterPy, arcR, 0, -wrappedAngle, true);
+        }
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -417,7 +424,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           const dt = (i / trailSteps) * 0.38;
           const pastT = Math.max(0, vs.currentTimeSec - dt);
           const pm = evaluateMotionAtTime(tr, vs, pastT);
-          const px = circleCx + pm.x * pxPerUnit * xScaleFactor;
+          const px = circleCx + cwSign * pm.x * pxPerUnit * xScaleFactor;
           const py = yToPx(pm.y);
           const alpha = (1 - i / trailSteps) * 0.32;
           ctx.fillStyle = `rgba(230, 59, 46, ${alpha.toFixed(3)})`;
@@ -444,7 +451,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         const cycleDots = strobeDots.filter((d) => d.t < eff.period - 1e-3);
         const modT = eff.period > 1e-3 ? vs.currentTimeSec % eff.period : 0;
         cycleDots.forEach((d) => {
-          const dx = circleCx + d.x * pxPerUnit * xScaleFactor;
+          const dx = circleCx + cwSign * d.x * pxPerUnit * xScaleFactor;
           const dy = yToPx(d.y);
           const isNearCurrent = Math.abs(d.t - modT) < dtStep * 0.6;
           ctx.fillStyle = isNearCurrent ? RISO.vermilion : RISO.ochre;
@@ -762,7 +769,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.restore();
         }
 
-        // Signature Stage 5 Unspooling Choreography
+        // Signature Stage 5 Unspooling Choreography (zero permanent horizontal orange clutter!)
         if (vs.layers.showStrobeDots) {
           strobeDots.forEach((d) => {
             const targetX = tToGraphX(d.t);
@@ -770,19 +777,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             const eased = 1 - Math.pow(1 - unspool, 3);
             const currentX = axisX + (targetX - axisX) * eased;
 
-            if (unspool > 0.02 && unspool < 0.99) {
-              ctx.strokeStyle = 'rgba(217, 138, 0, 0.22)';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(axisX, dotY);
-              ctx.lineTo(currentX, dotY);
-              ctx.stroke();
-            }
-
             const isPastPlayhead = d.t <= vs.currentTimeSec + 0.02;
-            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.42)';
+            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.45)';
             ctx.beginPath();
-            ctx.arc(currentX, dotY, isPastPlayhead ? 3.8 : 2.8, 0, Math.PI * 2);
+            ctx.arc(currentX, dotY, isPastPlayhead ? 4.2 : 3.1, 0, Math.PI * 2);
             ctx.fill();
           });
         }

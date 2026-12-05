@@ -130,7 +130,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
       ctx.lineTo(cssW - padR, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#3A352F';
+      ctx.fillStyle = '#2D2924';
       ctx.fillText(`${h}`, padL - 32, y + 4);
     }
 
@@ -250,7 +250,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
       ctx.arc(px, py, isSelected ? 5.5 : 4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = isSelected ? '#fde68a' : '#3A352F';
+      ctx.fillStyle = isSelected ? '#fde68a' : '#2D2924';
       ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillText(`h${pk.bounceIndex}`, px - 8, py - 10);
     }
@@ -287,7 +287,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
     ctx.fill();
 
     // Top-right axis label
-    ctx.fillStyle = '#3A352F';
+    ctx.fillStyle = '#2D2924';
     ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText('Height h [cm]', padL + 6, padT - 10);
 
@@ -333,7 +333,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
               {isSimulated ? 'SIMULATED' : 'MEASURED'}
             </span>
           </div>
-          <p className="text-[13.5px] text-[#3A352F] mt-0.5">
+          <p className="text-[13.5px] text-[#2D2924] mt-0.5">
             Geometric progression &amp; exponential height decay from real ball-drop bounces
           </p>
         </div>
@@ -369,7 +369,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
         {/* Left: Parabolic Drop Animation Canvas */}
         <div className="lg:col-span-7 studio-glass rounded-2xl p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13.5px] font-mono uppercase tracking-wider text-[#3A352F]">
+            <span className="text-[13.5px] font-mono uppercase tracking-wider text-[#2D2924]">
               Live Parabolic Trajectory &amp; Peak Extraction
             </span>
             <div className="flex items-center gap-2">
@@ -405,7 +405,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                 <span className="font-mono text-[#1C4ED8] font-semibold">
                   r = {effectiveRatio.toFixed(2)}
                 </span>
-                <span className="text-[#3A352F] font-mono">
+                <span className="text-[#2D2924] font-mono">
                   (e = √r = {activeTrial.decayFit.restitution.toFixed(2)})
                 </span>
               </label>
@@ -432,7 +432,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
               }}
               className="w-full studio-slider slider-amber"
             />
-            <div className="flex justify-between text-[11px] font-mono text-[#3A352F]">
+            <div className="flex justify-between text-[11px] font-mono text-[#2D2924]">
               <span>0.40 (Dead bounce)</span>
               <span>0.72 (Tennis)</span>
               <span>0.85 (Ping-Pong)</span>
@@ -445,7 +445,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
         <div className="lg:col-span-5 studio-glass rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[13.5px] font-mono uppercase tracking-wider text-[#3A352F]">
+              <span className="text-[13.5px] font-mono uppercase tracking-wider text-[#2D2924]">
                 Successive Peak Ratio Stairstep
               </span>
               <span className="text-[11px] font-mono text-[#D98A00]">
@@ -466,7 +466,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                       onClick={() => setSelectedBounceIdx(pk.bounceIndex)}
                       className="flex-1 h-full flex flex-col items-center justify-end gap-1 group focus:outline-none"
                     >
-                      <span className="text-[10px] font-mono text-[#3A352F] group-hover:text-[#181613]">
+                      <span className="text-[10px] font-mono text-[#2D2924] group-hover:text-[#181613]">
                         {pk.heightCm.toFixed(0)}
                       </span>
                       <div
@@ -479,7 +479,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                         }`}
                         style={{ height: `${pct}%` }}
                       />
-                      <span className="text-[10px] font-mono text-[#3A352F]">
+                      <span className="text-[10px] font-mono text-[#2D2924]">
                         n={pk.bounceIndex}
                       </span>
                     </button>
@@ -500,7 +500,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                       <strong>{selectedPeak.ratioFromPrev.toFixed(3)}</strong>
                     </span>
                   ) : (
-                    <span className="text-[#3A352F]">Initial drop h₀</span>
+                    <span className="text-[#2D2924]">Initial drop h₀</span>
                   )}
                 </div>
               )}
@@ -510,7 +510,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
           {/* Energy Loss & GP Metrics */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="studio-glass-subtle rounded-xl p-3">
-              <div className="text-[11px] font-mono text-[#3A352F]">ENERGY LOST / BOUNCE</div>
+              <div className="text-[11px] font-mono text-[#2D2924]">ENERGY LOST / BOUNCE</div>
               <div className="text-xl font-mono font-semibold text-[#E63B2E] mt-0.5">
                 {effectiveEnergyLoss.toFixed(1)}%
               </div>
@@ -520,18 +520,18 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                   style={{ width: `${Math.min(100, Math.max(0, effectiveEnergyLoss))}%` }}
                 />
               </div>
-              <div className="text-[10px] font-mono text-[#3A352F] mt-1">(1 − r) × 100%</div>
+              <div className="text-[10px] font-mono text-[#2D2924] mt-1">(1 − r) × 100%</div>
             </div>
 
             <div className="studio-glass-subtle rounded-xl p-3">
-              <div className="text-[11px] font-mono text-[#3A352F]">INFINITE GP DISTANCE</div>
+              <div className="text-[11px] font-mono text-[#2D2924]">INFINITE GP DISTANCE</div>
               <div className="text-xl font-mono font-semibold text-[#1C4ED8] mt-0.5">
                 {(activeTrial.decayFit.infiniteTotalDistanceCm / 100).toFixed(2)} m
               </div>
-              <div className="text-[10px] font-mono text-[#3A352F] mt-2">
+              <div className="text-[10px] font-mono text-[#2D2924] mt-2">
                 Fit R² = {activeTrial.decayFit.rSquared.toFixed(4)}
               </div>
-              <div className="text-[10px] font-mono text-[#3A352F]">
+              <div className="text-[10px] font-mono text-[#2D2924]">
                 h₀(1 + r)/(1 − r)
               </div>
             </div>
@@ -556,7 +556,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                 hₙ = {activeTrial.decayFit.h0.toFixed(1)} · ({effectiveRatio.toFixed(3)})ⁿ cm
               </div>
             ) : (
-              <p className="text-[11px] text-[#3A352F] leading-relaxed">
+              <p className="text-[11px] text-[#2D2924] leading-relaxed">
                 Click adjacent bars above and compare <span className="font-mono text-[#0D8A65]">hₙ / hₙ₋₁</span>.
                 Unlike arithmetic subtraction, each bounce multiplies height by the same ratio{' '}
                 <span className="font-mono text-[#1C4ED8]">r</span>.

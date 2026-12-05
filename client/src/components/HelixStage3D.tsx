@@ -184,6 +184,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
       disposeGroup(ferrisWheelGroup);
       disposeGroup(ferrisLegGroup);
 
+      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
       const worldScale = 1.15 / Math.max(0.5, eff.baseline.amplitude);
       const rScaled = eff.amplitude * worldScale;
       const cyScaled = eff.verticalShift * worldScale;
@@ -278,7 +279,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
         const t = (i / steps) * tr.durationSec;
         const m = evaluateMotionAtTime(tr, vs, t);
         const z = tToZ(t, tr.durationSec);
-        helixPts.push(new THREE.Vector3(m.x * worldScale, m.y * worldScale, z));
+        helixPts.push(new THREE.Vector3(cwSign * m.x * worldScale, m.y * worldScale, z));
         wallPts.push(new THREE.Vector3(wallX + 0.02, m.y * worldScale, z));
       }
 
@@ -300,7 +301,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
         for (let i = 0; i <= steps; i++) {
           const t = (i / steps) * tr.durationSec;
           const a = eff.baseline.angularSpeed * t + eff.baseline.phase;
-          const gx = eff.baseline.amplitude * Math.cos(a) * worldScale;
+          const gx = cwSign * eff.baseline.amplitude * Math.cos(a) * worldScale;
           const gy = (eff.baseline.amplitude * Math.sin(a) + eff.baseline.verticalShift) * worldScale;
           const z = tToZ(t, tr.durationSec);
           gHelixPts.push(new THREE.Vector3(gx, gy, z));
@@ -325,7 +326,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
         dots.forEach((d) => {
           const z = tToZ(d.t, tr.durationSec);
           const m1 = new THREE.Mesh(dotGeo, dotMat);
-          m1.position.set(d.x * worldScale, d.y * worldScale, z);
+          m1.position.set(cwSign * d.x * worldScale, d.y * worldScale, z);
           const m2 = new THREE.Mesh(dotGeo, dotMat);
           m2.position.set(wallX + 0.03, d.y * worldScale, z);
           dynamicGroup.add(m1, m2);
@@ -339,28 +340,29 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
 
       const { trial: tr, visualState: vs, visualThemeMode: mode } = stateRef.current;
       const eff = getEffectiveModel(tr, vs);
+      const cwSign = !tr.id.startsWith('webcam-') || mode === 'ferris' ? -1 : 1;
       const worldScale = 1.15 / Math.max(0.5, eff.baseline.amplitude);
       const m = evaluateMotionAtTime(tr, vs, vs.currentTimeSec);
       const z = tToZ(vs.currentTimeSec, tr.durationSec);
 
-      // Rotate Ferris wheel spokes smoothly with angleRad
+      // Rotate Ferris wheel spokes smoothly clockwise when cwSign === -1
       ferrisWheelGroup.visible = mode === 'ferris';
       ferrisLegGroup.visible = mode === 'ferris';
-      ferrisWheelGroup.rotation.z = m.angleRad;
+      ferrisWheelGroup.rotation.z = cwSign * m.angleRad;
 
-      // Hero vermilion capsule stays upright at (x(t), y(t), 0)
-      heroCapsuleGroup.position.set(m.x * worldScale, m.y * worldScale, 0);
-      helixBall.position.set(m.x * worldScale, m.y * worldScale, z);
+      // Hero vermilion capsule stays upright at (cwSign * x(t), y(t), 0)
+      heroCapsuleGroup.position.set(cwSign * m.x * worldScale, m.y * worldScale, 0);
+      helixBall.position.set(cwSign * m.x * worldScale, m.y * worldScale, z);
       wallBall.position.set(wallX + 0.03, m.y * worldScale, z);
 
       const bPos = beamLine.geometry.attributes.position as THREE.BufferAttribute;
-      bPos.setXYZ(0, m.x * worldScale, m.y * worldScale, z);
+      bPos.setXYZ(0, cwSign * m.x * worldScale, m.y * worldScale, z);
       bPos.setXYZ(1, wallX + 0.03, m.y * worldScale, z);
       bPos.needsUpdate = true;
 
       const rPos = radiusLine.geometry.attributes.position as THREE.BufferAttribute;
       rPos.setXYZ(0, 0, eff.verticalShift * worldScale, 0);
-      rPos.setXYZ(1, m.x * worldScale, m.y * worldScale, 0);
+      rPos.setXYZ(1, cwSign * m.x * worldScale, m.y * worldScale, 0);
       rPos.needsUpdate = true;
 
       controls.update();
