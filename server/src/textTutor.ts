@@ -127,16 +127,16 @@ export function runOfflineTutorTurn(req: TextTutorTurnRequest, latencyMs = 1): T
     };
   }
 
-  if (/(shift|midline|\bc\b|move up|higher up|lift)/.test(text)) {
+  if (/(shift|midline|hub|\bd\b|move up|higher up|lift)/.test(text)) {
     return {
       provider: 'offline-demo',
       model: 'offline-scripted-tutor',
       reply:
-        'I’ve shifted the circle center upward against the baseline ghost. Notice how the midline moves — did the wave get taller, or did every point shift up by the exact same amount?',
+        'I’ve raised the wheel hub height D against the baseline ghost. Notice how the midline moves — did the wave stretch taller, or did every point shift up by the exact same amount?',
       toolCalls: [
         { name: 'set_stage', args: { stage: 'experiment' } },
         { name: 'set_math_parameters', args: { verticalShiftOffset: 0.5, showBaselineGhost: true } },
-        { name: 'highlight_feature', args: { kind: 'vertical-shift', annotation: 'Midline shifts by C' } },
+        { name: 'highlight_feature', args: { kind: 'vertical-shift', annotation: 'Hub height shifts by D' } },
       ],
       latencyMs,
     };

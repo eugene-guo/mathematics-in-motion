@@ -18,9 +18,9 @@
 ## Beat-by-Beat Script & Visual Cue Sheet
 
 ### Beat 1 — Hook & Result First (`0:00 – 0:12`)
-- **On Screen:** Stage 5 (`Construct`) / Stage 7 (`Experiment`) already alive with glowing cyan circle, golden projection beam, emerald sine wave, and 3D helix preview.
+- **On Screen:** Stage 5 (`Construct`) / Stage 7 (`Experiment`) already alive in **Ferris Wheel Mode** on warm Risograph archival paper, with the vermilion capsule projecting its height beam onto the emerald sine wave $h = A\sin(Bt) + D$ and a glimpse of the sunlit 3D Ferris Wheel helix.
 - **Voiceover:**  
-  *"For secondary students learning trigonometry, $y = A\sin(Bt + \varphi) + C$ looks like arbitrary algebra. **Mathematics in Motion** lets Singapore Sec & A-Math students spin a real ball in front of their webcam, watch circular motion unspool into a sine wave, and discover the math alongside a live Gemini 4 voice tutor."*
+  *"For secondary students learning trigonometry, $h = A\sin(Bt + C) + D$ looks like arbitrary algebra. **Mathematics in Motion** lets Singapore Sec & A-Math students spin a real ball in front of their webcam, watch circular and Ferris wheel motion unspool into a sine wave, and discover the math alongside a live Gemini 4 voice tutor."*
 
 ---
 
@@ -43,10 +43,10 @@
 
 ### Beat 4 — Signature Unspooling & Slope Proof (`1:05 – 1:35`)
 - **On Screen:**
-  1. Click **Stage 5 (`Construct`)** and hit **Play Unspool**: vertical strobe dots glide horizontally onto the time axis $(t_i, y_i)$ and trace the smooth emerald sine curve right over the student's rose zigzag prediction.
-  2. Click **Stage 6 (`Explain`)**: Scrub the gradient lens to the peak ($v_y = 0$, flat tangent) and then to the midline (max $|v_y|$, steepest tangent).
+  1. Click **Stage 5 (`Construct`)** and hit **Play Unspool**: vertical strobe dots glide horizontally onto the time axis $(t_i, h_i)$ and trace the smooth emerald sine curve right over the student's vermilion zigzag prediction.
+  2. Click **Stage 6 (`Explain`)**: Scrub the gradient lens to the peak ($v_h = 0$, flat tangent) and then to the midline (max $|v_h|$, steepest tangent).
 - **Voiceover:**  
-  *"Unspooling those exact dots onto time proves why the student's straight-line zigzag fails—the curve flattens at the top because vertical velocity drops to zero, and steepens through the middle where vertical velocity peaks."*
+  *"Unspooling those exact dots onto time proves why the student's straight-line zigzag fails—the curve flattens at the top because vertical speed drops to zero, and steepens through the middle where vertical speed peaks."*
 
 ---
 
