@@ -526,58 +526,35 @@ export const App: React.FC = () => {
             }}
           />
         ) : visualState.stage === 'capture' ? (
-          <>
-            <CaptureStage2
-              trial={trial}
-              visualState={visualState}
-              visualThemeMode={visualThemeMode}
-              studentPrediction={studentPrediction}
-              onSeekTime={(t) =>
-                setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
-              }
-              onSelectDemoPreset={(presetId) => {
-                setTrial(DEMO_TRIALS[presetId]);
-                setVisualState((prev) => ({ ...prev, currentTimeSec: 0 }));
-                pushEvent(`Loaded demo trial: ${presetId}`);
-              }}
-              onTrialCaptured={(captured) => {
-                setTrial(captured);
-                setVisualState((prev) => ({
-                  ...prev,
-                  currentTimeSec: 0,
-                  playbackSpeed: 1,
-                  simOverrides: { amplitudeScale: 1, verticalShiftOffset: 0, phaseOffsetRad: 0 },
-                }));
-                pushEvent(`Captured live webcam spin (T = ${captured.fittedModel.period.toFixed(2)}s)`);
-                liveClientRef.current?.sendContextUpdate({
-                  trigger: 'capture_completed',
-                  note: `Student completed live webcam capture: A=${captured.fittedModel.amplitude.toFixed(1)}cm, T=${captured.fittedModel.period.toFixed(2)}s`,
-                });
-              }}
-              onAdvanceToProject={() => handleSelectStage('project')}
-            />
-
-            <AngularHudOverlay
-              trial={trial}
-              visualState={visualState}
-              tutorOpen={tutorOpen}
-              onToggleAngleUnit={(unit) =>
-                setVisualState((prev) => ({ ...prev, angleUnit: unit }))
-              }
-              onToggleOneCycleHighlight={() =>
-                setVisualState((prev) => ({
-                  ...prev,
-                  highlight:
-                    prev.highlight.kind === 'one-cycle'
-                      ? { kind: 'none' }
-                      : {
-                          kind: 'one-cycle',
-                          annotation: `1 full cycle = ${effectiveModel.period.toFixed(2)}s (360° / 2π rad)`,
-                        },
-                }))
-              }
-            />
-          </>
+          <CaptureStage2
+            trial={trial}
+            visualState={visualState}
+            visualThemeMode={visualThemeMode}
+            studentPrediction={studentPrediction}
+            onSeekTime={(t) =>
+              setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
+            }
+            onSelectDemoPreset={(presetId) => {
+              setTrial(DEMO_TRIALS[presetId]);
+              setVisualState((prev) => ({ ...prev, currentTimeSec: 0 }));
+              pushEvent(`Loaded demo trial: ${presetId}`);
+            }}
+            onTrialCaptured={(captured) => {
+              setTrial(captured);
+              setVisualState((prev) => ({
+                ...prev,
+                currentTimeSec: 0,
+                playbackSpeed: 1,
+                simOverrides: { amplitudeScale: 1, verticalShiftOffset: 0, phaseOffsetRad: 0 },
+              }));
+              pushEvent(`Captured live webcam spin (T = ${captured.fittedModel.period.toFixed(2)}s)`);
+              liveClientRef.current?.sendContextUpdate({
+                trigger: 'capture_completed',
+                note: `Student completed live webcam capture: A=${captured.fittedModel.amplitude.toFixed(1)}cm, T=${captured.fittedModel.period.toFixed(2)}s`,
+              });
+            }}
+            onAdvanceToProject={() => handleSelectStage('project')}
+          />
         ) : visualState.stage === 'reflect' ? (
           <ReflectView
             trial={trial}

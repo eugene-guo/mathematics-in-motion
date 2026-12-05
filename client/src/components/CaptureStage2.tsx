@@ -62,6 +62,9 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   const [recordProgress, setRecordProgress] = useState(0);
   const [captureStatus, setCaptureStatus] = useState<string | null>(null);
 
+  const onTrialCapturedRef = useRef(onTrialCaptured);
+  onTrialCapturedRef.current = onTrialCaptured;
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const procCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -126,6 +129,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
         await video.play();
 
         const t0 = performance.now();
+        let lastHudUpdateMs = 0;
 
         const loop = (now: number) => {
           if (cancelled) return;
@@ -142,8 +146,11 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
 
             const tSec = (now - t0) / 1000;
             const res = trackerRef.current.processFrame(frame, tSec);
-            setConfidence(res.point.confidence);
-            setLatencyMs(res.processingTimeMs);
+            if (now - lastHudUpdateMs >= 100) {
+              lastHudUpdateMs = now;
+              setConfidence(res.point.confidence);
+              setLatencyMs(res.processingTimeMs);
+            }
 
             if (res.point.confidence > 0.35) {
               trailRef.current.push({ nx: res.point.nx, ny: res.point.ny });
@@ -184,7 +191,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                       verticalShiftUnits: 0,
                       strobeIntervalSec: 1 / 12,
                     });
-                    onTrialCaptured(captured);
+                    onTrialCapturedRef.current(captured);
                     setCaptureStatus(
                       `Captured! Pratt circle fit ${(captured.circleFit.quality * 100).toFixed(0)}%, R² = ${(captured.fittedModel.rSquared ?? 0).toFixed(3)}, T = ${captured.fittedModel.period.toFixed(2)}s`
                     );
@@ -198,6 +205,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             }
 
             const rect = display.getBoundingClientRect();
+            if (rect.width >= 4 && rect.height >= 4) {
             const dpr = window.devicePixelRatio || 1;
             const targetW = Math.round(rect.width * dpr);
             const targetH = Math.round(rect.height * dpr);
@@ -259,6 +267,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             }
 
             dCtx.restore();
+            }
           }
 
           rafId = requestAnimationFrame(loop);
@@ -281,7 +290,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
       cancelAnimationFrame(rafId);
       if (stream) stream.getTracks().forEach((t) => t.stop());
     };
-  }, [mode, onTrialCaptured]);
+  }, [mode]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = displayCanvasRef.current;
@@ -388,7 +397,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
         <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 pt-14 pb-6 px-6 gap-8 min-h-0">
           {/* Left 8 cols: Clean Webcam Viewport */}
           <div className="lg:col-span-8 relative flex items-center justify-center bg-[#EFEAE0] border border-[#181613]/14 overflow-hidden">
-            <video ref={videoRef} playsInline muted className="hidden" />
+            <video ref={videoRef} playsInline muted autoPlay className="hidden" />
             {cameraError ? (
               <div className="max-w-md text-center p-8">
                 <CameraOff className="w-9 h-9 text-[#E63B2E] mx-auto mb-3" />
