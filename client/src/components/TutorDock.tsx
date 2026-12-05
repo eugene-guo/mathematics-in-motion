@@ -457,7 +457,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
   const stageStarter = STAGE_STARTERS[currentStage];
 
   return (
-    <aside className="w-[348px] xl:w-[368px] shrink-0 h-full bg-[#FBF9F4] border-l border-[#181613]/15 flex flex-col z-20">
+    <aside className="w-[348px] xl:w-[368px] shrink-0 h-full bg-[#F3EEE3] border-l border-[#181613]/12 flex flex-col z-20">
       {/* Editorial Header */}
       <div className="px-5 py-3.5 border-b border-[#181613]/12 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -579,7 +579,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
       )}
 
       {/* Stage-Aware Cognitive Cue Banner */}
-      <div className="px-5 py-2.5 bg-[#F7F3EA]/80 border-b border-[#181613]/10 text-[13.5px] font-medium text-[#2D2924] leading-snug">
+      <div className="px-5 py-2.5 bg-[#EBE5D8]/75 border-b border-[#181613]/10 text-[13.5px] font-medium text-[#2D2924] leading-snug">
         {stageStarter.cue}
       </div>
 
