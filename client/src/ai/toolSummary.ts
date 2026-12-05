@@ -20,6 +20,13 @@ const LAYER_NAMES: Record<string, string> = {
   showBaselineGhostOverlay: 'the 1x ghost',
 };
 
+/** Same names as the view buttons in the bottom bar. */
+const VIEW_NAMES: Record<string, string> = {
+  '2d-front': '2D Front',
+  '2d-edge': '2D Edge',
+  '3d-helix': '3D Helix',
+};
+
 /** The one-line note the coach panel shows when Gemini drives the screen. */
 export function formatToolActionSummary(call: TutorToolCall): string {
   switch (call.name) {
@@ -30,7 +37,7 @@ export function formatToolActionSummary(call: TutorToolCall): string {
     case 'highlight_feature':
       return `Gemini highlighted ${call.args.kind.replace(/-/g, ' ')}`;
     case 'set_camera_perspective':
-      return `Gemini switched view → ${call.args.perspective}`;
+      return `Gemini switched to ${VIEW_NAMES[call.args.perspective] ?? call.args.perspective}`;
     case 'set_stage':
       return `Gemini moved to Stage: ${call.args.stage}`;
     case 'set_math_parameters':
