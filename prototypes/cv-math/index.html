@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mathematics in Motion — CV &amp; Math Engine Workbench</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Mathematics in Motion <span class="badge">CV + Math Engine</span></h1>
+        <p class="subtitle">
+          Deterministic 60fps HSV/chromaticity tracker, Pratt circle fit, phase unwrapping &amp; sinusoidal solver
+        </p>
+      </div>
+      <div class="source-controls">
+        <button id="btn-mode-synthetic" class="btn active">Synthetic Live Ball</button>
+        <button id="btn-mode-webcam" class="btn">Enable Webcam</button>
+        <button id="btn-netting" class="btn active" title="Overlay dark mesh netting across synthetic ball">
+          Netting Mesh: ON
+        </button>
+        <button id="btn-occlude" class="btn btn-outline" title="Temporarily hide synthetic ball to verify coasting">
+          Hold to Occlude
+        </button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>1. Live Ball Tracker &amp; Color Calibration</h2>
+          <span id="status-pill" class="pill">LOCKED</span>
+        </div>
+
+        <div class="viewport-wrap">
+          <canvas id="tracking-canvas" width="640" height="480"></canvas>
+          <video id="webcam-video" autoplay playsinline muted hidden></video>
+          <div class="hint-bar">
+            Click anywhere on the ball to run one-click HSV + chromaticity calibration
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="presets">
+            <span class="label">Presets:</span>
+            <button class="chip active" data-preset="neon-green">
+              <span class="dot" style="background: #b8ff2c"></span>Neon Green
+            </button>
+            <button class="chip" data-preset="hi-vis-orange">
+              <span class="dot" style="background: #ff6a00"></span>Hi-Vis Orange
+            </button>
+            <button class="chip" data-preset="bright-red">
+              <span class="dot" style="background: #f22626"></span>Bright Red
+            </button>
+            <button class="chip" data-preset="bright-yellow">
+              <span class="dot" style="background: #ffe600"></span>Bright Yellow
+            </button>
+          </div>
+          <div class="swatch-readout">
+            <span id="active-swatch" class="swatch"></span>
+            <span id="active-target-info" class="mono">H 82° ±26°</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="actions">
+            <button id="btn-capture" class="btn btn-primary">Start Capture (4s)</button>
+            <button id="btn-clear" class="btn btn-outline">Reset Trail</button>
+          </div>
+          <div class="telemetry-mini mono">
+            <span>Latency: <strong id="metric-latency">0.00</strong> ms</span>
+            <span>Conf: <strong id="metric-conf">0%</strong></span>
+            <span>ROI: <strong id="metric-roi">—</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>2. Reconstructed Motion, Strobe Dots &amp; Sine Model</h2>
+          <div class="demo-buttons">
+            <span class="label">Demo Trials:</span>
+            <button class="chip" data-demo="standard">Standard</button>
+            <button class="chip" data-demo="large_radius">Large R</button>
+            <button class="chip" data-demo="shifted_up">Shifted Up</button>
+            <button class="chip" data-demo="fast_spin">Fast Spin</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="graph-canvas" width="640" height="320"></canvas>
+        </div>
+
+        <div class="model-equation mono" id="equation-box">
+          y(t) = A sin(B t + φ) + C
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-group">
+            <span class="label">Simulated Speed (B' = k·B, T' = T/k):</span>
+            <div class="speed-buttons">
+              <button class="chip" data-speed="0.5">0.5×</button>
+              <button class="chip active" data-speed="1">1×</button>
+              <button class="chip" data-speed="2">2×</button>
+              <button class="chip" data-speed="3">3×</button>
+            </div>
+          </div>
+          <label class="slider-label">
+            <span>Amplitude Scale A: <strong id="val-amp-scale">1.0×</strong></span>
+            <input id="slider-amp" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <label class="slider-label">
+            <span>Vertical Shift ΔC: <strong id="val-shift-c">0.0 cm</strong></span>
+            <input id="slider-shift" type="range" min="-10" max="10" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="metrics-grid mono">
+          <div class="metric-box">
+            <div class="metric-title">Circle Fit</div>
+            <div id="metric-circle">cx=—, cy=—, R=—</div>
+            <div id="metric-quality" class="muted">Quality: —</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Fitted Sine Model</div>
+            <div id="metric-sine">A=—, B=—, T=—</div>
+            <div id="metric-r2" class="muted">R²: —</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Stage 4 Strobe Clustering</div>
+            <div id="metric-strobe-counts">Extrema: — | Mid: —</div>
+            <div id="metric-strobe-steps" class="muted">Δy extrema vs mid: —</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
