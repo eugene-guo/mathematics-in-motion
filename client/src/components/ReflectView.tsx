@@ -60,16 +60,16 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
             </h1>
           </div>
 
-          <div className="font-mono text-[15px] text-[#181613] pb-1">
-            y(t) = <span className="text-[#0D8A65] font-semibold">{eff.amplitude.toFixed(1)}</span>{' '}
-            sin(<span className="text-[#1C4ED8] font-semibold">{eff.angularSpeed.toFixed(2)}</span>t
-            {Math.abs(eff.phase) > 0.02
-              ? `${eff.phase >= 0 ? '+' : '−'}${Math.abs(eff.phase).toFixed(2)}`
+          <div className="font-mono text-[19px] font-bold text-[#181613] pb-1">
+            h = <span className="text-[#0D8A65]">{eff.amplitude.toFixed(1)}</span>{' '}
+            sin(<span className="text-[#1C4ED8]">{eff.angularSpeed.toFixed(2)}</span>t
+            {Math.abs(eff.phase) >= 0.02
+              ? `${eff.phase >= 0 ? ' + ' : ' − '}${Math.abs(eff.phase).toFixed(2)}`
               : ''}
             )
             {eff.verticalShift >= 0 ? ' + ' : ' − '}
-            <span className="text-[#D98A00] font-semibold">{Math.abs(eff.verticalShift).toFixed(1)}</span>{' '}
-            <span className="text-[#6E685F] text-[12px]">{trial.unitLabel}</span>
+            <span className="text-[#D98A00]">{Math.abs(eff.verticalShift).toFixed(1)}</span>{' '}
+            <span className="text-[#4A453E] text-[13px]">{trial.unitLabel}</span>
           </div>
         </div>
 
@@ -93,28 +93,28 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
               </div>
 
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
                   Key Physical Insight
                 </div>
-                <div className="mt-1.5 text-[14px] font-semibold text-[#D98A00]">
-                  v_y = 0 at Extrema
+                <div className="mt-1.5 text-[16px] font-bold text-[#D98A00]">
+                  v_h = 0 at Extrema
                 </div>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[#3A352F]">
                   Equal-time strobe dots crowd at peaks and troughs, forcing the gradient to flatten
                   smoothly.
                 </p>
               </div>
 
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
                   Inverse Speed–Period Law
                 </div>
-                <div className="mt-1.5 font-mono text-[14px] font-semibold text-[#7C3AED]">
+                <div className="mt-1.5 font-mono text-[16px] font-bold text-[#7C3AED]">
                   T = 2π / |B| = {eff.period.toFixed(2)} s
                 </div>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
-                  Doubling angular speed B packs 2 cycles into the original period while leaving A
-                  and C unchanged.
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[#3A352F]">
+                  Doubling spin speed B packs 2 cycles into the original period while leaving radius A
+                  and hub height D unchanged.
                 </p>
               </div>
             </div>

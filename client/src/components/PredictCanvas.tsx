@@ -104,10 +104,10 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#6E685F';
-      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#2B2723';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('HEIGHT y', axisX, cy - r - 20);
+      ctx.fillText('HEIGHT h', axisX, cy - r - 20);
       ctx.fillText('CONSTANT-SPEED WHEEL', cx, cy + r + 28);
 
       ctx.restore();
@@ -172,8 +172,8 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     ctx.lineTo(padL + plotW, midY);
     ctx.stroke();
 
-    ctx.fillStyle = '#6E685F';
-    ctx.font = '500 10.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#2B2723';
+    ctx.font = '700 12.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText('Max (+A)', padL - 10, padT + plotH * 0.14 + 4);
     ctx.fillText('Mid (0)', padL - 10, midY + 4);
@@ -330,10 +330,10 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       {/* Right 8 cols: Borderless Sketch Sheet */}
       <div className="lg:col-span-8 px-7 py-6 flex flex-col min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#181613]/12">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-[#181613]">
-            <span className="w-2 h-2 rounded-full bg-[#E63B2E]" />
+          <div className="flex items-center gap-2 text-[14.5px] font-bold text-[#181613]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E63B2E]" />
             <span>
-              Your Predicted Height Curve <span className="font-mono text-[#E63B2E]">y(t)</span>
+              Your Predicted Height Curve <span className="font-mono text-[#E63B2E]">h</span>
             </span>
           </div>
 

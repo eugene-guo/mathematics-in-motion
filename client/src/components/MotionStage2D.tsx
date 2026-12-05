@@ -101,8 +101,8 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         vs.stage === 'cluster' ||
         showGraphZone;
 
-      const safeTop = 108;
-      const safeBottom = h - 72;
+      const safeTop = 128;
+      const safeBottom = h - 80;
       const centerY = (safeTop + safeBottom) / 2;
       const maxVisibleAmp = Math.max(
         eff.amplitude * 1.48,
@@ -181,13 +181,13 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.stroke();
         });
 
-        ctx.fillStyle = RISO.muted;
-        ctx.font = '500 10.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = RISO.ink;
+        ctx.font = '700 13px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('OPTICAL TRACKER · 60 FPS · PRATT CIRCLE FIT', fx + 14, fy + 22);
+        ctx.fillText('OPTICAL TRACKER · 60 FPS · PRATT CIRCLE FIT', fx + 14, fy + 24);
         ctx.textAlign = 'right';
         ctx.fillStyle = RISO.emerald;
-        ctx.fillText(`R² = ${(tr.fittedModel.rSquared ?? 0.998).toFixed(4)}`, fx + frameW - 14, fy + 22);
+        ctx.fillText(`R² = ${(tr.fittedModel.rSquared ?? 0.998).toFixed(4)}`, fx + frameW - 14, fy + 24);
         ctx.restore();
       }
 
@@ -204,10 +204,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.lineTo(showGraphZone ? graphRight : axisX + 24, zeroPy);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = RISO.muted;
-        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#3A352F';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('y = 0', circleCx - orbitRadiusPx - 22, zeroPy - 5);
+        ctx.fillText('h = 0', circleCx - orbitRadiusPx - 22, zeroPy - 6);
         ctx.restore();
       }
 
@@ -308,7 +308,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
 
         // Double rim truss (outer + inner structural rings)
         ctx.strokeStyle = RISO.cobalt;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         ctx.ellipse(
           circleCx,
@@ -492,8 +492,8 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       ctx.restore();
 
       // Subtle architectural caption below orbit / wheel
-      ctx.fillStyle = RISO.muted;
-      ctx.font = '500 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#2B2723';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
         edgeCollapse > 0.5
@@ -502,7 +502,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             ? 'SINGAPORE FLYER MODEL · EQUAL Δt'
             : 'CIRCULAR ORBIT · EQUAL Δt',
         circleCx,
-        Math.min(safeBottom + 24, circleCenterPy + orbitRadiusPx + (mode === 'ferris' ? 38 : 30))
+        Math.min(safeBottom + 28, circleCenterPy + orbitRadiusPx + (mode === 'ferris' ? 42 : 34))
       );
 
       // ──────────────────────────────────────────────────────────────────
@@ -536,10 +536,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.lineTo(axisX + 5, py);
           ctx.stroke();
 
-          ctx.fillStyle = RISO.muted;
-          ctx.font = '500 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#2B2723';
+          ctx.font = '700 12.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'right';
-          ctx.fillText(label, axisX - 9, py + 3);
+          ctx.fillText(label, axisX - 10, py + 4);
         });
 
         // Extrema clustering highlight (text callouts only revealed when explicitly highlighted)
@@ -553,11 +553,11 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
 
           if (vs.highlight.kind === 'extrema-clustering' && !showGraphZone) {
             ctx.fillStyle = RISO.ochre;
-            ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+            ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('← Clustered (slow v_y ≈ 0)', axisX + 24, maxPy + 4);
-            ctx.fillText('← Spread out (fast max |v_y|)', axisX + 24, circleCenterPy + 4);
-            ctx.fillText('← Clustered (slow v_y ≈ 0)', axisX + 24, minPy + 4);
+            ctx.fillText('← Clustered (slow v_h ≈ 0)', axisX + 26, maxPy + 4);
+            ctx.fillText('← Spread out (fast max |v_h|)', axisX + 26, circleCenterPy + 4);
+            ctx.fillText('← Clustered (slow v_h ≈ 0)', axisX + 26, minPy + 4);
           }
         }
 
@@ -571,8 +571,8 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         // Crisp Riso Vermilion horizontal projection beam
         ctx.save();
         ctx.strokeStyle = RISO.vermilion;
-        ctx.lineWidth = 1.65;
-        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
         ctx.beginPath();
         ctx.moveTo(ballX, ballY);
         ctx.lineTo(axisX, ballY);
@@ -623,9 +623,9 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             ctx.stroke();
           }
 
-          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.font = '700 12.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'left';
-          ctx.fillText(`v_y = ${motion.vy.toFixed(1)}`, arrowX + 9, ballY + 3);
+          ctx.fillText(`v_h = ${motion.vy.toFixed(1)}`, arrowX + 10, ballY + 4);
           ctx.restore();
         }
 
@@ -642,9 +642,9 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
 
         // Axis title
         ctx.fillStyle = RISO.ink;
-        ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.font = '700 13.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('HEIGHT y(t)', axisX, axisTop - 10);
+        ctx.fillText('HEIGHT h', axisX, axisTop - 12);
       }
 
       // ──────────────────────────────────────────────────────────────────
@@ -661,17 +661,17 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.lineTo(graphRight, timeAxisY);
         ctx.stroke();
 
-        ctx.fillStyle = RISO.muted;
-        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#2B2723';
+        ctx.font = '700 12.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         for (let tTick = 0; tTick <= safeDurationSec + 0.01; tTick += 1) {
           const tx = tToGraphX(tTick);
-          ctx.strokeStyle = 'rgba(24, 22, 19, 0.22)';
+          ctx.strokeStyle = 'rgba(24, 22, 19, 0.3)';
           ctx.beginPath();
-          ctx.moveTo(tx, timeAxisY - 4);
-          ctx.lineTo(tx, timeAxisY + 4);
+          ctx.moveTo(tx, timeAxisY - 5);
+          ctx.lineTo(tx, timeAxisY + 5);
           ctx.stroke();
-          ctx.fillText(`${tTick.toFixed(0)}s`, tx, timeAxisY + 16);
+          ctx.fillText(`${tTick.toFixed(0)}s`, tx, timeAxisY + 20);
         }
 
         // One-cycle highlight band
@@ -688,24 +688,25 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.lineTo(xEndEff, safeTop + 22);
           ctx.stroke();
           ctx.fillStyle = RISO.emerald;
-          ctx.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.fillText(`1 cycle T = ${eff.period.toFixed(2)}s`, (xStart + xEndEff) / 2, safeTop + 16);
 
           if (vs.layers.showBaselineGhostOverlay && Math.abs(eff.period - eff.baseline.period) > 0.05) {
             const xEndBase = tToGraphX(Math.min(safeDurationSec, eff.baseline.period));
             ctx.strokeStyle = RISO.plum;
-            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 4]);
             ctx.beginPath();
-            ctx.moveTo(xStart, safeTop + 36);
-            ctx.lineTo(xEndBase, safeTop + 36);
+            ctx.moveTo(xStart, safeTop + 38);
+            ctx.lineTo(xEndBase, safeTop + 38);
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = RISO.plum;
             ctx.fillText(
               `1× baseline T₀ = ${eff.baseline.period.toFixed(2)}s`,
               (xStart + xEndBase) / 2,
-              safeTop + 49
+              safeTop + 54
             );
           }
           ctx.restore();
@@ -714,9 +715,9 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         // 1× Baseline Ghost Overlay (Riso Plum)
         if (vs.layers.showBaselineGhostOverlay) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(124, 58, 237, 0.52)';
-          ctx.lineWidth = 1.9;
-          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(124, 58, 237, 0.58)';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([7, 5]);
           ctx.beginPath();
           const steps = 180;
           for (let i = 0; i <= steps; i++) {
@@ -733,9 +734,9 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.setLineDash([]);
 
           ctx.fillStyle = RISO.plum;
-          ctx.font = '500 10px "JetBrains Mono", monospace';
+          ctx.font = '700 12.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'right';
-          ctx.fillText('--- 1× Baseline Ghost', graphRight, safeBottom - 10);
+          ctx.fillText('--- 1× Baseline Ghost', graphRight, safeBottom - 8);
           ctx.restore();
         }
 
@@ -755,9 +756,9 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = RISO.vermilion;
-          ctx.font = '500 10px "JetBrains Mono", monospace';
+          ctx.font = '700 12.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'right';
-          ctx.fillText('--- Your Stage 1 Prediction', graphRight, safeBottom - 25);
+          ctx.fillText('--- Your Stage 1 Prediction', graphRight, safeBottom - 26);
           ctx.restore();
         }
 
@@ -792,7 +793,7 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           if (curveReveal > 0.01) {
             ctx.save();
             ctx.strokeStyle = RISO.emerald;
-            ctx.lineWidth = 2.8;
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
             const steps = 220;
             const maxStep = Math.floor(steps * curveReveal);
@@ -871,16 +872,16 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
 
             const badgeText =
               Math.abs(slope) < 0.08 * maxVy
-                ? `dy/dt ≈ 0.00  (Flat Extremum)`
-                : `dy/dt = ${slope >= 0 ? '+' : ''}${slope.toFixed(2)} ${tr.unitLabel}/s`;
-            const bx = Math.min(graphRight - 145, Math.max(graphLeft + 10, playX - 65));
-            const by = playY < centerY ? playY + 46 : playY - 56;
-            ctx.fillStyle = 'rgba(247, 243, 234, 0.94)';
-            ctx.fillRect(bx, by, 190, 22);
+                ? `dh/dt ≈ 0.00  (Flat Peak/Trough)`
+                : `dh/dt = ${slope >= 0 ? '+' : ''}${slope.toFixed(2)} ${tr.unitLabel}/s`;
+            const bx = Math.min(graphRight - 175, Math.max(graphLeft + 10, playX - 75));
+            const by = playY < centerY ? playY + 46 : playY - 58;
+            ctx.fillStyle = 'rgba(247, 243, 234, 0.96)';
+            ctx.fillRect(bx, by, 230, 26);
             ctx.fillStyle = RISO.vermilion;
-            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
             ctx.textAlign = 'left';
-            ctx.fillText(badgeText, bx + 4, by + 15);
+            ctx.fillText(badgeText, bx + 4, by + 18);
             ctx.restore();
           }
         }
@@ -905,20 +906,20 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       }
 
       // ──────────────────────────────────────────────────────────────────
-      // 6. BORDERLESS EDITORIAL CALLOUT ANNOTATION (top-left on paper)
+      // 6. BORDERLESS EDITORIAL CALLOUT ANNOTATION (projector-grade top-left on paper)
       // ──────────────────────────────────────────────────────────────────
       if (vs.highlight.annotation) {
         const text = vs.highlight.annotation;
         ctx.save();
         ctx.fillStyle = RISO.vermilion;
         ctx.beginPath();
-        ctx.arc(28, 28, 3.5, 0, Math.PI * 2);
+        ctx.arc(28, 30, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = RISO.ink;
-        ctx.font = '500 12.5px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(text, 39, 32);
+        ctx.fillText(text, 41, 35);
         ctx.restore();
       }
 

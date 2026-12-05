@@ -292,27 +292,27 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   return (
     <div className="relative w-full h-full flex flex-col atelier-paper">
       {/* Borderless Editorial Mode Switcher (top-left) */}
-      <div className="absolute top-4 left-6 z-20 flex items-center gap-4 text-[12px]">
+      <div className="absolute top-4 left-6 z-20 flex items-center gap-4 text-[14px]">
         <button
           onClick={() => setMode('demo')}
           className={`pb-0.5 transition cursor-pointer ${
             mode === 'demo'
-              ? 'font-semibold text-[#181613] border-b-[1.5px] border-[#181613]'
-              : 'text-[#6E685F] hover:text-[#181613]'
+              ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
+              : 'font-semibold text-[#4A453E] hover:text-[#181613]'
           }`}
         >
           Demo Trials
         </button>
-        <span className="text-[#181613]/20">/</span>
+        <span className="text-[#181613]/25">/</span>
         <button
           onClick={() => setMode('webcam')}
           className={`pb-0.5 flex items-center gap-1.5 transition cursor-pointer ${
             mode === 'webcam'
-              ? 'font-semibold text-[#E63B2E] border-b-[1.5px] border-[#E63B2E]'
-              : 'text-[#6E685F] hover:text-[#181613]'
+              ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
+              : 'font-semibold text-[#4A453E] hover:text-[#181613]'
           }`}
         >
-          <Camera className="w-3.5 h-3.5" />
+          <Camera className="w-4 h-4" />
           Live Webcam (Netted Ball)
         </button>
       </div>
@@ -326,14 +326,14 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             studentPrediction={studentPrediction}
             onSeekTime={onSeekTime}
           />
-          {/* Minimal Floating Trial Notes (no heavy box!) */}
-          <div className="absolute top-14 left-6 z-20 max-w-xs">
-            <div className="font-mono text-[11px] font-semibold text-[#1C4ED8]">{trial.label}</div>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-[#6E685F]">
+          {/* Minimal Floating Trial Notes (projector contrast) */}
+          <div className="absolute top-14 left-6 z-20 max-w-sm">
+            <div className="font-mono text-[13px] font-bold text-[#1C4ED8]">{trial.label}</div>
+            <p className="mt-1 text-[13px] leading-relaxed text-[#3A352F] font-medium">
               {DEMO_TRIAL_SPECS[trial.id.replace('demo-', '') as DemoTrialPresetId]?.description ??
                 `Measured trial · A = ${trial.fittedModel.amplitude.toFixed(1)} ${trial.unitLabel}, T = ${trial.fittedModel.period.toFixed(2)}s`}
             </p>
-            <div className="mt-2.5 flex items-center gap-3 text-[11px]">
+            <div className="mt-2.5 flex items-center gap-3.5 text-[13px]">
               {(['standard', 'large_radius', 'shifted_up', 'fast_spin'] as DemoTrialPresetId[]).map(
                 (id) => (
                   <button
@@ -341,17 +341,17 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                     onClick={() => onSelectDemoPreset(id)}
                     className={`pb-0.5 transition cursor-pointer ${
                       trial.id === `demo-${id}` || trial.id === id
-                        ? 'font-semibold text-[#181613] border-b border-[#181613]'
-                        : 'text-[#6E685F] hover:text-[#181613]'
+                        ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
+                        : 'font-semibold text-[#4A453E] hover:text-[#181613]'
                     }`}
                   >
                     {id === 'standard'
                       ? 'Standard'
                       : id === 'large_radius'
-                        ? 'Large R'
+                        ? 'Large A'
                         : id === 'shifted_up'
-                          ? 'Shifted +C'
-                          : 'Fast Spin'}
+                          ? 'Shifted +D'
+                          : 'Fast B'}
                   </button>
                 )
               )}

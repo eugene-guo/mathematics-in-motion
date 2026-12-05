@@ -65,25 +65,25 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
 
   return (
     <div
-      className={`absolute bottom-0 left-0 z-20 h-[54px] px-5 bg-[#F7F3EA]/92 backdrop-blur-md border-t border-[#181613]/12 flex items-center justify-between gap-3 transition-all duration-200 ${
+      className={`absolute bottom-0 left-0 z-20 h-[60px] px-5 bg-[#F7F3EA]/95 backdrop-blur-md border-t border-[#181613]/15 flex items-center justify-between gap-3 transition-all duration-200 ${
         tutorOpen ? 'right-[356px]' : 'right-0'
       }`}
     >
-      {/* Left: Minimal Transport + Timeline */}
+      {/* Left: Transport + Ferris Wheel / Geometry Toggle */}
       <div className="flex items-center gap-3 shrink-0">
         <button
           onClick={onTogglePlay}
-          className="w-7 h-7 rounded-full bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] flex items-center justify-center transition cursor-pointer"
+          className="w-8 h-8 rounded-full bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] flex items-center justify-center transition cursor-pointer"
           title={visualState.isPlaying ? 'Pause' : 'Play'}
         >
-          {visualState.isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+          {visualState.isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </button>
         <button
           onClick={onReplay}
-          className="text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
+          className="text-[#2B2723] hover:text-[#E63B2E] transition cursor-pointer"
           title="Replay from t = 0"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-2">
@@ -94,35 +94,34 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
             step={0.02}
             value={visualState.currentTimeSec}
             onChange={(e) => onSeekTime(parseFloat(e.target.value))}
-            className="studio-slider w-24 sm:w-28"
+            className="studio-slider w-20 sm:w-24"
             aria-label="Timeline scrubber"
           />
-          <span className="font-mono text-[11px] text-[#6E685F] tabular-nums w-10">
+          <span className="font-mono text-[12.5px] font-bold text-[#181613] tabular-nums w-11">
             {visualState.currentTimeSec.toFixed(2)}s
           </span>
         </div>
 
-        <span className="h-4 w-px bg-[#181613]/14" />
+        <span className="h-4 w-px bg-[#181613]/20" />
 
-        {/* Iconic Geometry | Ferris Wheel Segmented Text Toggle */}
-        <div className="flex items-center gap-2.5 text-[11.5px]">
+        <div className="flex items-center gap-2.5 text-[13px]">
           <button
             onClick={() => onSetVisualThemeMode('ferris')}
             className={`pb-0.5 transition cursor-pointer ${
               visualThemeMode === 'ferris'
-                ? 'font-semibold text-[#E63B2E] border-b-[1.5px] border-[#E63B2E]'
-                : 'font-medium text-[#6E685F] hover:text-[#181613]'
+                ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
+                : 'font-semibold text-[#4A453E] hover:text-[#181613]'
             }`}
           >
             Ferris Wheel
           </button>
-          <span className="text-[#181613]/20">/</span>
+          <span className="text-[#181613]/25">/</span>
           <button
             onClick={() => onSetVisualThemeMode('geometry')}
             className={`pb-0.5 transition cursor-pointer ${
               visualThemeMode === 'geometry'
-                ? 'font-semibold text-[#1C4ED8] border-b-[1.5px] border-[#1C4ED8]'
-                : 'font-medium text-[#6E685F] hover:text-[#181613]'
+                ? 'font-bold text-[#1C4ED8] border-b-2 border-[#1C4ED8]'
+                : 'font-semibold text-[#4A453E] hover:text-[#181613]'
             }`}
           >
             Geometry
@@ -130,11 +129,11 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         </div>
       </div>
 
-      {/* Center: Stage-Specific Borderless Editorial Controls */}
+      {/* Center: Stage-Specific High-Contrast Controls */}
       <div className="flex items-center gap-4 overflow-x-auto">
         {stage === 'capture' && (
-          <div className="flex items-center gap-3 text-[11.5px]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+          <div className="flex items-center gap-3.5 text-[13px]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
               Trial
             </span>
             {(['standard', 'large_radius', 'shifted_up', 'fast_spin'] as DemoTrialPresetId[]).map(
@@ -144,17 +143,17 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                   onClick={() => onSelectTrial(id)}
                   className={`pb-0.5 transition cursor-pointer ${
                     trial.id === `demo-${id}` || trial.id === id
-                      ? 'font-semibold text-[#181613] border-b border-[#181613]'
-                      : 'text-[#6E685F] hover:text-[#181613]'
+                      ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
+                      : 'font-semibold text-[#4A453E] hover:text-[#181613]'
                   }`}
                 >
                   {id === 'standard'
                     ? 'Standard'
                     : id === 'large_radius'
-                      ? 'Large R'
+                      ? 'Large A'
                       : id === 'shifted_up'
-                        ? 'Shifted +C'
-                        : 'Fast Spin'}
+                        ? 'Shifted +D'
+                        : 'Fast B'}
                 </button>
               )
             )}
@@ -162,13 +161,13 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
 
         {(stage === 'project' || stage === 'cluster') && (
-          <div className="flex items-center gap-4 text-[11.5px]">
+          <div className="flex items-center gap-5 text-[13px]">
             <button
               onClick={() => onToggleLayer('showStrobeDots')}
               className={`pb-0.5 transition cursor-pointer ${
                 visualState.layers.showStrobeDots
-                  ? 'font-semibold text-[#D98A00] border-b border-[#D98A00]'
-                  : 'text-[#6E685F] hover:text-[#181613]'
+                  ? 'font-bold text-[#D98A00] border-b-2 border-[#D98A00]'
+                  : 'font-semibold text-[#4A453E] hover:text-[#181613]'
               }`}
             >
               Strobe Dots (Δt)
@@ -177,11 +176,11 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               onClick={() => onToggleLayer('showVelocityVector')}
               className={`pb-0.5 transition cursor-pointer ${
                 visualState.layers.showVelocityVector
-                  ? 'font-semibold text-[#E63B2E] border-b border-[#E63B2E]'
-                  : 'text-[#6E685F] hover:text-[#181613]'
+                  ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
+                  : 'font-semibold text-[#4A453E] hover:text-[#181613]'
               }`}
             >
-              Velocity v_y
+              Vertical Speed v_h
             </button>
           </div>
         )}
@@ -190,13 +189,13 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
           <div className="flex items-center gap-4">
             <button
               onClick={onAnimateUnspool}
-              className="text-[11.5px] font-semibold text-[#0D8A65] hover:text-[#181613] border-b border-[#0D8A65]/50 pb-0.5 transition cursor-pointer"
+              className="text-[13px] font-bold text-[#0D8A65] hover:text-[#181613] border-b-2 border-[#0D8A65] pb-0.5 transition cursor-pointer whitespace-nowrap"
             >
               Animate Unspool →
             </button>
 
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10.5px] text-[#6E685F]">Unspool</span>
+              <span className="font-mono text-[12px] font-bold text-[#2B2723]">Unspool</span>
               <input
                 type="range"
                 min={0}
@@ -204,20 +203,20 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 step={0.01}
                 value={visualState.unspoolProgress}
                 onChange={(e) => onSetUnspoolProgress(parseFloat(e.target.value))}
-                className="studio-slider slider-amber w-32 sm:w-40"
+                className="studio-slider slider-amber w-28 sm:w-36"
                 aria-label="Unspool progress"
               />
-              <span className="font-mono text-[11px] font-semibold text-[#D98A00] tabular-nums w-9">
+              <span className="font-mono text-[13px] font-bold text-[#D98A00] tabular-nums w-10">
                 {Math.round(visualState.unspoolProgress * 100)}%
               </span>
             </div>
 
             <button
               onClick={() => onToggleLayer('showStudentPrediction')}
-              className={`text-[11.5px] pb-0.5 transition cursor-pointer ${
+              className={`text-[13px] pb-0.5 transition cursor-pointer whitespace-nowrap ${
                 visualState.layers.showStudentPrediction
-                  ? 'font-semibold text-[#E63B2E] border-b border-[#E63B2E]'
-                  : 'text-[#6E685F] hover:text-[#181613]'
+                  ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
+                  : 'font-semibold text-[#4A453E] hover:text-[#181613]'
               }`}
               title={hasPrediction ? 'Toggle your Stage 1 sketch' : 'Draw a prediction in Stage 1 first'}
             >
@@ -227,25 +226,25 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
 
         {stage === 'explain' && (
-          <div className="flex items-center gap-4 text-[11.5px]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+          <div className="flex items-center gap-4 text-[13px]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A453E]">
               Slope Lens
             </span>
             <button
               onClick={() => onSeekTime(timeForPhase(Math.PI * 0.5))}
-              className="font-medium text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
+              className="font-bold text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
             >
               Peak (slope = 0)
             </button>
             <button
               onClick={() => onSeekTime(timeForPhase(Math.PI))}
-              className="font-medium text-[#E63B2E] hover:underline underline-offset-4 cursor-pointer"
+              className="font-bold text-[#E63B2E] hover:underline underline-offset-4 cursor-pointer"
             >
               Midline (steepest)
             </button>
             <button
               onClick={() => onSeekTime(timeForPhase(Math.PI * 1.5))}
-              className="font-medium text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
+              className="font-bold text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
             >
               Trough (slope = 0)
             </button>
@@ -253,19 +252,19 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
 
         {stage === 'experiment' && (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3.5">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6E685F]">
+              <span className="font-mono text-[11.5px] font-bold text-[#1C4ED8]" title="Spin Speed B">
                 B
               </span>
               {([0.5, 1, 2, 3] as const).map((sp) => (
                 <button
                   key={sp}
                   onClick={() => onSetSpeed(sp)}
-                  className={`font-mono text-[11.5px] pb-0.5 transition cursor-pointer ${
+                  className={`font-mono text-[13px] pb-0.5 transition cursor-pointer ${
                     visualState.playbackSpeed === sp
-                      ? 'font-bold text-[#1C4ED8] border-b-[1.5px] border-[#1C4ED8]'
-                      : 'text-[#6E685F] hover:text-[#181613]'
+                      ? 'font-bold text-[#1C4ED8] border-b-2 border-[#1C4ED8]'
+                      : 'font-semibold text-[#4A453E] hover:text-[#181613]'
                   }`}
                 >
                   {sp}×
@@ -273,21 +272,21 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               ))}
             </div>
 
-            <span className="h-3.5 w-px bg-[#181613]/14" />
+            <span className="h-4 w-px bg-[#181613]/18" />
 
             <button
               onClick={() => onToggleLayer('showBaselineGhostOverlay')}
-              className={`text-[11.5px] pb-0.5 transition cursor-pointer ${
+              className={`text-[13px] pb-0.5 transition cursor-pointer whitespace-nowrap ${
                 visualState.layers.showBaselineGhostOverlay
-                  ? 'font-semibold text-[#7C3AED] border-b border-[#7C3AED]'
-                  : 'text-[#6E685F] hover:text-[#181613]'
+                  ? 'font-bold text-[#7C3AED] border-b-2 border-[#7C3AED]'
+                  : 'font-semibold text-[#4A453E] hover:text-[#181613]'
               }`}
             >
               1× Ghost
             </button>
 
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[11px] font-semibold text-[#0D8A65]">A</span>
+            <div className="flex items-center gap-1.5" title="Amplitude / Wheel Radius A">
+              <span className="font-mono text-[12.5px] font-bold text-[#0D8A65]">A</span>
               <input
                 type="range"
                 min={0.4}
@@ -297,16 +296,16 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 onChange={(e) =>
                   onSetSimOverrides({ amplitudeScale: parseFloat(e.target.value) })
                 }
-                className="studio-slider slider-emerald w-16"
-                aria-label="Amplitude scale"
+                className="studio-slider slider-emerald w-14 sm:w-16"
+                aria-label="Amplitude A"
               />
-              <span className="font-mono text-[11px] text-[#181613] w-8">
+              <span className="font-mono text-[12.5px] font-bold text-[#181613] w-9">
                 {eff.amplitude.toFixed(1)}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[11px] font-semibold text-[#D98A00]">C</span>
+            <div className="flex items-center gap-1.5" title="Hub Height / Vertical Shift D">
+              <span className="font-mono text-[12.5px] font-bold text-[#D98A00]">D</span>
               <input
                 type="range"
                 min={-shiftRange}
@@ -316,10 +315,10 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 onChange={(e) =>
                   onSetSimOverrides({ verticalShiftOffset: parseFloat(e.target.value) })
                 }
-                className="studio-slider slider-amber w-16"
-                aria-label="Vertical shift C"
+                className="studio-slider slider-amber w-14 sm:w-16"
+                aria-label="Hub height D"
               />
-              <span className="font-mono text-[11px] text-[#181613] w-9">
+              <span className="font-mono text-[12.5px] font-bold text-[#181613] w-10">
                 {eff.verticalShift >= 0 ? '+' : ''}
                 {eff.verticalShift.toFixed(1)}
               </span>
@@ -328,7 +327,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
             {eff.isSimulated && (
               <button
                 onClick={onResetParams}
-                className="font-mono text-[10.5px] text-[#6E685F] hover:text-[#E63B2E] transition cursor-pointer"
+                className="font-mono text-[12px] font-bold text-[#4A453E] hover:text-[#E63B2E] transition cursor-pointer"
               >
                 Reset
               </button>
@@ -337,9 +336,9 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
       </div>
 
-      {/* Right: Clean Perspective Text Switcher (2D Front / 2D Edge / 3D Helix) */}
+      {/* Right: Perspective Text Switcher */}
       {(stage === 'experiment' || stage === 'project' || stage === 'construct') && (
-        <div className="flex items-center gap-3 text-[11.5px] shrink-0">
+        <div className="flex items-center gap-3 text-[13px] shrink-0">
           {(
             [
               { id: '2d-front', label: '2D Front' },
@@ -350,10 +349,10 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
             <button
               key={p.id}
               onClick={() => onSetPerspective(p.id)}
-              className={`pb-0.5 transition cursor-pointer ${
+              className={`pb-0.5 transition cursor-pointer whitespace-nowrap ${
                 visualState.perspective === p.id
-                  ? 'font-semibold text-[#181613] border-b-[1.5px] border-[#181613]'
-                  : 'text-[#6E685F] hover:text-[#181613]'
+                  ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
+                  : 'font-semibold text-[#4A453E] hover:text-[#181613]'
               }`}
             >
               {p.label}

@@ -127,7 +127,7 @@ export const FlightPreviewSheet: React.FC<FlightPreviewSheetProps> = ({
       ctx.stroke();
 
       // Horizontal & vertical labels
-      ctx.fillStyle = '#6E685F';
+      ctx.fillStyle = '#3A352F';
       ctx.font = '500 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillText('Ground  y = 0', w - padR + 10, groundY + 18);
@@ -176,13 +176,13 @@ export const FlightPreviewSheet: React.FC<FlightPreviewSheetProps> = ({
             </p>
 
             <div className="border-t border-[#181613]/12 pt-5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E685F]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#3A352F]">
                 Target Mathematical Model
               </div>
               <div className="mt-2 font-mono text-[20px] font-semibold text-[#0D8A65]">
                 y(x) = ax² + bx + c
               </div>
-              <div className="mt-1 font-mono text-[12px] text-[#6E685F]">
+              <div className="mt-1 font-mono text-[12px] text-[#3A352F]">
                 Completed square: y = a(x − h)² + k
               </div>
             </div>
@@ -192,7 +192,7 @@ export const FlightPreviewSheet: React.FC<FlightPreviewSheetProps> = ({
                 <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E63B2E]">
                   Vertex (h, k)
                 </div>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[#6E685F]">
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#3A352F]">
                   Peak height where vertical velocity <span className="font-mono">v_y = 0</span> and
                   equal-time strobe dots cluster tightly.
                 </p>
@@ -201,7 +201,7 @@ export const FlightPreviewSheet: React.FC<FlightPreviewSheetProps> = ({
                 <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#1C4ED8]">
                   Axis of Symmetry
                 </div>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[#6E685F]">
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#3A352F]">
                   Mirror line <span className="font-mono">x = −b / 2a</span> linking rising and
                   falling strobe heights identically.
                 </p>
@@ -212,7 +212,7 @@ export const FlightPreviewSheet: React.FC<FlightPreviewSheetProps> = ({
           {/* Live Animated Quadratic Preview Canvas directly on the warm paper */}
           <div className="lg:col-span-7 border-t lg:border-t-0 lg:border-l border-[#181613]/12 pt-6 lg:pt-0 lg:pl-8">
             <div className="flex items-center justify-between mb-2">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#6E685F]">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#3A352F]">
                 Live Strobe Trajectory Preview
               </span>
               <span className="font-mono text-[10.5px] text-[#0D8A65]">
