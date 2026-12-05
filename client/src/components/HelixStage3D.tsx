@@ -394,33 +394,33 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Borderless Editorial 3D Camera Preset Links */}
-      <div className="absolute top-4 left-6 flex items-center gap-4 text-[11.5px]">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E685F]">
+      <div className="absolute top-4 left-6 flex items-center gap-5 text-[14px]">
+        <span className="font-mono text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#4A453E]">
           3D Camera
         </span>
         <button
           onClick={() => setPresetView('iso')}
-          className="font-semibold text-[#181613] hover:text-[#1C4ED8] border-b border-[#181613]/40 hover:border-[#1C4ED8] pb-0.5 transition cursor-pointer"
+          className="font-bold text-[#181613] hover:text-[#1C4ED8] border-b-2 border-[#181613] hover:border-[#1C4ED8] pb-0.5 transition cursor-pointer"
         >
           Isometric Helix
         </button>
         <button
           onClick={() => setPresetView('front')}
-          className="font-medium text-[#6E685F] hover:text-[#181613] pb-0.5 transition cursor-pointer"
+          className="font-semibold text-[#4A453E] hover:text-[#181613] pb-0.5 transition cursor-pointer"
         >
           Front (Wheel)
         </button>
         <button
           onClick={() => setPresetView('side')}
-          className="font-medium text-[#0D8A65] hover:text-[#181613] pb-0.5 transition cursor-pointer"
+          className="font-bold text-[#0D8A65] hover:text-[#181613] pb-0.5 transition cursor-pointer"
         >
           Side (Sine Wall)
         </button>
       </div>
 
-      <div className="absolute top-11 left-6 text-[11px] font-mono text-[#6E685F] pointer-events-none">
-        Drag to orbit · Scroll to zoom · Side projection reveals{' '}
-        <span className="text-[#0D8A65] font-semibold">y(t)</span>
+      <div className="absolute top-12 left-6 text-[13px] font-mono font-semibold text-[#3A352F] pointer-events-none">
+        Drag to orbit · Scroll to zoom · Side projection reveals height{' '}
+        <span className="text-[#0D8A65] font-bold">h</span>
       </div>
     </div>
   );

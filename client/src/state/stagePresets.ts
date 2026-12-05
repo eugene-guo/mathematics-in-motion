@@ -20,7 +20,7 @@ export const STAGES: StageMeta[] = [
     number: 1,
     shortLabel: 'Predict',
     title: 'Predict Height vs Time',
-    prompt: 'Before watching the graph, sketch what you think the ball’s height y(t) looks like over time.',
+    prompt: 'Before watching the graph, sketch what you think the capsule’s height h looks like over time.',
     accentClass: 'text-rose-400',
   },
   {
@@ -36,7 +36,7 @@ export const STAGES: StageMeta[] = [
     number: 3,
     shortLabel: 'Project',
     title: 'Isolate Vertical Height',
-    prompt: 'Follow the golden projection beam: circular motion collapses into pure up-and-down oscillation on a vertical line.',
+    prompt: 'Follow the vermilion projection beam: circular motion collapses into pure up-and-down height h on a vertical line.',
     accentClass: 'text-amber-400',
   },
   {
@@ -60,15 +60,15 @@ export const STAGES: StageMeta[] = [
     number: 6,
     shortLabel: 'Explain',
     title: 'Connect Velocity to Slope',
-    prompt: 'Scrub the gradient lens along the wave: where dots cluster and v_y = 0, the curve flattens; at the midline, slope peaks.',
+    prompt: 'Scrub the gradient lens along the wave: where dots cluster and v_h = 0, the curve flattens; at the midline, slope peaks.',
     accentClass: 'text-rose-400',
   },
   {
     id: 'experiment',
     number: 7,
     shortLabel: 'Experiment',
-    title: 'Explore A, B, C & 3D Helix',
-    prompt: 'Change speed B with the 1× Ghost Overlay to discover how period T responds, adjust A & C, or orbit into the 3D Helix.',
+    title: 'Explore A, B, D & 3D Helix',
+    prompt: 'Change spin speed B with the 1× Ghost Overlay to discover how period T responds, adjust radius A & hub height D, or orbit into the 3D Helix.',
     accentClass: 'text-violet-400',
   },
   {
@@ -76,7 +76,7 @@ export const STAGES: StageMeta[] = [
     number: 8,
     shortLabel: 'Reflect',
     title: 'Synthesize Your Discovery',
-    prompt: 'Review how your prediction evolved into y(t) = A sin(Bt + φ) + C and track your conceptual milestones.',
+    prompt: 'Review how your prediction evolved into h = A sin(Bt + C) + D and track your conceptual milestones.',
     accentClass: 'text-cyan-300',
   },
 ];
@@ -196,7 +196,7 @@ export const CONCEPT_OBJECTIVES: ConceptObjectiveMeta[] = [
   {
     id: 'vertical_projection',
     title: 'Vertical Projection',
-    shortDesc: 'Isolating y(t) from 2D circular rotation.',
+    shortDesc: 'Isolating height h from 2D circular rotation.',
   },
   {
     id: 'dot_clustering',
@@ -206,17 +206,17 @@ export const CONCEPT_OBJECTIVES: ConceptObjectiveMeta[] = [
   {
     id: 'sine_curve_shape',
     title: 'Why Smooth Sine (Not Zigzag)',
-    shortDesc: 'Connecting zero vertical velocity at peaks to zero gradient.',
+    shortDesc: 'Connecting zero vertical speed v_h at peaks to zero gradient.',
   },
   {
     id: 'amplitude_A',
-    title: 'Amplitude A ↔ Orbit Radius',
-    shortDesc: 'Max displacement from midline equals radius R.',
+    title: 'Amplitude A ↔ Wheel Radius',
+    shortDesc: 'Max displacement from midline equals radius A.',
   },
   {
     id: 'vertical_translation_C',
-    title: 'Vertical Shift C ↔ Axis Height',
-    shortDesc: 'Raising the center shifts the entire wave by +C.',
+    title: 'Hub Height D ↔ Vertical Shift',
+    shortDesc: 'Raising the wheel hub shifts the entire wave by +D.',
   },
   {
     id: 'angular_speed_vs_period',

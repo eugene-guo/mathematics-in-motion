@@ -52,7 +52,7 @@ const DEMO_TOOL_SHORTCUTS: Array<{ label: string; call: TutorToolCall }> = [
     label: 'Highlight Extrema',
     call: {
       name: 'highlight_feature',
-      args: { kind: 'extrema-clustering', annotation: 'Equal Δt dots crowd where v_y ≈ 0' },
+      args: { kind: 'extrema-clustering', annotation: 'Equal Δt dots crowd where vertical speed v_h ≈ 0' },
     },
   },
   {
@@ -74,7 +74,7 @@ function formatToolActionSummary(call: TutorToolCall): string {
     case 'set_stage':
       return `Gemini moved to Stage: ${call.args.stage}`;
     case 'set_math_parameters':
-      return `Gemini adjusted A / C parameters`;
+      return `Gemini adjusted A / D parameters`;
     default:
       return `Gemini ran ${call.name}`;
   }
@@ -274,17 +274,17 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
       if (lower.includes('cluster') || lower.includes('top') || lower.includes('dot')) {
         reply =
-          'Near the top of the Ferris wheel, the capsule glides mostly sideways—so its height barely changes during each equal time step Δt. What does that tell you about its vertical velocity v_y?';
+          'Near the top of the Ferris wheel, the capsule glides mostly sideways—so its height h barely changes during each equal time step Δt. What does that tell you about its vertical speed v_h?';
         localCall = {
           name: 'highlight_feature',
           args: {
             kind: 'extrema-clustering',
-            annotation: 'Near peaks, motion is mostly horizontal → tiny Δy per Δt',
+            annotation: 'Near peaks, motion is mostly horizontal → tiny Δh per Δt',
           },
         };
       } else if (lower.includes('period') || lower.includes('halve') || lower.includes('double') || lower.includes('b')) {
         reply =
-          'Let’s test it live: I’ve set speed B to 2× with the 1× baseline ghost overlaid. Count how many emerald cycles fit inside one dashed 1× period T₀—and notice whether amplitude A changed.';
+          'Let’s test it live: I’ve set spin speed B to 2× with the 1× baseline ghost overlaid. Count how many emerald cycles fit inside one dashed 1× period T₀—and notice whether radius A or hub height D changed.';
         localCall = {
           name: 'set_playback_speed',
           args: { speed: 2, showBaselineGhost: true },
@@ -315,9 +315,9 @@ export const TutorDock: React.FC<TutorDockProps> = ({
   const isVoiceActive = liveState === 'connected' || liveState === 'speaking';
 
   return (
-    <aside className="fixed top-[56px] right-0 bottom-0 w-[356px] z-40 bg-[#FBF9F4]/96 backdrop-blur-lg border-l border-[#181613]/12 flex flex-col">
+    <aside className="fixed top-[62px] right-0 bottom-0 w-[356px] z-40 bg-[#FBF9F4]/98 backdrop-blur-lg border-l border-[#181613]/15 flex flex-col">
       {/* Editorial Header */}
-      <div className="px-6 py-4 border-b border-[#181613]/10 flex items-center justify-between">
+      <div className="px-6 py-4 border-b border-[#181613]/12 flex items-center justify-between">
         <div className="flex items-center gap-3">
           {/* Organic Riso-Ink Audio Ripple Orb */}
           <div className="relative w-8 h-8 flex items-center justify-center">
@@ -341,10 +341,10 @@ export const TutorDock: React.FC<TutorDockProps> = ({
           </div>
 
           <div className="leading-tight">
-            <div className="font-serif-editorial text-[20px] text-[#181613] leading-none">
+            <div className="font-serif-editorial text-[24px] text-[#181613] leading-none">
               Gemini <em className="italic text-[#E63B2E]">Tutor</em>
             </div>
-            <div className="mt-1 font-mono text-[10px] text-[#6E685F] flex items-center gap-2">
+            <div className="mt-1 font-mono text-[11.5px] font-semibold text-[#3A352F] flex items-center gap-2">
               <span className={serverMode === 'live' ? 'text-[#0D8A65]' : 'text-[#D98A00]'}>
                 ● {serverMode === 'live' ? 'LIVE 4' : 'DEMO'}
               </span>
@@ -358,7 +358,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
         <button
           onClick={onToggleOpen}
-          className="p-1 text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
+          className="p-1 text-[#3A352F] hover:text-[#181613] transition cursor-pointer"
           title="Collapse Tutor Dock"
         >
           <X className="w-4 h-4" />
@@ -366,10 +366,10 @@ export const TutorDock: React.FC<TutorDockProps> = ({
       </div>
 
       {/* Minimal Voice Action Row */}
-      <div className="px-6 py-3 border-b border-[#181613]/10 flex items-center justify-between gap-3">
+      <div className="px-6 py-3 border-b border-[#181613]/12 flex items-center justify-between gap-3">
         <button
           onClick={handleToggleVoice}
-          className={`flex-1 py-2 px-4 rounded-full text-[12px] font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+          className={`flex-1 py-2.5 px-4 rounded-full text-[13.5px] font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
             isVoiceActive
               ? 'bg-[#E63B2E] text-[#FBF9F4]'
               : 'bg-[#181613] hover:bg-[#E63B2E] text-[#FBF9F4]'
@@ -377,12 +377,12 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         >
           {isVoiceActive ? (
             <>
-              <PhoneOff className="w-3.5 h-3.5" />
+              <PhoneOff className="w-4 h-4" />
               End Voice ({liveState})
             </>
           ) : (
             <>
-              <Mic className="w-3.5 h-3.5" />
+              <Mic className="w-4 h-4" />
               {liveState === 'connecting' ? 'Connecting...' : 'Start Voice Session'}
             </>
           )}
@@ -406,8 +406,8 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
         <button
           onClick={() => setShowDemoTools((s) => !s)}
-          className={`font-mono text-[10.5px] transition cursor-pointer ${
-            showDemoTools ? 'text-[#1C4ED8] font-semibold' : 'text-[#6E685F] hover:text-[#181613]'
+          className={`font-mono text-[12px] font-bold transition cursor-pointer ${
+            showDemoTools ? 'text-[#1C4ED8]' : 'text-[#3A352F] hover:text-[#181613]'
           }`}
           title="Toggle Quick Tool Triggers"
         >
@@ -417,7 +417,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
       {/* Optional Tool Shortcuts Strip (borderless inline links) */}
       {showDemoTools && (
-        <div className="px-6 py-2.5 bg-[#EFEAE0]/70 border-b border-[#181613]/10 flex flex-wrap gap-x-3 gap-y-1.5">
+        <div className="px-6 py-2.5 bg-[#EFEAE0]/70 border-b border-[#181613]/12 flex flex-wrap gap-x-3.5 gap-y-1.5">
           {DEMO_TOOL_SHORTCUTS.map((item) => (
             <button
               key={item.label}
@@ -430,7 +430,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
                   { id: `demo-${Date.now()}`, role: 'tool', text: summary },
                 ]);
               }}
-              className="font-mono text-[10.5px] text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
+              className="font-mono text-[12px] font-semibold text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
             >
               {item.label}
             </button>
@@ -438,43 +438,41 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         </div>
       )}
 
-      {/* Editorial Transcript Stream (Zero Chat Bubbles!) */}
+      {/* Editorial Transcript Stream (Projector-Grade 15px Ink!) */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-5">
         {messages.map((m) =>
           m.role === 'tool' ? (
             <div
               key={m.id}
-              className="border-l-2 border-[#0D8A65] pl-3 py-0.5 font-mono text-[10.5px] text-[#0D8A65]"
+              className="border-l-2 border-[#0D8A65] pl-3 py-0.5 font-mono text-[12px] font-semibold text-[#0D8A65]"
             >
               {m.text}
             </div>
           ) : (
             <div key={m.id} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                 <span className={m.role === 'student' ? 'text-[#1C4ED8]' : 'text-[#E63B2E]'}>
                   {m.role === 'student' ? 'You' : 'Gemini'}
                 </span>
-                {m.provider && <span className="text-[#6E685F]/75">{m.provider}</span>}
+                {m.provider && <span className="text-[#4A453E]">{m.provider}</span>}
               </div>
-              <p className="text-[13px] leading-[1.6] text-[#181613] m-0">{m.text}</p>
+              <p className="text-[15px] leading-[1.58] font-medium text-[#181613] m-0">{m.text}</p>
             </div>
           )
         )}
       </div>
 
-      {/* Unobtrusive Prompt Links */}
-      <div className="px-6 py-2.5 border-t border-[#181613]/10 flex flex-col gap-1.5">
+      {/* Projector-Readable Prompt Links */}
+      <div className="px-6 py-3 border-t border-[#181613]/12 flex flex-col gap-2">
         {QUICK_PROMPTS.map((q) => (
           <button
             key={q}
             onClick={() => void handleSendText(q)}
             disabled={isSending}
-            className="text-left text-[11.5px] text-[#6E685F] hover:text-[#181613] transition flex items-center justify-between group cursor-pointer"
+            className="text-left text-[13.5px] font-semibold text-[#2B2723] hover:text-[#E63B2E] transition flex items-center justify-between group cursor-pointer"
           >
             <span>{q}</span>
-            <span className="font-mono text-[10px] opacity-0 group-hover:opacity-100 text-[#E63B2E] transition">
-              →
-            </span>
+            <span className="font-mono text-[12px] text-[#E63B2E]">→</span>
           </button>
         ))}
       </div>
@@ -485,14 +483,14 @@ export const TutorDock: React.FC<TutorDockProps> = ({
           e.preventDefault();
           void handleSendText();
         }}
-        className="px-6 py-3 border-t border-[#181613]/10 flex items-center gap-2"
+        className="px-6 py-3.5 border-t border-[#181613]/12 flex items-center gap-2"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Ask about clustering, slope, period..."
-          className="flex-1 bg-transparent text-[12.5px] text-[#181613] placeholder:text-[#6E685F]/70 outline-none"
+          className="flex-1 bg-transparent text-[14px] font-medium text-[#181613] placeholder:text-[#4A453E] outline-none"
         />
         <button
           type="submit"
