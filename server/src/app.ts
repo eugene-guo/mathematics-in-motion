@@ -230,6 +230,31 @@ export function createApp(options: CreateAppOptions = {}): Express {
     }
   });
 
+  /**
+   * Local-only capture telemetry debug sink (strictly disabled in production Cloud Run).
+   */
+  app.post('/api/debug/capture', (req, res) => {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(404).json({ ok: false, error: 'Debug telemetry disabled in production.' });
+      return;
+    }
+
+    try {
+      const telemetryPath =
+        '/Users/eugeneguoyoujun/.gemini/antigravity/brain/2aedc93b-ea20-4db2-934b-977e47390dc9/scratch/last-capture-telemetry.json';
+      fs.mkdirSync(path.dirname(telemetryPath), { recursive: true });
+      const payload = {
+        receivedAtIso: new Date().toISOString(),
+        ...(typeof req.body === 'object' && req.body !== null ? req.body : { raw: req.body }),
+      };
+      fs.writeFileSync(telemetryPath, JSON.stringify(payload, null, 2), 'utf8');
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[api/debug/capture] error:', err);
+      res.status(500).json({ ok: false, error: 'Failed to write capture telemetry.' });
+    }
+  });
+
   // Explicit route ensuring AudioWorklet script always serves with application/javascript MIME type
   app.get('/pcmCaptureWorklet.js', (_req, res, next) => {
     const workletPath = path.join(clientDistDir, 'pcmCaptureWorklet.js');
