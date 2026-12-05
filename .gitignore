@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Live multi-terminal coordination state (shared on local disk, kept out of git commits to prevent branch merge conflicts)
+.coord/
+
+# Dependencies & build outputs
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.next/
+.vite/
+.DS_Store
