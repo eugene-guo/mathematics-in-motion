@@ -420,9 +420,14 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
         </button>
       </div>
 
-      <div className="absolute top-12 left-6 text-[13px] font-mono font-semibold text-[#3A352F] pointer-events-none">
-        Drag to orbit · Scroll to zoom · Side projection reveals height{' '}
-        <span className="text-[#0D8A65] font-bold">h</span>
+      <div className="absolute top-12 left-6 max-w-[440px] pointer-events-none">
+        <p className="text-[14.5px] font-bold leading-snug text-[#181613]">
+          Try doubling spin speed B, or changing radius A and hub height D — how does each one
+          change the wave and period T?
+        </p>
+        <p className="mt-1 text-[13px] font-bold text-[#E63B2E]">
+          Hold [Space] to explain your thinking to Gemini Coach →
+        </p>
       </div>
     </div>
   );

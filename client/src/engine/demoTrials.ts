@@ -38,8 +38,8 @@ export const DEMO_TRIAL_SPECS: Record<DemoTrialPresetId, DemoTrialPresetSpec> = 
     durationSec: 6.0,
     sampleRateHz: 60,
     strobeIntervalSec: 1 / 12,
-    radialJitterFraction: 0.015,
-    speedJitterFraction: 0.015,
+    radialJitterFraction: 0,
+    speedJitterFraction: 0,
   },
   large_radius: {
     id: 'large_radius',
@@ -56,8 +56,8 @@ export const DEMO_TRIAL_SPECS: Record<DemoTrialPresetId, DemoTrialPresetSpec> = 
     durationSec: 6.0,
     sampleRateHz: 60,
     strobeIntervalSec: 1 / 12,
-    radialJitterFraction: 0.015,
-    speedJitterFraction: 0.015,
+    radialJitterFraction: 0,
+    speedJitterFraction: 0,
   },
   shifted_up: {
     id: 'shifted_up',
@@ -74,8 +74,8 @@ export const DEMO_TRIAL_SPECS: Record<DemoTrialPresetId, DemoTrialPresetSpec> = 
     durationSec: 6.0,
     sampleRateHz: 60,
     strobeIntervalSec: 1 / 12,
-    radialJitterFraction: 0.015,
-    speedJitterFraction: 0.015,
+    radialJitterFraction: 0,
+    speedJitterFraction: 0,
   },
   fast_spin: {
     id: 'fast_spin',
@@ -156,8 +156,10 @@ export function generateDemoRawPoints(presetId: DemoTrialPresetId): RawTrackingP
       nextGaussian(rng) * (spec.radialJitterFraction * 0.45);
     const r = spec.radiusNorm * radialFactor;
 
-    const jitterX = nextGaussian(rng) * spec.radiusNorm * 0.004;
-    const jitterY = nextGaussian(rng) * spec.radiusNorm * 0.004;
+    const jitterX =
+      spec.radialJitterFraction > 0 ? nextGaussian(rng) * spec.radiusNorm * 0.004 : 0;
+    const jitterY =
+      spec.radialJitterFraction > 0 ? nextGaussian(rng) * spec.radiusNorm * 0.004 : 0;
 
     const nx = spec.cx + r * Math.cos(theta) + jitterX;
     // Image coordinates have origin top-left, so +y height corresponds to -ny

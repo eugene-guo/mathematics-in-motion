@@ -51,8 +51,8 @@ export const STAGES: StageMeta[] = [
     id: 'construct',
     number: 5,
     shortLabel: 'Construct',
-    title: 'Unspool Onto Time Axis',
-    prompt: 'Watch each strobe dot glide horizontally to its exact timestamp t while keeping its height — revealing the sine wave.',
+    title: 'Build the Height–Time Graph',
+    prompt: 'Watch each strobe dot glide horizontally to its exact timestamp t while keeping its height — revealing the smooth wave.',
     accentClass: 'text-emerald-400',
   },
   {
@@ -137,7 +137,8 @@ export function getVisualStateForStage(stage: LearningStage, prev?: VisualState)
       baseLayers.showFittedModel = true;
       baseLayers.showStudentPrediction = true;
       baseLayers.showAngularGauge = true;
-      unspoolProgress = prev?.stage === 'construct' ? prev.unspoolProgress : 0.72;
+      // Progressive disclosure: start at 0% so students witness dots unspool into the wave
+      unspoolProgress = prev?.stage === 'construct' ? prev.unspoolProgress : 0;
       break;
     case 'explain':
       perspective = '2d-front';
@@ -175,7 +176,8 @@ export function getVisualStateForStage(stage: LearningStage, prev?: VisualState)
   return {
     stage,
     isPlaying: stage !== 'predict' && stage !== 'reflect',
-    currentTimeSec: prev?.currentTimeSec ?? 1.15,
+    currentTimeSec:
+      stage === 'cluster' && prev?.stage !== 'cluster' ? 0 : (prev?.currentTimeSec ?? 1.15),
     playbackSpeed,
     unspoolProgress,
     layers: baseLayers,
@@ -247,7 +249,7 @@ export function createInitialAssessments(): Record<ConceptObjectiveId, Objective
   return {
     vertical_projection: make('vertical_projection', 'not_observed', 'Awaiting vertical projection observation in Stage 3.'),
     dot_clustering: make('dot_clustering', 'not_observed', 'Awaiting strobe dot spacing observation in Stage 4.'),
-    sine_curve_shape: make('sine_curve_shape', 'not_observed', 'Awaiting comparison between Stage 1 sketch and unspooled curve.'),
+    sine_curve_shape: make('sine_curve_shape', 'not_observed', 'Awaiting comparison between Stage 1 sketch and the smooth wave formed by the dots.'),
     amplitude_A: make('amplitude_A', 'not_observed', 'Awaiting amplitude slider exploration in Stage 7.'),
     vertical_translation_C: make('vertical_translation_C', 'not_observed', 'Awaiting vertical shift exploration in Stage 7.'),
     angular_speed_vs_period: make('angular_speed_vs_period', 'not_observed', 'Awaiting angle-vs-time HUD discussion.'),

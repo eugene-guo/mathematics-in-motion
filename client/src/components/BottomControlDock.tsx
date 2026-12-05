@@ -19,6 +19,7 @@ interface BottomControlDockProps {
   onTogglePlay: () => void;
   onReplay: () => void;
   onSeekTime: (t: number) => void;
+  onJumpAndPause: (t: number) => void;
   onSetUnspoolProgress: (p: number) => void;
   onAnimateUnspool: () => void;
   onSetSpeed: (speed: 0.5 | 1 | 2 | 3) => void;
@@ -39,6 +40,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
   onTogglePlay,
   onReplay,
   onSeekTime,
+  onJumpAndPause,
   onSetUnspoolProgress,
   onAnimateUnspool,
   onSetSpeed,
@@ -182,16 +184,18 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
 
         {stage === 'construct' && (
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3.5">
             <button
               onClick={onAnimateUnspool}
-              className="text-[15px] font-bold text-[#0D8A65] hover:text-[#181613] border-b-2 border-[#0D8A65] pb-0.5 transition cursor-pointer whitespace-nowrap"
+              className="text-[13.5px] font-bold text-[#0D8A65] hover:text-[#181613] border-b-2 border-[#0D8A65] pb-0.5 transition cursor-pointer whitespace-nowrap"
             >
-              Animate Unspool →
+              Build the Graph →
             </button>
 
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[14px] font-bold text-[#181613]">Unspool</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono text-[12.5px] font-bold text-[#181613] whitespace-nowrap">
+                Slide to Time
+              </span>
               <input
                 type="range"
                 min={0}
@@ -199,17 +203,17 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 step={0.01}
                 value={visualState.unspoolProgress}
                 onChange={(e) => onSetUnspoolProgress(parseFloat(e.target.value))}
-                className="studio-slider slider-amber w-28 sm:w-36"
-                aria-label="Unspool progress"
+                className="studio-slider slider-amber w-20 sm:w-24"
+                aria-label="Slide dots to time"
               />
-              <span className="font-mono text-[14.5px] font-bold text-[#D98A00] tabular-nums w-11">
+              <span className="font-mono text-[13px] font-bold text-[#D98A00] tabular-nums w-10">
                 {Math.round(visualState.unspoolProgress * 100)}%
               </span>
             </div>
 
             <button
               onClick={() => onToggleLayer('showStudentPrediction')}
-              className={`text-[15px] pb-0.5 transition cursor-pointer whitespace-nowrap ${
+              className={`text-[13.5px] pb-0.5 transition cursor-pointer whitespace-nowrap ${
                 visualState.layers.showStudentPrediction
                   ? 'font-bold text-[#E63B2E] border-b-2 border-[#E63B2E]'
                   : 'font-semibold text-[#2D2924] hover:text-[#181613]'
@@ -222,27 +226,27 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         )}
 
         {stage === 'explain' && (
-          <div className="flex items-center gap-4 text-[13px]">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#2D2924]">
-              Slope Lens
+          <div className="flex items-center gap-2.5 text-[13.5px]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#2D2924] mr-1">
+              Inspect
             </span>
             <button
-              onClick={() => onSeekTime(timeForPhase(Math.PI * 0.5))}
-              className="font-bold text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
+              onClick={() => onJumpAndPause(timeForPhase(Math.PI * 0.5))}
+              className="px-3 py-1 rounded-full border border-[#D98A00]/45 bg-[#D98A00]/10 hover:bg-[#D98A00]/20 font-bold text-[#B87000] transition cursor-pointer whitespace-nowrap"
             >
-              Peak (slope = 0)
+              Peak
             </button>
             <button
-              onClick={() => onSeekTime(timeForPhase(Math.PI))}
-              className="font-bold text-[#E63B2E] hover:underline underline-offset-4 cursor-pointer"
+              onClick={() => onJumpAndPause(timeForPhase(Math.PI))}
+              className="px-3 py-1 rounded-full border border-[#E63B2E]/45 bg-[#E63B2E]/10 hover:bg-[#E63B2E]/20 font-bold text-[#E63B2E] transition cursor-pointer whitespace-nowrap"
             >
-              Midline (steepest)
+              Midline
             </button>
             <button
-              onClick={() => onSeekTime(timeForPhase(Math.PI * 1.5))}
-              className="font-bold text-[#D98A00] hover:underline underline-offset-4 cursor-pointer"
+              onClick={() => onJumpAndPause(timeForPhase(Math.PI * 1.5))}
+              className="px-3 py-1 rounded-full border border-[#D98A00]/45 bg-[#D98A00]/10 hover:bg-[#D98A00]/20 font-bold text-[#B87000] transition cursor-pointer whitespace-nowrap"
             >
-              Trough (slope = 0)
+              Trough
             </button>
           </div>
         )}

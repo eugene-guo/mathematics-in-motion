@@ -44,22 +44,35 @@ export const AngularHudOverlay: React.FC<AngularHudOverlayProps> = ({
 
   const isOneCycleActive = visualState.highlight.kind === 'one-cycle';
   const hasStartingAngleC = Math.abs(eff.phase) >= 0.02;
+  // Progressive disclosure: only formalize h = A sin(Bt + C) + D in Stage 7 (Experiment) & Stage 8 (Reflect)
+  const showFormula = visualState.stage === 'experiment' || visualState.stage === 'reflect';
 
   return (
     <div className="absolute top-3 right-5 z-20 flex flex-col items-end gap-2 transition-all duration-200 pointer-events-auto">
-      {/* Projector-Grade Hero Equation: h = A sin(Bt + C) + D */}
+      {/* Top Line: Formal Equation ONLY in Stages 7–8; Live Physical Height h in Stages 3–6 */}
       <div className="flex items-center gap-4 bg-[#F7F3EA]/90 backdrop-blur-sm px-2.5 py-1">
-        <div className="font-mono text-[22px] font-bold tracking-[-0.02em] text-[#181613] tabular-nums">
-          h = <span className="text-[#0D8A65]">{eff.amplitude.toFixed(1)}</span>{' '}
-          sin(<span className="text-[#1C4ED8]">{eff.angularSpeed.toFixed(2)}</span>t
-          {hasStartingAngleC
-            ? `${eff.phase >= 0 ? ' + ' : ' − '}${Math.abs(eff.phase).toFixed(2)}`
-            : ''}
-          )
-          {eff.verticalShift >= 0 ? ' + ' : ' − '}
-          <span className="text-[#D98A00]">{Math.abs(eff.verticalShift).toFixed(1)}</span>
-          <span className="text-[#2D2924] ml-1.5 text-[14.5px] font-bold">{trial.unitLabel}</span>
-        </div>
+        {showFormula ? (
+          <div className="font-mono text-[22px] font-bold tracking-[-0.02em] text-[#181613] tabular-nums">
+            h = <span className="text-[#0D8A65]">{eff.amplitude.toFixed(1)}</span>{' '}
+            sin(<span className="text-[#1C4ED8]">{eff.angularSpeed.toFixed(2)}</span>t
+            {hasStartingAngleC
+              ? `${eff.phase >= 0 ? ' + ' : ' − '}${Math.abs(eff.phase).toFixed(2)}`
+              : ''}
+            )
+            {eff.verticalShift >= 0 ? ' + ' : ' − '}
+            <span className="text-[#D98A00]">{Math.abs(eff.verticalShift).toFixed(1)}</span>
+            <span className="text-[#2D2924] ml-1.5 text-[14.5px] font-bold">{trial.unitLabel}</span>
+          </div>
+        ) : (
+          <div className="font-mono text-[21px] font-bold tracking-[-0.02em] text-[#181613] tabular-nums">
+            HEIGHT h ={' '}
+            <span className="text-[#E63B2E]">
+              {motion.y >= 0 ? '+' : '−'}
+              {Math.abs(motion.y).toFixed(1)}
+            </span>
+            <span className="text-[#2D2924] ml-1.5 text-[14.5px] font-bold">{trial.unitLabel}</span>
+          </div>
+        )}
 
         <span className="h-4 w-px bg-[#181613]/25" />
 
@@ -140,7 +153,7 @@ export const AngularHudOverlay: React.FC<AngularHudOverlayProps> = ({
 
           <div className="pl-4">
             <div className="font-mono text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2D2924]">
-              Period T = 2π/|B|
+              {showFormula ? 'Period T = 2π/|B|' : '1 Full Turn'}
             </div>
             <div className="font-mono text-[18px] font-bold text-[#0D8A65] tabular-nums">
               {eff.period.toFixed(2)} s

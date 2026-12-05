@@ -253,7 +253,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.restore();
       }
 
-      if (mode === 'ferris' && vs.layers.showTrajectory) {
+      const isLanyardCapture = vs.stage === 'capture';
+      const showFerris = mode === 'ferris' && !isLanyardCapture;
+
+      if (showFerris && vs.layers.showTrajectory) {
         // Ground datum line anchored neatly beneath the wheel (y = C - A - margin)
         const groundPy = yToPx(eff.verticalShift - eff.amplitude) + 20;
         const legSpan = Math.max(26, orbitRadiusPx * 0.62 * xScaleFactor);
@@ -446,9 +449,16 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       ctx.restore();
 
       // Equal-time strobe dots pinned around the circle (equidistant!)
+      // In Stage 4 (Cluster), stamp dots LIVE as currentTimeSec reaches d.t during the first revolution.
       if (vs.layers.showStrobeDots) {
         const dtStep = eff.baseline.period / 12;
-        const cycleDots = strobeDots.filter((d) => d.t < eff.period - 1e-3);
+        const cycleDots = strobeDots.filter((d) => {
+          if (d.t >= eff.period - 1e-3) return false;
+          if (vs.stage === 'cluster' && vs.currentTimeSec < eff.period - 0.01) {
+            return d.t <= vs.currentTimeSec + 0.01;
+          }
+          return true;
+        });
         const modT = eff.period > 1e-3 ? vs.currentTimeSec % eff.period : 0;
         cycleDots.forEach((d) => {
           const dx = circleCx + cwSign * d.x * pxPerUnit * xScaleFactor;
@@ -461,9 +471,55 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         });
       }
 
-      // Hero Vermilion Capsule (Ferris mode) or Luminous Vermilion Ball (Geometry mode)
+      // Hero Vermilion Capsule (Ferris mode), Tracked Netted Ball on Lanyard (Stage 2), or Ball (Geometry)
       ctx.save();
-      if (mode === 'ferris') {
+      if (isLanyardCapture) {
+        // Center hand-pivot ring
+        ctx.fillStyle = RISO.paper;
+        ctx.strokeStyle = RISO.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(circleCx, circleCenterPy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sleek lanyard tether line from pivot to netted ball
+        ctx.strokeStyle = '#2D2924';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(circleCx, circleCenterPy);
+        ctx.lineTo(ballX, ballY);
+        ctx.stroke();
+
+        // Netted ball body + subtle mesh cross-hatch + red optical crosshair reticle
+        ctx.fillStyle = '#0D8A65';
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#181613';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ballX - 7, ballY - 6);
+        ctx.lineTo(ballX + 7, ballY + 6);
+        ctx.moveTo(ballX + 7, ballY - 6);
+        ctx.lineTo(ballX - 7, ballY + 6);
+        ctx.stroke();
+
+        // Red optical crosshair reticle
+        ctx.strokeStyle = RISO.vermilion;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 17, 0, Math.PI * 2);
+        ctx.moveTo(ballX - 22, ballY);
+        ctx.lineTo(ballX - 13, ballY);
+        ctx.moveTo(ballX + 13, ballY);
+        ctx.lineTo(ballX + 22, ballY);
+        ctx.moveTo(ballX, ballY - 22);
+        ctx.lineTo(ballX, ballY - 13);
+        ctx.moveTo(ballX, ballY + 13);
+        ctx.lineTo(ballX, ballY + 22);
+        ctx.stroke();
+      } else if (showFerris) {
         // Subtle warm halo
         ctx.fillStyle = 'rgba(230, 59, 46, 0.14)';
         ctx.beginPath();
@@ -503,13 +559,15 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       ctx.font = '700 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
-        edgeCollapse > 0.5
-          ? 'EDGE-ON VIEW · 1D VERTICAL'
-          : mode === 'ferris'
-            ? 'SINGAPORE FLYER MODEL · EQUAL Δt'
-            : 'CIRCULAR ORBIT · EQUAL Δt',
+        isLanyardCapture
+          ? 'TRACKED NETTED BALL ON LANYARD · EQUAL Δt'
+          : edgeCollapse > 0.5
+            ? 'EDGE-ON VIEW · 1D VERTICAL'
+            : showFerris
+              ? 'SINGAPORE FLYER MODEL · EQUAL Δt'
+              : 'CIRCULAR ORBIT · EQUAL Δt',
         circleCx,
-        Math.min(safeBottom + 28, circleCenterPy + orbitRadiusPx + (mode === 'ferris' ? 42 : 34))
+        Math.min(safeBottom + 28, circleCenterPy + orbitRadiusPx + (showFerris ? 42 : 34))
       );
 
       // ──────────────────────────────────────────────────────────────────
@@ -587,9 +645,15 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.setLineDash([]);
         ctx.restore();
 
-        // Pinned equal-time strobe dots on vertical axis
+        // Pinned equal-time strobe dots on vertical axis (live-stamped in Stage 4)
         if (vs.layers.showStrobeDots) {
-          const cycleDots = strobeDots.filter((d) => d.t < eff.period - 1e-3);
+          const cycleDots = strobeDots.filter((d) => {
+            if (d.t >= eff.period - 1e-3) return false;
+            if (vs.stage === 'cluster' && vs.currentTimeSec < eff.period - 0.01) {
+              return d.t <= vs.currentTimeSec + 0.01;
+            }
+            return true;
+          });
           cycleDots.forEach((d) => {
             const dy = yToPx(d.y);
             ctx.fillStyle = RISO.ochre;
@@ -630,9 +694,11 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             ctx.stroke();
           }
 
-          ctx.font = '700 12.5px "JetBrains Mono", monospace';
-          ctx.textAlign = 'left';
-          ctx.fillText(`v_h = ${motion.vy.toFixed(1)}`, arrowX + 10, ballY + 4);
+          if (!showGraphZone) {
+            ctx.font = '700 12.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`v_h = ${motion.vy.toFixed(1)}`, arrowX + 10, ballY + 4);
+          }
           ctx.restore();
         }
 
@@ -645,6 +711,19 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.strokeStyle = RISO.paper;
         ctx.lineWidth = 1.6;
         ctx.stroke();
+
+        // In Stage 3 (Project), render a crisp live numeric height readout gliding beside the dot
+        if (vs.stage === 'project' && !showGraphZone) {
+          ctx.fillStyle = RISO.vermilion;
+          ctx.font = '700 14.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          const hSign = motion.y >= 0 ? '+' : '−';
+          ctx.fillText(
+            `h = ${hSign}${Math.abs(motion.y).toFixed(1)} ${tr.unitLabel}`,
+            axisX + 16,
+            ballY + 5
+          );
+        }
         ctx.restore();
 
         // Axis title
@@ -769,25 +848,28 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.restore();
         }
 
-        // Signature Stage 5 Unspooling Choreography (zero permanent horizontal orange clutter!)
+        // Signature Stage 5 Two-Phase Unspooling Choreography:
+        // Phase 1 (0.00 -> 0.55): strobe dots glide smoothly to 100% exact final targetX
+        // Phase 2 (0.55 -> 1.00): emerald curve threads dead-center through the landed dots
         if (vs.layers.showStrobeDots) {
+          const dotGlide = Math.min(1, unspool / 0.55);
+          const eased = 1 - Math.pow(1 - dotGlide, 3);
           strobeDots.forEach((d) => {
             const targetX = tToGraphX(d.t);
             const dotY = yToPx(d.y);
-            const eased = 1 - Math.pow(1 - unspool, 3);
             const currentX = axisX + (targetX - axisX) * eased;
 
             const isPastPlayhead = d.t <= vs.currentTimeSec + 0.02;
-            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.45)';
+            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.48)';
             ctx.beginPath();
-            ctx.arc(currentX, dotY, isPastPlayhead ? 4.2 : 3.1, 0, Math.PI * 2);
+            ctx.arc(currentX, dotY, isPastPlayhead ? 4.4 : 3.2, 0, Math.PI * 2);
             ctx.fill();
           });
         }
 
-        // Riso Emerald Fitted / Simulated Sine Curve
+        // Riso Emerald Curve (threads through landed dots during Phase 2: 0.55 -> 1.00)
         if (vs.layers.showSineCurve) {
-          const curveReveal = Math.max(0, Math.min(1, (unspool - 0.35) / 0.65));
+          const curveReveal = Math.max(0, Math.min(1, (unspool - 0.55) / 0.45));
           if (curveReveal > 0.01) {
             ctx.save();
             ctx.strokeStyle = RISO.emerald;
@@ -797,8 +879,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             const maxStep = Math.floor(steps * curveReveal);
             for (let i = 0; i <= maxStep; i++) {
               const t = (i / steps) * safeDurationSec;
+              // In Stage 5 (construct) with measured data, thread directly through evaluateMotionAtTime so every dot is 0.0px dead-center!
+              const useExactMeasured = vs.stage === 'construct' && !eff.isSimulated;
               const yVal =
-                vs.layers.showFittedModel || eff.isSimulated
+                !useExactMeasured && (vs.layers.showFittedModel || eff.isSimulated)
                   ? eff.amplitude * Math.sin(eff.angularSpeed * t + eff.phase) + eff.verticalShift
                   : evaluateMotionAtTime(tr, vs, t).y;
               const px = tToGraphX(t);
@@ -842,44 +926,55 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.restore();
 
           // Stage 6: Interactive Tangent-Slope Probe / Gradient Lens
-          if (vs.layers.showSlopeProbe) {
+          if (vs.layers.showSlopeProbe || vs.stage === 'explain') {
             const slope = motion.vy;
             const maxVy = Math.max(0.5, eff.amplitude * Math.abs(eff.angularSpeed));
             const pxPerSec = graphW / safeDurationSec;
             const pixelSlope = -(slope * pxPerUnit) / pxPerSec;
-            const halfLenPx = 48;
+            const halfLenPx = 56;
             const angle = Math.atan(pixelSlope);
             const dx = Math.cos(angle) * halfLenPx;
             const dy = Math.sin(angle) * halfLenPx;
 
             ctx.save();
             ctx.strokeStyle = 'rgba(230, 59, 46, 0.45)';
-            ctx.fillStyle = 'rgba(230, 59, 46, 0.06)';
-            ctx.lineWidth = 1.25;
+            ctx.fillStyle = 'rgba(230, 59, 46, 0.07)';
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.arc(playX, playY, 34, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
+            // Bold Riso Vermilion tangent line
             ctx.strokeStyle = RISO.vermilion;
-            ctx.lineWidth = 2.6;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(playX - dx, playY - dy);
             ctx.lineTo(playX + dx, playY + dy);
             ctx.stroke();
 
+            const absRatio = Math.abs(slope) / maxVy;
             const badgeText =
-              Math.abs(slope) < 0.08 * maxVy
-                ? `dh/dt ≈ 0.00  (Flat Peak/Trough)`
-                : `dh/dt = ${slope >= 0 ? '+' : ''}${slope.toFixed(2)} ${tr.unitLabel}/s`;
-            const bx = Math.min(graphRight - 175, Math.max(graphLeft + 10, playX - 75));
-            const by = playY < centerY ? playY + 46 : playY - 58;
-            ctx.fillStyle = 'rgba(247, 243, 234, 0.96)';
-            ctx.fillRect(bx, by, 230, 26);
-            ctx.fillStyle = RISO.vermilion;
+              absRatio < 0.12
+                ? 'FLAT (slope ≈ 0, v_h ≈ 0)'
+                : absRatio > 0.82
+                  ? `STEEPEST (max |v_h| = ${Math.abs(slope).toFixed(1)})`
+                  : `slope = ${slope >= 0 ? '+' : '−'}${Math.abs(slope).toFixed(1)} · v_h = ${slope >= 0 ? '+' : '−'}${Math.abs(slope).toFixed(1)}`;
             ctx.font = '700 13px "JetBrains Mono", monospace';
+            const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 18;
+            const bx = Math.min(graphRight - badgeW - 4, Math.max(graphLeft + 6, playX - badgeW / 2));
+            const by = playY < centerY ? playY + 42 : playY - 62;
+            ctx.fillStyle = 'rgba(247, 243, 234, 0.96)';
+            ctx.strokeStyle = 'rgba(230, 59, 46, 0.35)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, badgeW, 27, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = RISO.vermilion;
             ctx.textAlign = 'left';
-            ctx.fillText(badgeText, bx + 4, by + 18);
+            ctx.fillText(badgeText, bx + 9, by + 18);
             ctx.restore();
           }
         }
@@ -904,14 +999,27 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       }
 
       // ──────────────────────────────────────────────────────────────────
-      // 6. BORDERLESS EDITORIAL CALLOUT ANNOTATION (2-line wrap so it never touches top-right HUD)
+      // 6. CONSISTENT TOP-LEFT GUIDING QUESTION + GEMINI COACH PROMPT (Stages 3–7)
       // ──────────────────────────────────────────────────────────────────
-      if (vs.highlight.annotation) {
-        const text = vs.highlight.annotation;
+      const STAGE_GUIDING_QUESTIONS: Partial<Record<VisualState['stage'], string>> = {
+        project:
+          'Watch only the red dot on the vertical line — how does its up-and-down motion change as the wheel spins steadily?',
+        cluster:
+          'A dot stamps every equal tick of time. Why do the dots bunch up at the top and bottom, yet spread apart in the middle?',
+        construct:
+          'Slide the dots out along time — why do they form a smooth wave instead of straight zigzag lines?',
+        explain:
+          'Compare Peak, Midline, and Trough — how does vertical speed v_h control how flat or steep the curve is?',
+        experiment:
+          'Try doubling spin speed B, or changing radius A and hub height D — how does each one change the wave and period T?',
+      };
+
+      const topQuestion = vs.highlight.annotation || STAGE_GUIDING_QUESTIONS[vs.stage];
+      if (topQuestion) {
         ctx.save();
-        ctx.font = '700 14.5px "Plus Jakarta Sans", sans-serif';
-        const maxCalloutW = Math.min(420, Math.max(220, w * 0.34));
-        const words = text.split(' ');
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        const maxCalloutW = Math.min(470, Math.max(250, w * 0.44));
+        const words = topQuestion.split(' ');
         const lines: string[] = [];
         let cur = '';
         for (const word of words) {
@@ -927,14 +1035,21 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
 
         ctx.fillStyle = RISO.vermilion;
         ctx.beginPath();
-        ctx.arc(28, 28, 4.5, 0, Math.PI * 2);
+        ctx.arc(24, 24, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = RISO.ink;
         ctx.textAlign = 'left';
-        lines.slice(0, 2).forEach((line, idx) => {
-          ctx.fillText(line, 41, 33 + idx * 20);
+        const shownLines = lines.slice(0, 2);
+        shownLines.forEach((line, idx) => {
+          ctx.fillText(line, 37, 29 + idx * 20);
         });
+
+        // Line 2: Prompt students to explain their thinking to Gemini Coach
+        const coachPromptY = 29 + shownLines.length * 20 + 2;
+        ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = RISO.vermilion;
+        ctx.fillText('Hold [Space] to explain your thinking to Gemini Coach →', 37, coachPromptY);
         ctx.restore();
       }
 

@@ -72,10 +72,10 @@ const STAGE_STARTERS: Record<
     ],
   },
   construct: {
-    cue: 'Compare your Stage 1 sketch against the unspooled sine wave — where did intuition differ?',
+    cue: 'Compare your Stage 1 sketch against the smooth wave formed by the dots — where did intuition differ?',
     prompts: [
       'Why is the real graph curved instead of zigzag?',
-      'Replay the unspooling animation',
+      'Replay the graph-building animation',
       'Why do dots cluster at the top?',
     ],
   },
@@ -111,7 +111,7 @@ const DEMO_TOOL_SHORTCUTS: Array<{ label: string; call: TutorToolCall }> = [
     call: { name: 'set_playback_speed', args: { speed: 2, showBaselineGhost: true } },
   },
   {
-    label: 'Animate Unspool',
+    label: 'Build the Graph',
     call: { name: 'animate_graph_construction', args: { targetProgress: 1, durationMs: 2000 } },
   },
   {
@@ -132,7 +132,7 @@ function formatToolActionSummary(call: TutorToolCall): string {
     case 'set_playback_speed':
       return `Gemini set speed → ${call.args.speed}×${call.args.showBaselineGhost ? ' & overlaid 1× ghost' : ''}`;
     case 'animate_graph_construction':
-      return `Gemini unspooled strobe dots → ${Math.round(call.args.targetProgress * 100)}%`;
+      return `Gemini slid strobe dots → ${Math.round(call.args.targetProgress * 100)}%`;
     case 'highlight_feature':
       return `Gemini highlighted ${call.args.kind.replace(/-/g, ' ')}`;
     case 'set_camera_perspective':

@@ -21,7 +21,7 @@ const PRESET_CALLS: PresetCall[] = [
     call: { name: 'set_playback_speed', args: { speed: 2, showBaselineGhost: true } },
   },
   {
-    label: 'Animate Unspool (0% → 100%)',
+    label: 'Build the Graph (0% → 100%)',
     badge: 'Stage 5',
     call: { name: 'animate_graph_construction', args: { targetProgress: 1, durationMs: 2200 } },
   },
