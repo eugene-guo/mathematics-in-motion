@@ -1003,15 +1003,15 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       // ──────────────────────────────────────────────────────────────────
       const STAGE_GUIDING_QUESTIONS: Partial<Record<VisualState['stage'], string>> = {
         project:
-          'Watch only the red dot on the vertical line — how does its up-and-down motion change as the wheel spins steadily?',
+          'Watch only the red dot on the vertical line. How does its up-and-down motion change as the wheel spins steadily?',
         cluster:
           'A dot stamps every equal tick of time. Why do the dots bunch up at the top and bottom, yet spread apart in the middle?',
         construct:
-          'Slide the dots out along time — why do they form a smooth wave instead of straight zigzag lines?',
+          'Slide the dots out along time. Why do they form a smooth wave instead of straight zigzag lines?',
         explain:
-          'Compare Peak, Midline, and Trough — how does vertical speed v_h control how flat or steep the curve is?',
+          'Compare Peak, Midline, and Trough. How does vertical speed v_h control how flat or steep the curve is?',
         experiment:
-          'Try doubling spin speed B, or changing radius A and hub height D — how does each one change the wave and period T?',
+          'Try doubling spin speed B, or changing radius A and hub height D. How does each one change the wave and period T?',
       };
 
       const topQuestion = vs.highlight.annotation || STAGE_GUIDING_QUESTIONS[vs.stage];

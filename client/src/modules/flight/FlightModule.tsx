@@ -224,7 +224,7 @@ export const FlightModule: React.FC<FlightModuleProps> = ({ onSummaryChange }) =
                 const validCount = pts.filter((p) => p.confidence >= 0.35).length;
                 if (validCount < 8) {
                   setCaptureStatus(
-                    `Only ${validCount} tracked frames — toss the ball cleanly across the frame or switch to Motion Lock.`,
+                    `Only ${validCount} tracked frames. Toss the ball cleanly across the frame or switch to Motion Lock.`,
                   );
                 } else {
                   const captured = buildFlightTrialFromPoints(pts, {
@@ -342,7 +342,7 @@ export const FlightModule: React.FC<FlightModuleProps> = ({ onSummaryChange }) =
       } catch {
         if (!cancelled) {
           setCameraError(
-            'Camera permission declined or no webcam found — pick any recorded throw below to explore the parabola.',
+            'Camera permission declined or no webcam found. Pick any recorded throw below to explore the parabola.',
           );
         }
       }
@@ -606,7 +606,7 @@ export const FlightModule: React.FC<FlightModuleProps> = ({ onSummaryChange }) =
     const ny = (e.clientY - rect.top) / rect.height;
     const calibrated = trackerRef.current.calibrateAt(frame, nx, ny);
     setActiveColor(calibrated);
-    setCaptureStatus(`Calibrated target (${calibrated.swatchHex}) — toss the ball across the frame!`);
+    setCaptureStatus(`Calibrated target (${calibrated.swatchHex}). Toss the ball across the frame!`);
   };
 
   const handleSelectColorPreset = (id: ColorPresetId) => {
@@ -747,7 +747,7 @@ export const FlightModule: React.FC<FlightModuleProps> = ({ onSummaryChange }) =
                   <div className="absolute top-3 left-3 right-3 flex items-center gap-3 bg-[#181613]/85 text-[#F7F3EA] px-3.5 py-2 rounded-lg">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#E63B2E] animate-pulse" />
                     <span className="text-xs font-mono font-bold uppercase tracking-wider">
-                      Recording 3s Throw — Toss Ball Across Frame
+                      Recording 3s Throw · Toss Ball Across Frame
                     </span>
                     <div className="flex-1 h-1.5 rounded-full bg-white/20 overflow-hidden">
                       <div

@@ -51,8 +51,8 @@ export const STAGES: StageMeta[] = [
     id: 'construct',
     number: 5,
     shortLabel: 'Construct',
-    title: 'Build the Height–Time Graph',
-    prompt: 'Watch each strobe dot glide horizontally to its exact timestamp t while keeping its height — revealing the smooth wave.',
+    title: 'Build the Height-Time Graph',
+    prompt: 'Watch each strobe dot glide horizontally to its exact timestamp t while keeping its height, revealing the smooth wave.',
     accentClass: 'text-emerald-400',
   },
   {

@@ -200,7 +200,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                 const validCount = pts.filter((p) => p.confidence >= 0.35).length;
                 if (validCount < 18) {
                   setCaptureStatus(
-                    `Only ${validCount} tracked frames — click directly on the ball to calibrate and try again.`
+                    `Only ${validCount} tracked frames. Click directly on the ball to calibrate and try again.`
                   );
                 } else {
                   try {
@@ -527,7 +527,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                 {isRecording && (
                   <div className="absolute bottom-4 left-4 right-4 bg-[#F7F3EA]/95 border border-[#E63B2E] p-3">
                     <div className="flex items-center justify-between text-xs font-medium text-[#E63B2E] mb-1.5">
-                      <span>Recording 3.5s Spin — keep spinning steadily</span>
+                      <span>Recording 3.5s Spin · keep spinning steadily</span>
                       <span className="font-mono">{Math.round(recordProgress * 100)}%</span>
                     </div>
                     <div className="w-full h-1 bg-[#181613]/15 overflow-hidden">

@@ -114,7 +114,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
       micBufferRef.current = new Float32Array(new ArrayBuffer(analyser.fftSize * 4));
       setIsMicActive(true);
     } catch {
-      setMicError('Microphone permission declined or unavailable — staying in synthetic tone mode.');
+      setMicError('Microphone permission declined or unavailable; staying in synthetic tone mode.');
     }
   }, [isMicActive, stopMic]);
 
@@ -373,7 +373,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                 : 'bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA]'
             }`}
           >
-            {isMicActive ? '● Stop Live Mic' : 'Start Live Mic — Whistle, Hum, or Sing'}
+            {isMicActive ? '● Stop Live Mic' : 'Start Live Mic · Whistle, Hum, or Sing'}
           </button>
 
           <span className="h-5 w-px bg-[#181613]/20 hidden sm:inline-block" />
@@ -613,7 +613,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
               <p className="text-[11px] text-[#2D2924] leading-relaxed">
                 Click <span className="font-mono text-[#D98A00]">Compare A4 ↔ A5</span> and count the
                 wave cycles inside the 10 ms window. Musical octaves multiply frequency by{' '}
-                <span className="font-mono text-[#1C4ED8]">2</span> — never adding a fixed Hz!
+                <span className="font-mono text-[#1C4ED8]">2</span>, never adding a fixed Hz!
               </p>
             )}
           </div>

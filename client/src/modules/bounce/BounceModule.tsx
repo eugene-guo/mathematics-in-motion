@@ -150,7 +150,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                 const valid = recRef.current.points.filter((p) => p.confidence >= 0.35);
                 if (valid.length < 18) {
                   setCaptureNote(
-                    `Only ${valid.length} tracked frames — drop the ball cleanly in front of the camera and try again.`
+                    `Only ${valid.length} tracked frames. Drop the ball cleanly in front of the camera and try again.`
                   );
                 } else {
                   const maxNy = Math.max(...valid.map((p) => p.ny));
@@ -184,7 +184,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                     setCaptureNote(null);
                   } else {
                     setCaptureNote(
-                      'Need at least 2 bounce peaks — drop from higher so 2+ rebounds stay in frame!'
+                      'Need at least 2 bounce peaks. Drop from higher so 2+ rebounds stay in frame!'
                     );
                   }
                 }
@@ -617,7 +617,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                       Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
                       Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
                     );
-                    setCaptureNote('Calibrated target colour — drop the ball cleanly in frame!');
+                    setCaptureNote('Calibrated target colour. Drop the ball cleanly in frame!');
                   }}
                   className="w-full h-[440px] object-contain cursor-crosshair"
                 />
@@ -628,7 +628,7 @@ export const BounceModule: React.FC<BounceModuleProps> = ({ onSummaryChange }) =
                 {isRecording && (
                   <div className="absolute bottom-4 left-4 right-4 bg-[#F7F3EA]/95 border border-[#E63B2E] p-3">
                     <div className="flex items-center justify-between text-[13px] font-bold text-[#E63B2E] mb-1.5">
-                      <span>Recording 4s Bounce — drop the ball now!</span>
+                      <span>Recording 4s Bounce · drop the ball now!</span>
                       <span className="font-mono">{Math.round(recordProgress * 100)}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-[#181613]/15 overflow-hidden">

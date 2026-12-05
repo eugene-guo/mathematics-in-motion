@@ -152,7 +152,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
             ) : (
               <div className="rounded-xl border border-dashed border-[#181613]/22 bg-[#FBF9F4]/60 px-4 py-3 flex items-center justify-between">
                 <span className="text-[13.5px] text-[#2D2924]">
-                  No Stage 1 sketch saved yet — jot down your first instinct below.
+                  No Stage 1 sketch saved yet. Jot down your first instinct below.
                 </span>
                 <button
                   onClick={() => onJumpToStage('predict')}

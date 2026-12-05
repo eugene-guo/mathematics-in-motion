@@ -423,7 +423,7 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
 
       <div className="absolute top-12 left-6 max-w-[440px] pointer-events-none">
         <p className="text-[14.5px] font-bold leading-snug text-[#181613]">
-          Try doubling spin speed B, or changing radius A and hub height D — how does each one
+          Try doubling spin speed B, or changing radius A and hub height D. How does each one
           change the wave and period T?
         </p>
         <p className="mt-1 text-[13px] font-bold text-[#E63B2E]">
