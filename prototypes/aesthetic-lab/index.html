@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mathematics in Motion — 5 Aesthetic Directions Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="overview">
+    <!-- Persistent Floating Aesthetic Switcher Bar -->
+    <div class="lab-switcher" role="navigation" aria-label="Aesthetic direction switcher">
+      <div class="lab-switcher-brand">AESTHETIC LAB</div>
+      <div class="lab-switcher-pills" id="switcherPills">
+        <button class="sw-pill active" data-view="overview">All 5 Overview</button>
+        <button class="sw-pill" data-view="pocket-synth">1. Pocket Synth</button>
+        <button class="sw-pill" data-view="risograph">2. Risograph Zine</button>
+        <button class="sw-pill" data-view="bauhaus">3. Bauhaus Play</button>
+        <button class="sw-pill" data-view="kyoto">4. Kyoto Chalkboard</button>
+        <button class="sw-pill" data-view="solar-prism">5. Solar Prism</button>
+      </div>
+      <div class="lab-switcher-hint">Keys 0–5</div>
+    </div>
+
+    <!-- VIEW A: ALL 5 LIVE OVERVIEW GRID -->
+    <section id="overviewSection" class="overview-wrap">
+      <header class="overview-header">
+        <div>
+          <span class="overview-kicker">MATHEMATICS IN MOTION · CREATIVE DIRECTION LAB</span>
+          <h1>Choose Your Studio Aesthetic</h1>
+          <p>
+            All 5 directions run live 60fps physics below. Click any card — or press keys
+            <kbd>1</kbd>–<kbd>5</kbd> — to inspect the full-screen interactive discovery studio.
+          </p>
+        </div>
+      </header>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </section>
+
+    <!-- VIEW B: FULL-VIEWPORT INTERACTIVE STUDIO (RESKINNED PER THEME) -->
+    <section id="studioSection" class="studio-shell hidden">
+      <!-- Top Studio Bar -->
+      <header class="studio-topbar">
+        <div class="brand-cluster">
+          <div class="brand-mark" id="brandMark">M</div>
+          <div>
+            <div class="brand-title">Mathematics in Motion</div>
+            <div class="brand-sub" id="themeSubtitle">Tactile Physics Discovery Studio</div>
+          </div>
+          <div class="module-tabs">
+            <span class="mod-tab active">Rotation</span>
+            <span class="mod-tab">Bounce</span>
+            <span class="mod-tab">Sound</span>
+          </div>
+        </div>
+
+        <nav class="stage-pills" id="stagePills">
+          <button class="st-pill" data-stage="predict"><span>1</span>Predict</button>
+          <button class="st-pill" data-stage="capture"><span>2</span>Capture</button>
+          <button class="st-pill" data-stage="project"><span>3</span>Project</button>
+          <button class="st-pill" data-stage="cluster"><span>4</span>Cluster</button>
+          <button class="st-pill active" data-stage="construct"><span>5</span>Construct</button>
+          <button class="st-pill" data-stage="explain"><span>6</span>Explain</button>
+          <button class="st-pill" data-stage="experiment"><span>7</span>Experiment</button>
+          <button class="st-pill" data-stage="reflect"><span>8</span>Reflect</button>
+        </nav>
+
+        <div class="top-right-badges">
+          <span class="data-badge" id="dataSourceBadge">FITTED MODEL</span>
+          <span class="led-dot" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <!-- Main Canvas + Floating Equation HUD + Docked Gemini Voice Tutor -->
+      <main class="studio-main">
+        <div class="canvas-frame">
+          <canvas id="mainCanvas"></canvas>
+
+          <!-- Top-Left Live Callout Pill -->
+          <div class="canvas-callout" id="canvasCallout">
+            Equal Δt on circle → dots cluster near peaks & unspool into a sine wave
+          </div>
+
+          <!-- Top-Right Live Equation & Angle HUD -->
+          <div class="hud-card" id="hudCard">
+            <div class="hud-row">
+              <div class="hud-metric">
+                <div class="hud-label">ANGLE θ(t)</div>
+                <div class="hud-val accent-primary" id="hudAngle">126°</div>
+              </div>
+              <div class="hud-metric">
+                <div class="hud-label">ELAPSED t</div>
+                <div class="hud-val accent-warm" id="hudTime">1.40 s</div>
+              </div>
+              <div class="hud-metric">
+                <div class="hud-label">PERIOD T = 2π/|B|</div>
+                <div class="hud-val accent-wave" id="hudPeriod">2.00 s</div>
+              </div>
+            </div>
+            <div class="hud-equation" id="hudEquation">
+              y(t) = 10.0 · sin(3.14t) + 0.0 cm
+            </div>
+          </div>
+
+          <!-- Bottom Control Dock -->
+          <div class="control-dock">
+            <div class="dock-group">
+              <button class="ctrl-btn primary" id="btnPlayPause">Pause</button>
+              <button class="ctrl-btn" id="btnAnimateUnspool">Animate Unspool</button>
+            </div>
+
+            <div class="dock-group slider-group">
+              <label for="unspoolSlider" class="slider-lbl">Unspool</label>
+              <input
+                type="range"
+                id="unspoolSlider"
+                min="0"
+                max="100"
+                value="72"
+                class="lab-range"
+              />
+              <span class="slider-val" id="unspoolVal">72%</span>
+            </div>
+
+            <div class="dock-group">
+              <span class="slider-lbl">Speed B</span>
+              <button class="ctrl-btn speed-btn active" data-speed="1">1×</button>
+              <button class="ctrl-btn speed-btn" data-speed="2">2×</button>
+              <button class="ctrl-btn toggle-btn active" id="btnGhost">1× Ghost</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Docked Gemini Voice Tutor Card -->
+        <aside class="tutor-card">
+          <div class="tutor-head">
+            <div class="tutor-orb"><span>✦</span></div>
+            <div>
+              <div class="tutor-title">Gemini Voice Tutor</div>
+              <div class="tutor-sub">gemini-4-live · 12 Canvas Tools</div>
+            </div>
+            <span class="live-chip">LIVE 4</span>
+          </div>
+
+          <button class="voice-cta" id="btnVoiceDemo">
+            <span class="voice-dot"></span>
+            Talk to Gemini (Voice + Tools)
+          </button>
+
+          <div class="tutor-feed" id="tutorFeed">
+            <div class="msg tutor">
+              Watch the vertical strobe dots as you scrub <strong>Unspool</strong>. Why do they
+              crowd together near the top and bottom?
+            </div>
+            <div class="msg tool" id="tutorToolEcho">
+              ✦ Ready to demonstrate 2× speed comparison
+            </div>
+          </div>
+
+          <div class="tutor-chips">
+            <button class="prompt-chip" data-action="cluster">Why do dots cluster?</button>
+            <button class="prompt-chip" data-action="double">Double speed B → 2×</button>
+            <button class="prompt-chip" data-action="unspool">Replay unspooling</button>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
