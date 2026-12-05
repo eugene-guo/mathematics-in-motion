@@ -3,6 +3,7 @@ import {
   BallTracker,
   COLOR_PRESETS,
   calibrateColorFromFrame,
+  rgbToLab,
   type ColorPresetId,
   type RGBAFrame,
 } from './tracker';
@@ -38,23 +39,49 @@ function renderSyntheticFrame(
   ball: DrawBallSpec | null,
   options?: {
     distractorBar?: { x: number; y: number; w: number; h: number; rgb: [number, number, number] };
+    staticDisk?: { cxPx: number; cyPx: number; radiusPx: number; rgb: [number, number, number] };
+    bgRgb?: [number, number, number];
+    exposureScale?: number;
   },
 ): RGBAFrame {
   const data = new Uint8ClampedArray(width * height * 4);
+  const exp = options?.exposureScale ?? 1.0;
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  const bgBase = options?.bgRgb ?? [44, 48, 56];
 
-  // Neutral indoor gray-blue background with subtle gradient
+  // Neutral indoor or warm stage backdrop with subtle gradient
   for (let y = 0; y < height; y++) {
-    const bgR = 44 + ((y * 18) / height) | 0;
-    const bgG = 48 + ((y * 16) / height) | 0;
-    const bgB = 56 + ((y * 20) / height) | 0;
+    const bgR = bgBase[0] + (((y * 18) / height) | 0);
+    const bgG = bgBase[1] + (((y * 16) / height) | 0);
+    const bgB = bgBase[2] + (((y * 20) / height) | 0);
     const rowBase = y * width;
     for (let x = 0; x < width; x++) {
       const idx = (rowBase + x) << 2;
       const tex = ((x ^ y) & 7) - 3;
-      data[idx] = bgR + tex;
-      data[idx + 1] = bgG + tex;
-      data[idx + 2] = bgB + tex;
+      data[idx] = clamp((bgR + tex) * exp);
+      data[idx + 1] = clamp((bgG + tex) * exp);
+      data[idx + 2] = clamp((bgB + tex) * exp);
       data[idx + 3] = 255;
+    }
+  }
+
+  // Optional static circular distractor (e.g., stationary same-color poster/sign)
+  if (options?.staticDisk) {
+    const sd = options.staticDisk;
+    const x0 = Math.max(0, Math.floor(sd.cxPx - sd.radiusPx - 1));
+    const x1 = Math.min(width - 1, Math.ceil(sd.cxPx + sd.radiusPx + 1));
+    const y0 = Math.max(0, Math.floor(sd.cyPx - sd.radiusPx - 1));
+    const y1 = Math.min(height - 1, Math.ceil(sd.cyPx + sd.radiusPx + 1));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (Math.hypot(x + 0.5 - sd.cxPx, y + 0.5 - sd.cyPx) <= sd.radiusPx) {
+          const idx = (y * width + x) << 2;
+          data[idx] = clamp(sd.rgb[0] * exp);
+          data[idx + 1] = clamp(sd.rgb[1] * exp);
+          data[idx + 2] = clamp(sd.rgb[2] * exp);
+          data[idx + 3] = 255;
+        }
+      }
     }
   }
 
@@ -138,9 +165,9 @@ function renderSyntheticFrame(
           }
 
           const idx = (y * width + x) << 2;
-          data[idx] = Math.round(data[idx] * (1 - coverage) + r * coverage);
-          data[idx + 1] = Math.round(data[idx + 1] * (1 - coverage) + g * coverage);
-          data[idx + 2] = Math.round(data[idx + 2] * (1 - coverage) + b * coverage);
+          data[idx] = clamp(data[idx] * (1 - coverage) + clamp(r * exp) * coverage);
+          data[idx + 1] = clamp(data[idx + 1] * (1 - coverage) + clamp(g * exp) * coverage);
+          data[idx + 2] = clamp(data[idx + 2] * (1 - coverage) + clamp(b * exp) * coverage);
           data[idx + 3] = 255;
         }
       }
@@ -468,5 +495,168 @@ describe('tracker - Netted Ball & Same-Color Lanyard Robustness', () => {
     expect(res.detected).toBe(true);
     const errPx = Math.hypot(res.point.nx * W - trueCx, res.point.ny * H - trueCy);
     expect(errPx).toBeLessThan(2.0);
+  });
+});
+
+describe('tracker - Lighting Invariance, Background Suppression & Universal Motion Lock', () => {
+  it('locks onto a moving netted ball while ignoring a larger static same-color background distractor', () => {
+    const W = 320;
+    const H = 240;
+    const rgb: [number, number, number] = [184, 255, 44];
+    const tracker = new BallTracker({
+      gridWidth: W,
+      gridHeight: H,
+      target: COLOR_PRESETS['neon-green'],
+      trackingMode: 'hybrid',
+    });
+
+    // Larger static same-color sign in top-right (would fool pure color tracker)
+    const staticDisk = { cxPx: 265, cyPx: 42, radiusPx: 18, rgb };
+
+    let finalErrPx = 999;
+    let lockedOnMoving = 0;
+
+    for (let i = 0; i < 36; i++) {
+      const t = i / 30;
+      const theta = 4.0 * t;
+      const bx = 135 + 62 * Math.cos(theta);
+      const by = 135 - 62 * Math.sin(theta);
+
+      const frame = renderSyntheticFrame(
+        W,
+        H,
+        {
+          cxPx: bx,
+          cyPx: by,
+          radiusPx: 13,
+          rgb,
+          netting: { spacingPx: 6, lineWidthPx: 1.6, diagonal: true },
+        },
+        { staticDisk },
+      );
+
+      const res = tracker.processFrame(frame, t);
+      if (i >= 5) {
+        const errPx = Math.hypot(res.point.nx * W - bx, res.point.ny * H - by);
+        if (res.detected && errPx < 4.5) lockedOnMoving++;
+        finalErrPx = errPx;
+      }
+    }
+
+    expect(lockedOnMoving).toBeGreaterThanOrEqual(28);
+    expect(finalErrPx).toBeLessThan(3.0);
+  });
+
+  it('maintains <2.5px centroid error across sudden +/-35% lighting/exposure swings via CIE-LAB rescue', () => {
+    const W = 320;
+    const H = 240;
+    const rgb: [number, number, number] = [238, 128, 22];
+    const lab = rgbToLab(rgb[0], rgb[1], rgb[2]);
+    expect(lab.L).toBeGreaterThan(40);
+    expect(Math.hypot(lab.a, lab.b)).toBeGreaterThan(30);
+
+    const tracker = new BallTracker({
+      gridWidth: W,
+      gridHeight: H,
+      target: COLOR_PRESETS['hi-vis-orange'],
+      trackingMode: 'color',
+    });
+
+    const exposures = [1.0, 0.65, 1.35, 0.65, 1.35, 0.8, 1.25];
+    for (let i = 0; i < exposures.length; i++) {
+      const bx = 110 + i * 12;
+      const by = 120 - i * 4;
+      const frame = renderSyntheticFrame(
+        W,
+        H,
+        {
+          cxPx: bx,
+          cyPx: by,
+          radiusPx: 15,
+          rgb,
+          netting: { spacingPx: 7, lineWidthPx: 1.6, diagonal: true },
+        },
+        { exposureScale: exposures[i] },
+      );
+
+      const res = tracker.processFrame(frame, i / 30);
+      expect(res.detected).toBe(true);
+      const errPx = Math.hypot(res.point.nx * W - bx, res.point.ny * H - by);
+      expect(errPx).toBeLessThan(2.5);
+    }
+  });
+
+  it('tracks a dark low-saturation spinning netted ball via Universal Motion Lock while ignoring EXIT sign & clipped white LED screen edge', () => {
+    const W = 320;
+    const H = 240;
+    const tracker = new BallTracker({
+      gridWidth: W,
+      gridHeight: H,
+      target: COLOR_PRESETS['neon-green'], // intentionally matches static EXIT sign trap!
+      trackingMode: 'hybrid',
+    });
+
+    const exitSign = { cxPx: 278, cyPx: 28, radiusPx: 14, rgb: [45, 240, 120] as [number, number, number] };
+    let totalRoiMs = 0;
+    let roiCount = 0;
+    let exitLocks = 0;
+    let maxErrAfterLock = 0;
+
+    for (let i = 0; i < 48; i++) {
+      const t = i / 30;
+      const theta = 5.2 * t;
+      const bx = 140 + 68 * Math.cos(theta);
+      const by = 126 - 68 * Math.sin(theta);
+
+      // Dark black-netted low-saturation ball against warm light-brown stage wood
+      const frame = renderSyntheticFrame(
+        W,
+        H,
+        {
+          cxPx: bx,
+          cyPx: by,
+          radiusPx: 13,
+          rgb: [36, 42, 46], // dark charcoal/teal washed-out netted ball
+        },
+        {
+          bgRgb: [194, 178, 158], // warm light-brown stage wall
+          staticDisk: exitSign,
+          // Flickering clipped bright white giant LED screen sliver along right edge
+          distractorBar: {
+            x: 296,
+            y: 60 + (i % 2) * 35,
+            w: 22,
+            h: 85,
+            rgb: [252, 252, 250],
+          },
+        },
+      );
+
+      const res = tracker.processFrame(frame, t);
+      if (res.detected && res.point.nx > 0.8 && res.point.ny < 0.2 && i >= 4) {
+        exitLocks++;
+      }
+      if (i >= 6 && res.detected) {
+        const errPx = Math.hypot(res.point.nx * W - bx, res.point.ny * H - by);
+        if (errPx > maxErrAfterLock) maxErrAfterLock = errPx;
+        if (res.usedRoi) {
+          totalRoiMs += res.processingTimeMs;
+          roiCount++;
+        }
+      }
+    }
+
+    expect(exitLocks).toBe(0);
+    expect(roiCount).toBeGreaterThanOrEqual(30);
+    expect(maxErrAfterLock).toBeLessThan(3.5);
+    expect(totalRoiMs / Math.max(1, roiCount)).toBeLessThan(2.0);
+
+    // Verify diagnostic vision mask overlay helper
+    const overlay = tracker.getLastMaskOverlay();
+    const stats = tracker.getLastMaskStats();
+    expect(overlay).not.toBeNull();
+    expect(overlay?.length).toBe(W * H * 4);
+    expect(stats.backgroundReady).toBe(true);
+    expect(stats.motionPixels).toBeGreaterThan(20);
   });
 });
