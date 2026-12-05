@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mathematics in Motion — Gemini Tutor Test Harness</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        margin: 0;
+        padding: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 16px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      button {
+        background: #38bdf8;
+        color: #0f172a;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 8px;
+      }
+      button.secondary {
+        background: #475569;
+        color: #f8fafc;
+      }
+      input[type='text'] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        margin: 10px 0;
+      }
+      #log {
+        max-height: 360px;
+        overflow-y: auto;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        background: #0b1120;
+        padding: 10px;
+        border-radius: 8px;
+      }
+      .log-entry {
+        margin-bottom: 6px;
+        line-height: 1.4;
+      }
+      .log-tool { color: #a7f3d0; }
+      .log-assess { color: #fde68a; }
+      .log-error { color: #fca5a5; }
+      .log-tutor, .log-tutor-voice { color: #7dd3fc; }
+      pre {
+        max-height: 520px;
+        overflow: auto;
+        font-size: 11px;
+        background: #0b1120;
+        padding: 10px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <div class="card">
+        <h2>Gemini Live &amp; Adaptive Tutor Harness</h2>
+        <p>
+          Live Status: <strong id="status">disconnected</strong>
+          &nbsp;|&nbsp; Mic Level:
+          <progress id="mic-meter" value="0" max="1"></progress>
+        </p>
+        <div>
+          <button id="btn-connect">Start Live Voice (Ephemeral Token)</button>
+          <button id="btn-disconnect" class="secondary">Disconnect</button>
+        </div>
+
+        <input
+          id="prompt-input"
+          type="text"
+          value="Why does the period become half when B doubles?"
+          placeholder="Ask or respond as a student..."
+        />
+        <div>
+          <button id="btn-send-text">Send Text Turn (/api/tutor/turn)</button>
+          <button id="btn-assess" class="secondary">Run Decisions Assess (/api/assess)</button>
+        </div>
+
+        <h3>Event &amp; Tool Dispatch Log</h3>
+        <div id="log"></div>
+      </div>
+
+      <div class="card">
+        <h3>Live Mock AppControlAPI State</h3>
+        <pre id="state-json"></pre>
+      </div>
+    </div>
+
+    <script type="module" src="/harness.js"></script>
+  </body>
+</html>
