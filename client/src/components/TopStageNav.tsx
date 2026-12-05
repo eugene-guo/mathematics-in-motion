@@ -1,9 +1,8 @@
 import React from 'react';
-import { Sparkles, Activity } from 'lucide-react';
 import type { DataSourceKind, LearningStage } from '../../../shared/contracts';
 import { STAGES } from '../state/stagePresets';
 
-export type ExperimentModuleId = 'rotation' | 'bounce' | 'sound';
+export type ExperimentModuleId = 'rotation' | 'bounce' | 'sound' | 'flight';
 
 interface TopStageNavProps {
   activeModule: ExperimentModuleId;
@@ -24,137 +23,161 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
   onSelectStage,
   onToggleTutor,
 }) => {
-  const activeMeta = STAGES.find((s) => s.id === currentStage) ?? STAGES[0];
-
-  const badgeStyle =
+  const provenanceColor =
     dataSource === 'simulated'
-      ? 'bg-violet-500/15 text-violet-300 border-violet-500/35'
+      ? 'text-[#7C3AED]'
       : dataSource === 'fitted'
-        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
+        ? 'text-[#0D8A65]'
+        : 'text-[#1C4ED8]';
 
-  const badgeLabel =
+  const provenanceDot =
+    dataSource === 'simulated'
+      ? 'bg-[#7C3AED]'
+      : dataSource === 'fitted'
+        ? 'bg-[#0D8A65]'
+        : 'bg-[#1C4ED8]';
+
+  const provenanceLabel =
     dataSource === 'simulated'
       ? 'Simulated'
       : dataSource === 'fitted'
-        ? 'Fitted Model'
+        ? 'Fitted'
         : 'Measured';
 
   return (
-    <header className="shrink-0 px-4 pt-2.5 pb-1.5 flex flex-col gap-1.5 z-30">
-      <div className="flex items-center justify-between gap-2.5">
-        {/* Brand + Module Switcher */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400/25 to-emerald-400/20 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.2)]">
-              <Activity className="w-4 h-4 text-cyan-300" />
-            </div>
-            <div className="leading-tight hidden xl:block">
-              <div className="text-sm font-semibold tracking-tight text-slate-100">
-                Mathematics in Motion
-              </div>
-              <div className="text-[10px] text-slate-400">Discovery Studio</div>
-            </div>
-          </div>
+    <header className="shrink-0 h-[56px] px-6 bg-[#F7F3EA]/92 backdrop-blur-md border-b border-[#181613]/12 flex items-center justify-between gap-4 z-30">
+      {/* Left: Editorial Wordmark + Borderless Module Text Tabs */}
+      <div className="flex items-center gap-6 shrink-0">
+        <button
+          onClick={() => onSelectModule('rotation')}
+          className="text-left group flex items-baseline gap-2 cursor-pointer"
+        >
+          <span className="font-serif-editorial text-[23px] leading-none tracking-[-0.01em] text-[#181613]">
+            Mathematics <em className="italic text-[#E63B2E]">in</em> Motion
+          </span>
+        </button>
 
-          {/* Pluggable Experiment Module Switcher */}
-          <div className="flex items-center gap-0.5 bg-slate-900/80 border border-slate-800 rounded-xl p-0.5">
-            {(
-              [
-                { id: 'rotation', label: 'Rotation' },
-                { id: 'bounce', label: 'Bounce' },
-                { id: 'sound', label: 'Sound' },
-              ] as const
-            ).map((m) => (
+        <span className="h-4 w-px bg-[#181613]/15 hidden md:inline-block" />
+
+        <div className="flex items-center gap-4">
+          {(
+            [
+              { id: 'rotation', label: 'Rotation' },
+              { id: 'bounce', label: 'Bounce' },
+              { id: 'sound', label: 'Sound' },
+              { id: 'flight', label: 'Flight', soon: true },
+            ] as const
+          ).map((m) => {
+            const active = activeModule === m.id;
+            return (
               <button
                 key={m.id}
                 onClick={() => onSelectModule(m.id)}
-                className={`px-2 py-1 rounded-lg text-[11px] font-medium transition ${
-                  activeModule === m.id
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                className={`relative py-1 text-[12px] tracking-[0.01em] transition flex items-center gap-1.5 cursor-pointer ${
+                  active
+                    ? 'font-semibold text-[#181613]'
+                    : 'font-medium text-[#6E685F] hover:text-[#181613]'
                 }`}
               >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 8-Stage Stepper Pills (for Rotation module) */}
-        {activeModule === 'rotation' ? (
-          <nav
-            aria-label="Learning stages"
-            className="flex items-center gap-0.5 studio-glass rounded-full p-1 overflow-x-auto max-w-full"
-          >
-            {STAGES.map((stage) => {
-              const active = stage.id === currentStage;
-              return (
-                <button
-                  key={stage.id}
-                  onClick={() => onSelectStage(stage.id)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition whitespace-nowrap flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/45 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
-                  }`}
-                >
-                  <span
-                    className={`font-mono text-[10px] ${
-                      active ? 'text-cyan-300' : 'text-slate-500'
-                    }`}
-                  >
-                    {stage.number}
+                <span>{m.label}</span>
+                {'soon' in m && m.soon && (
+                  <span className="font-mono text-[9px] uppercase tracking-wider text-[#E63B2E] opacity-85">
+                    Soon
                   </span>
-                  <span>{stage.shortLabel}</span>
-                </button>
-              );
-            })}
-          </nav>
-        ) : (
-          <div className="text-xs font-medium text-slate-300 studio-glass rounded-full px-4 py-1.5">
-            {activeModule === 'bounce'
-              ? 'Mathematics in Bounce · Geometric Decay hₙ = h₀ · rⁿ'
-              : 'Mathematics in Sound · Frequency, Period T = 1/f & Octaves'}
-          </div>
-        )}
-
-        {/* Right: Data Source Badge + Gemini Tutor Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
-          {activeModule === 'rotation' && (
-            <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-medium border ${badgeStyle}`}
-              title="Distinguishes original captured motion from fitted & simulated digital models"
-            >
-              {badgeLabel}
-            </span>
-          )}
-
-          <button
-            onClick={onToggleTutor}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition flex items-center gap-1.5 ${
-              tutorOpen
-                ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50'
-                : 'studio-glass text-slate-200 hover:border-cyan-400/40'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-            Gemini Tutor
-          </button>
+                )}
+                <span
+                  className={`absolute left-0 right-0 -bottom-[17px] h-[2px] transition-all duration-200 ${
+                    active ? 'bg-[#181613] opacity-100' : 'bg-transparent opacity-0'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Minimal Pedagogical Subtitle Bar */}
-      {activeModule === 'rotation' && (
-        <div className="flex items-center justify-between px-1 text-xs text-slate-400">
-          <div className="flex items-center gap-2 truncate">
-            <span className={`font-semibold ${activeMeta.accentClass}`}>
-              Stage {activeMeta.number} · {activeMeta.title}:
-            </span>
-            <span className="text-slate-300/90 truncate">{activeMeta.prompt}</span>
-          </div>
+      {/* Center: Ultra-Clean Numbered Editorial Stage Rail (01 Predict ... 08 Reflect) */}
+      {activeModule === 'rotation' ? (
+        <nav
+          aria-label="Learning stages"
+          className="hidden lg:flex items-center gap-4 overflow-x-auto"
+        >
+          {STAGES.map((stage) => {
+            const active = stage.id === currentStage;
+            return (
+              <button
+                key={stage.id}
+                onClick={() => onSelectStage(stage.id)}
+                className={`relative py-1 text-[11.5px] transition whitespace-nowrap flex items-baseline gap-1 cursor-pointer ${
+                  active
+                    ? 'font-semibold text-[#181613]'
+                    : 'font-medium text-[#6E685F] hover:text-[#181613]'
+                }`}
+              >
+                <span
+                  className={`font-mono text-[10px] ${
+                    active ? 'text-[#E63B2E]' : 'text-[#6E685F]/70'
+                  }`}
+                >
+                  0{stage.number}
+                </span>
+                <span>{stage.shortLabel}</span>
+                <span
+                  className={`absolute left-0 right-0 -bottom-[17px] h-[2px] transition-all duration-200 ${
+                    active ? 'bg-[#E63B2E] opacity-100' : 'bg-transparent opacity-0'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+      ) : (
+        <div className="hidden lg:flex items-center gap-2 text-[11.5px] text-[#6E685F]">
+          <span className="font-mono uppercase tracking-[0.12em] text-[10px] text-[#E63B2E]">
+            {activeModule === 'bounce'
+              ? 'Geometric Decay'
+              : activeModule === 'sound'
+                ? 'Harmonic Waves'
+                : 'Projectile Motion'}
+          </span>
+          <span>·</span>
+          <span className="font-mono text-[11px] text-[#181613]">
+            {activeModule === 'bounce'
+              ? 'hₙ = h₀ · rⁿ'
+              : activeModule === 'sound'
+                ? 'y(t) = A sin(2πft)'
+                : 'y(x) = ax² + bx + c'}
+          </span>
         </div>
       )}
+
+      {/* Right: Minimal Typographic Provenance + Gemini Voice Trigger */}
+      <div className="flex items-center gap-5 shrink-0">
+        {activeModule === 'rotation' && (
+          <div
+            className={`hidden sm:flex items-center gap-1.5 font-mono text-[11px] font-medium ${provenanceColor}`}
+            title="Data provenance: Measured vs Fitted vs Simulated"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${provenanceDot}`} />
+            <span>{provenanceLabel}</span>
+          </div>
+        )}
+
+        <button
+          onClick={onToggleTutor}
+          className={`flex items-center gap-2 text-[12px] font-semibold tracking-[0.01em] py-1.5 px-3 rounded-full transition cursor-pointer ${
+            tutorOpen
+              ? 'bg-[#181613] text-[#F7F3EA]'
+              : 'text-[#181613] hover:bg-[#181613]/7'
+          }`}
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E63B2E] opacity-65" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E63B2E]" />
+          </span>
+          <span>Gemini Voice</span>
+        </button>
+      </div>
     </header>
   );
 };

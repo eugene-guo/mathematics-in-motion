@@ -4,7 +4,6 @@ import {
   CameraOff,
   CircleDot,
   Crosshair,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
@@ -23,11 +22,12 @@ import {
 } from '../engine/tracker';
 import { buildCapturedTrialFromPoints } from '../engine/mathEngine';
 import { DEMO_TRIAL_SPECS, type DemoTrialPresetId } from '../engine/demoTrials';
-import { MotionStage2D } from './MotionStage2D';
+import { MotionStage2D, type VisualThemeMode } from './MotionStage2D';
 
 interface CaptureStage2Props {
   trial: CapturedTrial;
   visualState: VisualState;
+  visualThemeMode: VisualThemeMode;
   studentPrediction: StudentPredictionPoint[];
   onSeekTime: (t: number) => void;
   onSelectDemoPreset: (presetId: DemoTrialPresetId) => void;
@@ -40,6 +40,7 @@ const RECORD_DURATION_SEC = 4.0;
 export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   trial,
   visualState,
+  visualThemeMode,
   studentPrediction,
   onSeekTime,
   onSelectDemoPreset,
@@ -118,7 +119,6 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           const display = displayCanvasRef.current;
           const dCtx = display?.getContext('2d');
           if (video.readyState >= 2 && procCtx && display && dCtx) {
-            // Draw mirrored video to 320x240 processing canvas
             procCtx.save();
             procCtx.scale(-1, 1);
             procCtx.drawImage(video, -320, 0, 320, 240);
@@ -137,7 +137,6 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
               if (trailRef.current.length > 90) trailRef.current.shift();
             }
 
-            // Record 4s spin if active
             if (recordingRef.current.active) {
               const elapsed = (now - recordingRef.current.startTimeMs) / 1000;
               setRecordProgress(Math.min(1, elapsed / RECORD_DURATION_SEC));
@@ -174,7 +173,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                     });
                     onTrialCaptured(captured);
                     setCaptureStatus(
-                      `Captured! Pratt circle fit quality ${(captured.circleFit.quality * 100).toFixed(0)}%, R² = ${(captured.fittedModel.rSquared ?? 0).toFixed(3)}, T = ${captured.fittedModel.period.toFixed(2)}s`
+                      `Captured! Pratt circle fit ${(captured.circleFit.quality * 100).toFixed(0)}%, R² = ${(captured.fittedModel.rSquared ?? 0).toFixed(3)}, T = ${captured.fittedModel.period.toFixed(2)}s`
                     );
                   } catch (err) {
                     setCaptureStatus(
@@ -185,7 +184,6 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
               }
             }
 
-            // Render mirrored video + luminous tracking reticle onto display canvas
             const rect = display.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
             const targetW = Math.round(rect.width * dpr);
@@ -204,14 +202,9 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             dCtx.drawImage(video, -w, 0, w, h);
             dCtx.restore();
 
-            // Subtle obsidian vignette overlay
-            dCtx.fillStyle = 'rgba(7, 11, 20, 0.22)';
-            dCtx.fillRect(0, 0, w, h);
-
-            // Draw motion trail
             if (trailRef.current.length > 2) {
-              dCtx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
-              dCtx.lineWidth = 2.5;
+              dCtx.strokeStyle = '#1C4ED8';
+              dCtx.lineWidth = 2.4;
               dCtx.beginPath();
               trailRef.current.forEach((pt, idx) => {
                 const px = pt.nx * w;
@@ -222,25 +215,21 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
               dCtx.stroke();
             }
 
-            // Draw live ball reticle
             if (res.point.confidence > 0.3) {
               const bx = res.point.nx * w;
               const by = res.point.ny * h;
               const br = Math.max(14, res.point.radiusNorm * Math.min(w, h));
 
-              dCtx.strokeStyle = '#22d3ee';
+              dCtx.strokeStyle = '#E63B2E';
               dCtx.lineWidth = 2.5;
-              dCtx.shadowColor = 'rgba(34, 211, 238, 0.9)';
-              dCtx.shadowBlur = 12;
               dCtx.beginPath();
               dCtx.arc(bx, by, br, 0, Math.PI * 2);
               dCtx.stroke();
 
-              dCtx.fillStyle = '#fbbf24';
+              dCtx.fillStyle = '#D98A00';
               dCtx.beginPath();
               dCtx.arc(bx, by, 4.5, 0, Math.PI * 2);
               dCtx.fill();
-              dCtx.shadowBlur = 0;
             }
 
             dCtx.restore();
@@ -254,7 +243,7 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
         setCameraError(
           err instanceof Error
             ? err.message
-            : 'Camera permission denied or unavailable. Use Demo Trial mode below.'
+            : 'Camera permission denied or unavailable. Use Demo Trials below.'
         );
       }
     };
@@ -301,26 +290,26 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col">
-      {/* Mode Switcher Pill (top-left of Stage 2 workspace) */}
-      <div className="absolute top-3 left-4 z-20 flex items-center gap-1.5 studio-glass rounded-xl p-1">
+    <div className="relative w-full h-full flex flex-col atelier-paper">
+      {/* Borderless Editorial Mode Switcher (top-left) */}
+      <div className="absolute top-4 left-6 z-20 flex items-center gap-4 text-[12px]">
         <button
           onClick={() => setMode('demo')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
+          className={`pb-0.5 transition cursor-pointer ${
             mode === 'demo'
-              ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/45'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'font-semibold text-[#181613] border-b-[1.5px] border-[#181613]'
+              : 'text-[#6E685F] hover:text-[#181613]'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" />
           Demo Trials
         </button>
+        <span className="text-[#181613]/20">/</span>
         <button
           onClick={() => setMode('webcam')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
+          className={`pb-0.5 flex items-center gap-1.5 transition cursor-pointer ${
             mode === 'webcam'
-              ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/45'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'font-semibold text-[#E63B2E] border-b-[1.5px] border-[#E63B2E]'
+              : 'text-[#6E685F] hover:text-[#181613]'
           }`}
         >
           <Camera className="w-3.5 h-3.5" />
@@ -333,26 +322,27 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           <MotionStage2D
             trial={trial}
             visualState={visualState}
+            visualThemeMode={visualThemeMode}
             studentPrediction={studentPrediction}
             onSeekTime={onSeekTime}
           />
-          {/* Quick Trial Info Pill */}
-          <div className="absolute top-16 left-4 z-20 studio-glass-subtle rounded-xl px-3 py-2 max-w-xs text-[11px] text-slate-300">
-            <div className="font-semibold text-cyan-300">{trial.label}</div>
-            <div className="mt-0.5 text-slate-400">
+          {/* Minimal Floating Trial Notes (no heavy box!) */}
+          <div className="absolute top-14 left-6 z-20 max-w-xs">
+            <div className="font-mono text-[11px] font-semibold text-[#1C4ED8]">{trial.label}</div>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-[#6E685F]">
               {DEMO_TRIAL_SPECS[trial.id.replace('demo-', '') as DemoTrialPresetId]?.description ??
                 `Measured trial · A = ${trial.fittedModel.amplitude.toFixed(1)} ${trial.unitLabel}, T = ${trial.fittedModel.period.toFixed(2)}s`}
-            </div>
-            <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+            </p>
+            <div className="mt-2.5 flex items-center gap-3 text-[11px]">
               {(['standard', 'large_radius', 'shifted_up', 'fast_spin'] as DemoTrialPresetId[]).map(
                 (id) => (
                   <button
                     key={id}
                     onClick={() => onSelectDemoPreset(id)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border transition ${
+                    className={`pb-0.5 transition cursor-pointer ${
                       trial.id === `demo-${id}` || trial.id === id
-                        ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50'
-                        : 'bg-slate-900/70 text-slate-400 border-slate-700/60 hover:text-slate-200'
+                        ? 'font-semibold text-[#181613] border-b border-[#181613]'
+                        : 'text-[#6E685F] hover:text-[#181613]'
                     }`}
                   >
                     {id === 'standard'
@@ -369,18 +359,18 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
           </div>
         </div>
       ) : (
-        <div className="flex-1 w-full flex flex-col lg:flex-row gap-4 px-5 pt-16 pb-20 min-h-0">
-          {/* Left: Live Mirrored Webcam Viewport */}
-          <div className="flex-1 studio-glass rounded-2xl overflow-hidden relative flex items-center justify-center bg-slate-950">
+        <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 pt-14 pb-6 px-6 gap-8 min-h-0">
+          {/* Left 8 cols: Clean Webcam Viewport */}
+          <div className="lg:col-span-8 relative flex items-center justify-center bg-[#EFEAE0] border border-[#181613]/14 overflow-hidden">
             <video ref={videoRef} playsInline muted className="hidden" />
             {cameraError ? (
-              <div className="max-w-md text-center p-6">
-                <CameraOff className="w-10 h-10 text-rose-400 mx-auto mb-3" />
-                <div className="text-sm font-semibold text-slate-200">Webcam Unavailable</div>
-                <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{cameraError}</p>
+              <div className="max-w-md text-center p-8">
+                <CameraOff className="w-9 h-9 text-[#E63B2E] mx-auto mb-3" />
+                <div className="font-serif-editorial text-2xl text-[#181613]">Webcam Unavailable</div>
+                <p className="mt-1.5 text-[12.5px] text-[#6E685F] leading-relaxed">{cameraError}</p>
                 <button
                   onClick={() => setMode('demo')}
-                  className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition"
+                  className="mt-4 px-5 py-2 rounded-full text-xs font-semibold bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] transition cursor-pointer"
                 >
                   Switch to Demo Trials
                 </button>
@@ -393,22 +383,19 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                   className="w-full h-full object-contain cursor-crosshair"
                   title="Click directly on the coloured ball to calibrate"
                 />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-cyan-500/30 text-[11px] font-mono text-cyan-200 flex items-center gap-2">
-                  <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#F7F3EA]/90 text-[10.5px] font-mono text-[#181613] flex items-center gap-2">
+                  <Crosshair className="w-3.5 h-3.5 text-[#E63B2E]" />
                   Click on ball to calibrate · {latencyMs.toFixed(1)} ms/frame
                 </div>
                 {isRecording && (
-                  <div className="absolute bottom-4 left-4 right-4 bg-slate-950/85 border border-rose-500/50 rounded-xl p-3">
-                    <div className="flex items-center justify-between text-xs font-medium text-rose-300 mb-1.5">
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                        Recording 4s Spin — keep spinning steadily!
-                      </span>
+                  <div className="absolute bottom-4 left-4 right-4 bg-[#F7F3EA]/95 border border-[#E63B2E] p-3">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#E63B2E] mb-1.5">
+                      <span>Recording 4s Spin — keep spinning steadily</span>
                       <span className="font-mono">{Math.round(recordProgress * 100)}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div className="w-full h-1 bg-[#181613]/15 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-75"
+                        className="h-full bg-[#E63B2E] transition-all duration-75"
                         style={{ width: `${recordProgress * 100}%` }}
                       />
                     </div>
@@ -418,91 +405,79 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
             )}
           </div>
 
-          {/* Right: Calibration & Record Controls */}
-          <div className="lg:w-[320px] studio-glass rounded-2xl p-4 flex flex-col justify-between gap-4">
-            <div className="flex flex-col gap-4">
+          {/* Right 4 cols: Borderless Calibration Column */}
+          <div className="lg:col-span-4 lg:border-l border-[#181613]/12 lg:pl-7 flex flex-col justify-between gap-6">
+            <div className="flex flex-col gap-5">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Netted Ball Tracker
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0D8A65]">
+                  Optical Sensing · Netted Ball Ready
                 </div>
-                <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                  Morphological closing merges dark mesh lines across the ball while rejecting thin
-                  lanyards. Click your ball in the video or choose a preset:
+                <p className="mt-1.5 text-[12.5px] text-[#6E685F] leading-relaxed">
+                  Click your ball directly in the video to calibrate colour, or select a preset
+                  below. Dark mesh lines are bridged automatically.
                 </p>
               </div>
 
-              {/* 4 Color Presets */}
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex flex-wrap gap-3 border-t border-[#181613]/12 pt-4">
                 {(Object.keys(COLOR_PRESETS) as ColorPresetId[]).map((id) => {
                   const p = COLOR_PRESETS[id];
                   return (
                     <button
                       key={id}
                       onClick={() => handleSelectColorPreset(id)}
-                      className={`px-2.5 py-2 rounded-xl text-xs font-medium border flex items-center gap-2 transition ${
+                      className={`flex items-center gap-1.5 text-[12px] pb-0.5 transition cursor-pointer ${
                         activePreset === id
-                          ? 'bg-slate-800 text-slate-100 border-cyan-400/50'
-                          : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                          ? 'font-semibold text-[#181613] border-b border-[#181613]'
+                          : 'text-[#6E685F] hover:text-[#181613]'
                       }`}
                     >
                       <span
-                        className="w-3 h-3 rounded-full shrink-0 border border-white/20"
+                        className="w-2.5 h-2.5 rounded-full border border-black/20"
                         style={{ backgroundColor: p.swatchHex }}
                       />
-                      <span className="truncate">{p.name.split(' ')[0]}</span>
+                      <span>{p.name.split(' ')[0]}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Tracking Confidence Meter */}
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="text-slate-400">Ball Lock Confidence</span>
-                  <span
-                    className={`font-mono font-semibold ${
-                      confidence > 0.6
-                        ? 'text-emerald-300'
-                        : confidence > 0.35
-                          ? 'text-amber-300'
-                          : 'text-rose-400'
-                    }`}
-                  >
+              <div className="border-t border-[#181613]/12 pt-4">
+                <div className="flex items-center justify-between text-[11.5px] mb-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                    Ball Lock Confidence
+                  </span>
+                  <span className="font-mono font-semibold text-[#0D8A65]">
                     {Math.round(confidence * 100)}%
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div className="w-full h-1 bg-[#181613]/12 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-100"
+                    className="h-full bg-[#0D8A65] transition-all duration-100"
                     style={{ width: `${Math.round(confidence * 100)}%` }}
                   />
                 </div>
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
-                  <span
-                    className="w-3 h-3 rounded-full border border-white/20"
-                    style={{ backgroundColor: activeColor.swatchHex }}
-                  />
-                  Target: <span className="text-slate-200 font-medium">{activeColor.name}</span>
+                <div className="mt-2 font-mono text-[10.5px] text-[#6E685F]">
+                  Active target: <span className="text-[#181613]">{activeColor.name}</span>
                 </div>
               </div>
 
               {captureStatus && (
-                <div className="rounded-xl bg-slate-900/90 border border-cyan-500/35 p-3 text-xs text-cyan-200 flex items-start gap-2">
+                <div className="border-l-2 border-[#0D8A65] pl-3 py-0.5 text-[12px] text-[#181613] flex items-start gap-2">
                   {captureStatus.startsWith('Captured!') ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-[#D98A00] shrink-0 mt-0.5" />
                   )}
                   <span>{captureStatus}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5 border-t border-[#181613]/12 pt-4">
               <button
                 onClick={startRecording}
                 disabled={isRecording || Boolean(cameraError)}
-                className="w-full py-2.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 disabled:opacity-45 text-white flex items-center justify-center gap-2 transition shadow-[0_0_16px_rgba(244,63,94,0.35)]"
+                className="w-full py-2.5 rounded-full text-[12px] font-semibold bg-[#E63B2E] hover:bg-[#181613] disabled:opacity-40 text-[#F7F3EA] flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <CircleDot className="w-4 h-4" />
                 {isRecording ? 'Recording Spin...' : 'Record 4s Spin'}
@@ -510,9 +485,9 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
 
               <button
                 onClick={onAdvanceToProject}
-                className="w-full py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/45 flex items-center justify-center gap-1.5 transition"
+                className="w-full py-2 text-[12px] font-semibold text-[#181613] hover:text-[#1C4ED8] flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
-                Continue to Stage 3 (Project)
+                Continue to 03 Project
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Eraser, Undo2, Sparkles, ArrowRight } from 'lucide-react';
+import { Eraser, Undo2, ArrowRight } from 'lucide-react';
 import type { StudentPredictionPoint } from '../../../shared/contracts';
 import { classifyPredictionShape } from '../data/demoTrials';
 
@@ -22,7 +22,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
 
   const classification = useMemo(() => classifyPredictionShape(points), [points]);
 
-  // Subtle animated reference orbit on the left so student sees what motion they're predicting
+  // Subtle animated Ferris reference on the left
   useEffect(() => {
     const canvas = orbitCanvasRef.current;
     if (!canvas) return;
@@ -53,71 +53,62 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       const bx = cx + r * Math.cos(theta);
       const by = cy - r * Math.sin(theta);
 
-      // Subtle axes
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      // Subtle spokes
+      ctx.strokeStyle = 'rgba(28, 78, 216, 0.2)';
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx - r - 20, cy);
-      ctx.lineTo(cx + r + 20, cy);
-      ctx.moveTo(cx, cy - r - 20);
-      ctx.lineTo(cx, cy + r + 20);
-      ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = theta + (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + r * Math.cos(a), cy - r * Math.sin(a));
+        ctx.stroke();
+      }
 
       // Orbit ring
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#1C4ED8';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Radius arm
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.7)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(bx, by);
-      ctx.stroke();
-
-      // Subtle hint of vertical height on right edge
+      // Projection beam
       const axisX = cx + r + 32;
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.strokeStyle = '#E63B2E';
       ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(bx, by);
       ctx.lineTo(axisX, by);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+      // Vertical height line
+      ctx.strokeStyle = 'rgba(24, 22, 19, 0.35)';
       ctx.beginPath();
       ctx.moveTo(axisX, cy - r - 12);
       ctx.lineTo(axisX, cy + r + 12);
       ctx.stroke();
 
       // Height indicator dot
-      ctx.fillStyle = '#fbbf24';
-      ctx.shadowColor = 'rgba(251, 191, 36, 0.8)';
-      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#E63B2E';
       ctx.beginPath();
       ctx.arc(axisX, by, 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
 
-      // Orbiting ball
-      ctx.fillStyle = '#22d3ee';
-      ctx.shadowColor = 'rgba(34, 211, 238, 0.9)';
-      ctx.shadowBlur = 14;
+      // Upright vermilion capsule
+      ctx.fillStyle = '#E63B2E';
+      ctx.strokeStyle = '#181613';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.roundRect(bx - 7, by - 5.5, 14, 11, 5);
       ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.stroke();
 
-      // Labels
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
-      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillStyle = '#6E685F';
+      ctx.font = '500 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Height y', axisX, cy - r - 20);
-      ctx.fillText('Constant-speed orbit', cx, cy + r + 32);
+      ctx.fillText('HEIGHT y', axisX, cy - r - 20);
+      ctx.fillText('CONSTANT-SPEED WHEEL', cx, cy + r + 28);
 
       ctx.restore();
       rafId = requestAnimationFrame(render);
@@ -127,7 +118,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Draw the student's sketch canvas
+  // Draw the student's sketch canvas directly on warm paper
   useEffect(() => {
     const canvas = sketchCanvasRef.current;
     if (!canvas) return;
@@ -143,7 +134,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
 
     const w = rect.width;
     const h = rect.height;
-    const padL = 56;
+    const padL = 64;
     const padR = 28;
     const padT = 32;
     const padB = 44;
@@ -153,8 +144,8 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
 
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    // Delicate architectural ruling
+    ctx.strokeStyle = 'rgba(24, 22, 19, 0.065)';
     ctx.lineWidth = 1;
     for (let i = 0; i <= 8; i++) {
       const gx = padL + (i / 8) * plotW;
@@ -172,8 +163,8 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     }
 
     // Midline & axes
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(24, 22, 19, 0.36)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.moveTo(padL, padT);
     ctx.lineTo(padL, padT + plotH);
@@ -181,38 +172,34 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     ctx.lineTo(padL + plotW, midY);
     ctx.stroke();
 
-    // Axis labels
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
-    ctx.font = '500 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#6E685F';
+    ctx.font = '500 10.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('Max (+A)', padL - 8, padT + plotH * 0.14 + 4);
-    ctx.fillText('Mid (0)', padL - 8, midY + 4);
-    ctx.fillText('Min (-A)', padL - 8, padT + plotH * 0.86 + 4);
+    ctx.fillText('Max (+A)', padL - 10, padT + plotH * 0.14 + 4);
+    ctx.fillText('Mid (0)', padL - 10, midY + 4);
+    ctx.fillText('Min (−A)', padL - 10, padT + plotH * 0.86 + 4);
 
     ctx.textAlign = 'center';
-    ctx.fillText('Time t  →  (2 full rotations)', padL + plotW / 2, h - 14);
+    ctx.fillText('TIME t  →  (2 FULL ROTATIONS)', padL + plotW / 2, h - 14);
 
-    // Subtle cycle divider
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    // Cycle divider
+    ctx.strokeStyle = 'rgba(24, 22, 19, 0.18)';
     ctx.setLineDash([4, 6]);
     ctx.beginPath();
     ctx.moveTo(padL + plotW / 2, padT);
     ctx.lineTo(padL + plotW / 2, padT + plotH);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.fillStyle = '#6E685F';
     ctx.fillText('1 rev', padL + plotW * 0.5, padT - 10);
 
-    // Draw student prediction curve
+    // Student prediction curve in Riso Vermilion ink
     if (points.length > 1) {
       ctx.save();
-      ctx.strokeStyle = '#fb7185';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#E63B2E';
+      ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.shadowColor = 'rgba(251, 113, 133, 0.6)';
-      ctx.shadowBlur = 12;
-
       ctx.beginPath();
       points.forEach((p, idx) => {
         const px = padL + p.tNorm * plotW;
@@ -223,10 +210,10 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       ctx.stroke();
       ctx.restore();
     } else {
-      ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
-      ctx.font = '500 14px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(230, 59, 46, 0.55)';
+      ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Click & drag here to sketch your predicted y(t) curve', padL + plotW / 2, midY - 20);
+      ctx.fillText('Draw your predicted height curve y(t) across the paper', padL + plotW / 2, midY - 20);
     }
 
     ctx.restore();
@@ -235,7 +222,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
   const toNormalizedPoint = (e: React.PointerEvent<HTMLCanvasElement>): StudentPredictionPoint => {
     const canvas = sketchCanvasRef.current!;
     const rect = canvas.getBoundingClientRect();
-    const padL = 56;
+    const padL = 64;
     const padR = 28;
     const padT = 32;
     const padB = 44;
@@ -292,7 +279,6 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       const tNorm = i / N;
       let yNorm = 0;
       if (kind === 'zigzag') {
-        // Classic triangle-wave student misconception!
         const phase = (tNorm * 2) % 1;
         if (phase < 0.25) yNorm = phase * 4;
         else if (phase < 0.75) yNorm = 1 - (phase - 0.25) * 4;
@@ -306,78 +292,67 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
   };
 
   return (
-    <div className="h-full w-full flex flex-col lg:flex-row gap-4 p-5 pt-2">
-      {/* Left: Constant-speed orbit reference */}
-      <div className="lg:w-[32%] studio-glass rounded-2xl p-4 flex flex-col justify-between">
+    <div className="h-full w-full grid grid-cols-1 lg:grid-cols-12 atelier-paper">
+      {/* Left 4 cols: Editorial Question & Orbit Reference */}
+      <div className="lg:col-span-4 px-7 py-6 border-b lg:border-b-0 lg:border-r border-[#181613]/12 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-cyan-400">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-            Physical Question
+          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E63B2E]">
+            01 · Intuition Before Formula
           </div>
-          <h2 className="mt-1.5 text-lg font-semibold text-slate-100">
-            What shape does the height make?
+          <h2 className="mt-2 font-serif-editorial text-[34px] leading-[1.06] text-[#181613]">
+            What shape does the capsule’s <em className="italic text-[#1C4ED8]">height</em> trace?
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Watch the ball spin at constant speed. Does its vertical height move up and down in a
-            sharp zigzag, a smooth wave, or something else?
+          <p className="mt-2.5 text-[13px] leading-relaxed text-[#6E685F]">
+            Before watching the graph, sketch your instinct on the right. Does a steady-speed Ferris
+            wheel rise and fall in a sharp zigzag, a smooth wave, or flat plateaus?
           </p>
         </div>
 
-        <div className="relative flex-1 min-h-[210px] my-2">
+        <div className="relative flex-1 min-h-[200px] my-3">
           <canvas ref={orbitCanvasRef} className="w-full h-full block" />
         </div>
 
-        <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3 text-xs text-slate-300">
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400">Detected Prediction Shape</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                classification.tag === 'zigzag'
-                  ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                  : classification.tag === 'curved'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : classification.tag === 'incomplete'
-                      ? 'bg-slate-700/50 text-slate-400 border border-slate-600/40'
-                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-              }`}
-            >
+        <div className="border-t border-[#181613]/12 pt-4">
+          <div className="flex items-baseline justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+              Detected Shape
+            </span>
+            <span className="font-mono text-[11.5px] font-semibold text-[#E63B2E]">
               {classification.label}
             </span>
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">
+          <p className="mt-1 text-[12px] text-[#6E685F] leading-relaxed">
             {classification.description}
           </p>
         </div>
       </div>
 
-      {/* Right: Interactive sketch pad */}
-      <div className="flex-1 studio-glass rounded-2xl p-4 flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/70">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-2.5 w-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]" />
-            <span className="text-sm font-medium text-slate-200">
-              Your Predicted Height Curve <span className="font-mono text-rose-300">y(t)</span>
+      {/* Right 8 cols: Borderless Sketch Sheet */}
+      <div className="lg:col-span-8 px-7 py-6 flex flex-col min-h-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#181613]/12">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#181613]">
+            <span className="w-2 h-2 rounded-full bg-[#E63B2E]" />
+            <span>
+              Your Predicted Height Curve <span className="font-mono text-[#E63B2E]">y(t)</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-4 text-[12px]">
             <button
               onClick={() => loadSamplePrediction('zigzag')}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition flex items-center gap-1"
-              title="Load common zigzag misconception"
+              className="text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-amber-400" />
               Try Zigzag
             </button>
             <button
               onClick={() => loadSamplePrediction('curved')}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition"
+              className="text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
             >
               Try Wave
             </button>
             <button
               onClick={handleUndo}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition"
+              className="text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
               title="Undo"
             >
               <Undo2 className="w-3.5 h-3.5" />
@@ -387,11 +362,14 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
                 setHistory((h) => [...h.slice(-10), points]);
                 onChangePoints([]);
               }}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700/60 transition"
+              className="text-[#6E685F] hover:text-[#E63B2E] transition cursor-pointer"
               title="Clear sketch"
             >
               <Eraser className="w-3.5 h-3.5" />
             </button>
+
+            <span className="h-3.5 w-px bg-[#181613]/15" />
+
             <button
               onClick={() => {
                 let jpeg: string | undefined;
@@ -400,7 +378,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
                 } catch {}
                 onContinue(jpeg);
               }}
-              className="ml-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition flex items-center gap-1.5 shadow-[0_0_16px_rgba(34,211,238,0.35)]"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#F7F3EA] bg-[#181613] hover:bg-[#E63B2E] px-4 py-1.5 rounded-full transition cursor-pointer"
             >
               Test It Live
               <ArrowRight className="w-3.5 h-3.5" />
@@ -415,7 +393,7 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="w-full h-full block cursor-crosshair touch-none rounded-xl"
+            className="w-full h-full block cursor-crosshair touch-none"
           />
         </div>
       </div>

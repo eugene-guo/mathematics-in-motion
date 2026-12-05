@@ -29,17 +29,16 @@ export const AngularHudOverlay: React.FC<AngularHudOverlayProps> = ({
   const angleDisplay =
     visualState.angleUnit === 'deg'
       ? `${((totalRad * 180) / Math.PI).toFixed(0)}°`
-      : `${(totalRad / Math.PI).toFixed(2)}π rad`;
+      : `${(totalRad / Math.PI).toFixed(2)}π`;
 
   const cycleAngleDisplay =
     visualState.angleUnit === 'deg'
       ? `${((wrappedRad * 180) / Math.PI).toFixed(0)}°`
       : `${(wrappedRad / Math.PI).toFixed(2)}π`;
 
-  // SVG radial gauge arc
-  const r = 20;
-  const cx = 26;
-  const cy = 26;
+  const r = 17;
+  const cx = 22;
+  const cy = 22;
   const circumference = 2 * Math.PI * r;
   const dashOffset = circumference * (1 - wrappedRad / (2 * Math.PI));
 
@@ -47,103 +46,114 @@ export const AngularHudOverlay: React.FC<AngularHudOverlayProps> = ({
 
   return (
     <div
-      className={`absolute top-3 z-20 studio-glass rounded-2xl px-3.5 py-2.5 flex items-center gap-4 shadow-2xl max-w-[540px] transition-all duration-200 ${
-        tutorOpen ? 'right-[376px]' : 'right-4'
+      className={`absolute top-4 z-20 flex flex-col items-end gap-2 transition-all duration-200 pointer-events-auto ${
+        tutorOpen ? 'right-[376px]' : 'right-6'
       }`}
     >
-      {/* Radial Arc Gauge */}
-      <div className="relative w-[52px] h-[52px] shrink-0">
-        <svg width="52" height="52" viewBox="0 0 52 52" className="-rotate-90">
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke="rgba(148,163,184,0.16)"
-            strokeWidth="4"
-          />
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke="#22d3ee"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-          />
-        </svg>
-        <div className="absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-cyan-200">
-          {cycleAngleDisplay}
+      {/* Borderless Typographic Readout Strip with Hairline Vertical Dividers */}
+      <div className="flex items-center gap-4 bg-[#F7F3EA]/80 backdrop-blur-sm px-2 py-1">
+        {/* Delicate Radial Arc Indicator */}
+        <div className="relative w-[44px] h-[44px] shrink-0">
+          <svg width="44" height="44" viewBox="0 0 44 44" className="-rotate-90">
+            <circle
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke="rgba(24, 22, 19, 0.14)"
+              strokeWidth="2.5"
+            />
+            <circle
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke="#1C4ED8"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center font-mono text-[9.5px] font-semibold text-[#1C4ED8]">
+            {cycleAngleDisplay}
+          </div>
+        </div>
+
+        <div className="flex items-center divide-x divide-[#181613]/14">
+          <div className="pr-3.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E685F]">
+              Angle θ(t)
+            </div>
+            <div className="font-mono text-[13.5px] font-semibold text-[#1C4ED8] tabular-nums">
+              {angleDisplay}
+            </div>
+            <div className="font-mono text-[9.5px] text-[#6E685F]">
+              {revolutions.toFixed(2)} rev{isClockwise ? ' · CW' : ''}
+            </div>
+          </div>
+
+          <div className="px-3.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E685F]">
+              Elapsed t
+            </div>
+            <div className="font-mono text-[13.5px] font-semibold text-[#E63B2E] tabular-nums">
+              {visualState.currentTimeSec.toFixed(2)} s
+            </div>
+            <div className="font-mono text-[9.5px] text-[#6E685F]">
+              B = {eff.angularSpeed.toFixed(2)} rad/s
+            </div>
+          </div>
+
+          <div className="pl-3.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E685F]">
+              Period T = 2π/|B|
+            </div>
+            <div className="font-mono text-[13.5px] font-semibold text-[#0D8A65] tabular-nums">
+              {eff.period.toFixed(2)} s
+            </div>
+            <div className="font-mono text-[9.5px] text-[#6E685F]">
+              {eff.isSimulated ? `${visualState.playbackSpeed}× speed` : '1× original'}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Synchronised Angular Distance vs Elapsed Time Readouts */}
-      <div className="grid grid-cols-3 gap-x-4 gap-y-1 text-[11px]">
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-slate-400">Angle θ(t)</div>
-          <div className="font-mono font-semibold text-cyan-300 tabular-nums">{angleDisplay}</div>
-          <div className="font-mono text-[10px] text-slate-500">
-            {revolutions.toFixed(2)} rev {isClockwise ? '· CW' : ''}
-          </div>
+      {/* Live Hairline-Underlined Equation + Minimal Inline Toggles */}
+      <div className="flex items-center gap-3 border-t border-[#181613]/12 pt-1.5 bg-[#F7F3EA]/75 backdrop-blur-sm px-2">
+        <div className="font-mono text-[12px] text-[#181613] tabular-nums">
+          y(t) = <span className="text-[#0D8A65] font-semibold">{eff.amplitude.toFixed(1)}</span>
+          ·sin(<span className="text-[#1C4ED8] font-semibold">{eff.angularSpeed.toFixed(2)}</span>t
+          {Math.abs(eff.phase) > 0.02
+            ? `${eff.phase >= 0 ? '+' : '−'}${Math.abs(eff.phase).toFixed(2)}`
+            : ''}
+          )
+          {eff.verticalShift >= 0 ? ' + ' : ' − '}
+          <span className="text-[#D98A00] font-semibold">{Math.abs(eff.verticalShift).toFixed(1)}</span>
+          <span className="text-[#6E685F] ml-1 text-[10.5px]">{trial.unitLabel}</span>
         </div>
 
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-slate-400">Elapsed t</div>
-          <div className="font-mono font-semibold text-amber-300 tabular-nums">
-            {visualState.currentTimeSec.toFixed(2)} s
-          </div>
-          <div className="font-mono text-[10px] text-slate-500">
-            B = {eff.angularSpeed.toFixed(2)} rad/s
-          </div>
-        </div>
+        <span className="h-3 w-px bg-[#181613]/15" />
 
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-slate-400">Period T = 2π/|B|</div>
-          <div className="font-mono font-semibold text-emerald-300 tabular-nums">
-            {eff.period.toFixed(2)} s
-          </div>
-          <div className="font-mono text-[10px] text-slate-500">
-            {eff.isSimulated ? `${visualState.playbackSpeed}× speed` : '1× original'}
-          </div>
-        </div>
+        <button
+          onClick={() => onToggleAngleUnit(visualState.angleUnit === 'deg' ? 'rad' : 'deg')}
+          className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
+          title="Switch degrees / radians"
+        >
+          {visualState.angleUnit}
+        </button>
 
-        {/* Live Color-Coded Equation (including phase φ when non-zero) */}
-        <div className="col-span-3 pt-1 mt-0.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
-          <div className="font-mono text-[11px] text-slate-300 truncate">
-            y(t) = <span className="text-emerald-300 font-semibold">{eff.amplitude.toFixed(1)}</span>
-            ·sin(<span className="text-cyan-300 font-semibold">{eff.angularSpeed.toFixed(2)}</span>t
-            {Math.abs(eff.phase) > 0.02
-              ? `${eff.phase >= 0 ? '+' : '−'}${Math.abs(eff.phase).toFixed(2)}`
-              : ''}
-            )
-            {eff.verticalShift >= 0 ? ' + ' : ' − '}
-            <span className="text-amber-300 font-semibold">{Math.abs(eff.verticalShift).toFixed(1)}</span>
-            <span className="text-slate-500 ml-1">{trial.unitLabel}</span>
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => onToggleAngleUnit(visualState.angleUnit === 'deg' ? 'rad' : 'deg')}
-              className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition"
-              title="Switch degrees / radians"
-            >
-              {visualState.angleUnit.toUpperCase()}
-            </button>
-            <button
-              onClick={onToggleOneCycleHighlight}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition ${
-                isOneCycleActive
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                  : 'bg-slate-800/90 text-slate-400 border-slate-700/60 hover:text-slate-200'
-              }`}
-              title="Highlight 1 full cycle T"
-            >
-              1-Cycle
-            </button>
-          </div>
-        </div>
+        <button
+          onClick={onToggleOneCycleHighlight}
+          className={`font-mono text-[10px] font-semibold transition cursor-pointer ${
+            isOneCycleActive
+              ? 'text-[#0D8A65] underline underline-offset-4'
+              : 'text-[#6E685F] hover:text-[#181613]'
+          }`}
+          title="Highlight 1 full cycle T"
+        >
+          1-Cycle
+        </button>
       </div>
     </div>
   );
