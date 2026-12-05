@@ -457,7 +457,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
   const stageStarter = STAGE_STARTERS[currentStage];
 
   return (
-    <aside className="w-[348px] xl:w-[368px] shrink-0 h-full bg-[#FBF9F4] border-l border-[#181613]/15 flex flex-col z-20">
+    <aside className="w-[348px] xl:w-[368px] shrink-0 h-full bg-[#F3EEE3] border-l border-[#181613]/12 flex flex-col z-20">
       {/* Editorial Header */}
       <div className="px-5 py-3.5 border-b border-[#181613]/12 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -483,7 +483,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
           <div className="leading-tight">
             <div className="font-serif-editorial text-[24px] text-[#181613] leading-none">
-              Gemini <em className="italic text-[#E63B2E]">Companion</em>
+              Gemini <em className="italic text-[#E63B2E]">Coach</em>
             </div>
             <div className="mt-1 font-mono text-[11.5px] font-bold text-[#2D2924] flex items-center gap-2">
               <span className={serverMode === 'live' ? 'text-[#0D8A65]' : 'text-[#D98A00]'}>
@@ -579,7 +579,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
       )}
 
       {/* Stage-Aware Cognitive Cue Banner */}
-      <div className="px-5 py-2.5 bg-[#F7F3EA]/80 border-b border-[#181613]/10 text-[13.5px] font-medium text-[#2D2924] leading-snug">
+      <div className="px-5 py-2.5 bg-[#EBE5D8]/75 border-b border-[#181613]/10 text-[13.5px] font-medium text-[#2D2924] leading-snug">
         {stageStarter.cue}
       </div>
 

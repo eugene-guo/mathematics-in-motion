@@ -63,9 +63,9 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
           {(
             [
               { id: 'rotation', label: 'Rotation' },
+              { id: 'flight', label: 'Flight' },
               { id: 'bounce', label: 'Bounce' },
               { id: 'sound', label: 'Sound' },
-              { id: 'flight', label: 'Flight', soon: true },
             ] as const
           ).map((m) => {
             const active = activeModule === m.id;
@@ -80,11 +80,6 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
                 }`}
               >
                 <span>{m.label}</span>
-                {'soon' in m && m.soon && (
-                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#E63B2E]">
-                    Soon
-                  </span>
-                )}
                 <span
                   className={`absolute left-0 right-0 -bottom-[14px] h-[2.5px] transition-all duration-200 ${
                     active ? 'bg-[#181613] opacity-100' : 'bg-transparent opacity-0'
@@ -175,7 +170,7 @@ export const TopStageNav: React.FC<TopStageNavProps> = ({
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F7F3EA] opacity-70" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F7F3EA]" />
           </span>
-          <span>Gemini</span>
+          <span>Gemini Coach</span>
         </button>
       </div>
     </header>
