@@ -18,6 +18,7 @@ interface ReflectViewProps {
   assessments: Record<ConceptObjectiveId, ObjectiveAssessment>;
   onJumpToStage: (stage: VisualState['stage']) => void;
   onOpenTutor: () => void;
+  onAskReflectionPrompt: (prompt: string) => void;
 }
 
 const SIGNAL_STYLES: Record<
@@ -58,6 +59,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
   assessments,
   onJumpToStage,
   onOpenTutor,
+  onAskReflectionPrompt,
 }) => {
   const eff = getEffectiveModel(trial, visualState);
   const predClass = classifyPredictionShape(studentPrediction);
@@ -177,46 +179,73 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
           </div>
         </div>
 
-        {/* Right 4 cols: Dockable Gemini Voice Tutor Slot */}
-        <div className="lg:col-span-4 studio-glass rounded-2xl p-5 flex flex-col justify-between min-h-[380px] border border-cyan-500/20">
+        {/* Right 4 cols: Socratic Voice & Prompt Reflection Studio */}
+        <div className="lg:col-span-4 studio-glass rounded-2xl p-5 flex flex-col justify-between min-h-[380px] border border-cyan-500/25">
           <div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500/30 to-emerald-500/25 border border-cyan-400/45 flex items-center justify-center">
                   <Mic className="w-4 h-4 text-cyan-300" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-slate-100">Gemini Voice Tutor</div>
-                  <div className="text-[11px] text-cyan-400">Dockable Live Audio Slot</div>
+                  <div className="text-sm font-semibold text-slate-100">Reflect with Gemini</div>
+                  <div className="text-[11px] text-emerald-400">Live Voice & Socratic Check-In</div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-800 text-slate-400 border border-slate-700">
-                Phase 2 Ready
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                Live Ready
               </span>
             </div>
 
-            <div className="mt-4 rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 text-xs text-slate-300 leading-relaxed">
-              “Why did the vertical strobe dots bunch up near the top and bottom even though the
-              ball spun at a completely steady speed around the circle?”
-            </div>
+            <p className="mt-3 text-xs text-slate-400 leading-relaxed">
+              Explain your discoveries in your own words — tap a reflection prompt below or start a
+              live voice conversation:
+            </p>
 
-            <div className="mt-3 text-[11px] text-slate-400 leading-relaxed">
-              This slot mounts the real-time Gemini Live voice tutor component and connects directly
-              to <span className="font-mono text-cyan-300">AppControlAPI</span> so Gemini can replay
-              slow-motion clustering, compare 2× speed, or switch to the 3D Helix while talking.
+            <div className="mt-3 flex flex-col gap-2">
+              {[
+                {
+                  tag: 'Dot Clustering',
+                  prompt:
+                    'Why did the vertical strobe dots bunch up near the top and bottom even though the ball spun at constant speed?',
+                },
+                {
+                  tag: 'Inverse B–T Law',
+                  prompt:
+                    'When we doubled angular speed B to 2×, why did the period T halve while amplitude A stayed the same?',
+                },
+                {
+                  tag: '3D Geometry',
+                  prompt:
+                    'How does the 3D Helix prove that a sine wave is just circular motion viewed from the side through time?',
+                },
+              ].map((item) => (
+                <button
+                  key={item.tag}
+                  onClick={() => onAskReflectionPrompt(item.prompt)}
+                  className="w-full text-left rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-400/45 p-3 transition group"
+                >
+                  <div className="flex items-center justify-between text-[10px] font-mono text-cyan-300 mb-1">
+                    <span>{item.tag}</span>
+                    <span className="text-slate-500 group-hover:text-cyan-300 transition">Ask Gemini →</span>
+                  </div>
+                  <div className="text-xs text-slate-200 leading-snug">“{item.prompt}”</div>
+                </button>
+              ))}
             </div>
           </div>
 
-            <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={onOpenTutor}
-              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 transition shadow-[0_0_16px_rgba(34,211,238,0.3)]"
+              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 transition shadow-[0_0_16px_rgba(34,211,238,0.3)] flex items-center justify-center gap-2"
             >
-              Open Gemini Voice & Text Tutor
+              <Mic className="w-3.5 h-3.5" />
+              Start Voice Reflection with Gemini
             </button>
             <button
               onClick={() => onJumpToStage('experiment')}
-              className="w-full py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition"
+              className="w-full py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 transition"
             >
               Return to Stage 7 Experimentation
             </button>
