@@ -65,13 +65,90 @@ const VALID_LAYERS = new Set<keyof VisualState['layers']>([
   'showBaselineGhostOverlay',
 ]);
 
+function parseRoute(pathname: string): { module: ExperimentModuleId; stage: LearningStage } {
+  const segments = pathname
+    .toLowerCase()
+    .split('/')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (segments.length === 0 || segments[0] === 'rotation') {
+    const sub = segments[1];
+    if (!sub) return { module: 'rotation', stage: 'predict' };
+    const asNum = Number(sub);
+    if (Number.isInteger(asNum) && asNum >= 1 && asNum <= STAGE_ORDER.length) {
+      return { module: 'rotation', stage: STAGE_ORDER[asNum - 1] };
+    }
+    if (VALID_STAGES.has(sub as LearningStage)) {
+      return { module: 'rotation', stage: sub as LearningStage };
+    }
+    return { module: 'rotation', stage: 'predict' };
+  }
+
+  if (segments[0] === 'flight' || segments[0] === 'bounce' || segments[0] === 'sound') {
+    return { module: segments[0], stage: 'predict' };
+  }
+
+  return { module: 'rotation', stage: 'predict' };
+}
+
+function buildRoutePath(module: ExperimentModuleId, stage: LearningStage): string {
+  if (module === 'rotation') {
+    const idx = STAGE_ORDER.indexOf(stage);
+    return `/rotation/${idx >= 0 ? idx + 1 : 1}`;
+  }
+  return `/${module}`;
+}
+
 export const App: React.FC = () => {
-  const [activeModule, setActiveModule] = useState<ExperimentModuleId>('rotation');
+  const initialRoute = useMemo(
+    () =>
+      parseRoute(typeof window !== 'undefined' ? window.location.pathname : '/rotation/1'),
+    []
+  );
+  const [activeModule, setActiveModule] = useState<ExperimentModuleId>(initialRoute.module);
   const [visualThemeMode, setVisualThemeMode] = useState<VisualThemeMode>('ferris');
   const [trial, setTrial] = useState<CapturedTrial>(DEMO_TRIALS.standard);
   const [visualState, setVisualState] = useState<VisualState>(() =>
-    getVisualStateForStage('construct')
+    getVisualStateForStage(initialRoute.stage)
   );
+  const hasSyncedInitialRouteRef = useRef(false);
+  const handlingPopStateRef = useRef(false);
+
+  // Sync URL pathname with activeModule + visualState.stage (replaceState on initial load, pushState on navigation)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const targetPath = buildRoutePath(activeModule, visualState.stage);
+    if (!hasSyncedInitialRouteRef.current) {
+      hasSyncedInitialRouteRef.current = true;
+      if (window.location.pathname !== targetPath) {
+        window.history.replaceState(null, '', targetPath);
+      }
+      return;
+    }
+    if (handlingPopStateRef.current) {
+      handlingPopStateRef.current = false;
+      return;
+    }
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, [activeModule, visualState.stage]);
+
+  // Listen to browser Back/Forward navigation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      const next = parseRoute(window.location.pathname);
+      handlingPopStateRef.current = true;
+      setActiveModule(next.module);
+      setVisualState((prev) =>
+        prev.stage === next.stage ? prev : getVisualStateForStage(next.stage, prev)
+      );
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [studentPrediction, setStudentPrediction] = useState<StudentPredictionPoint[]>([]);
   const [assessments, setAssessments] = useState<Record<ConceptObjectiveId, ObjectiveAssessment>>(
     createInitialAssessments
