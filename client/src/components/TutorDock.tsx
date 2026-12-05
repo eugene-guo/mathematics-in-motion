@@ -1,15 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Mic,
-  MicOff,
-  Send,
-  Sparkles,
-  X,
-  Volume2,
-  Wand2,
-  PhoneOff,
-  CheckCircle2,
-} from 'lucide-react';
+import { Mic, MicOff, Send, X, PhoneOff } from 'lucide-react';
 import type {
   AppControlAPI,
   ConceptObjectiveId,
@@ -62,7 +52,7 @@ const DEMO_TOOL_SHORTCUTS: Array<{ label: string; call: TutorToolCall }> = [
     label: 'Highlight Extrema',
     call: {
       name: 'highlight_feature',
-      args: { kind: 'extrema-clustering', annotation: 'Equal Δt dots crowd where v_y ≈ 0!' },
+      args: { kind: 'extrema-clustering', annotation: 'Equal Δt dots crowd where v_y ≈ 0' },
     },
   },
   {
@@ -113,14 +103,13 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     {
       id: 'welcome',
       role: 'tutor',
-      text: 'Hi! I’m your Mathematics in Motion tutor. Ask me anything by voice or text — I can also drive the simulation with you as we explore.',
+      text: 'Observe the Ferris capsule as it rises and falls. Ask me anything by voice or text — I can also adjust the wheel speed, unspool the dots, or switch to 3D with you.',
       provider: 'Socratic Guide',
     },
   ]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Check backend /api/config once on mount
   useEffect(() => {
     let mounted = true;
     fetch('/api/config')
@@ -139,7 +128,6 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     };
   }, []);
 
-  // Initialize GeminiLiveAudioClient once
   useEffect(() => {
     const client = new GeminiLiveAudioClient({
       apiBaseUrl: '',
@@ -155,7 +143,6 @@ export const TutorDock: React.FC<TutorDockProps> = ({
               ...prev,
               { id: `u-${Date.now()}`, role: 'student', text: text.trim() },
             ]);
-            // Run adaptive Decisions API assessment on student speech
             void client
               .assessUtterance(text.trim())
               .then((res) => {
@@ -185,7 +172,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
             {
               id: `err-${Date.now()}`,
               role: 'tutor',
-              text: `Live voice note: ${err.message}. You can still use text tutoring & quick prompts right below!`,
+              text: `Voice note: ${err.message}. You can continue using text prompts below.`,
             },
           ]);
         },
@@ -204,7 +191,6 @@ export const TutorDock: React.FC<TutorDockProps> = ({
     }
   }, [messages, open]);
 
-  // Auto-send a Stage 8 reflection prompt when clicked
   useEffect(() => {
     if (open && pendingPrompt) {
       const promptToSend = pendingPrompt;
@@ -232,7 +218,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         {
           id: `v-err-${Date.now()}`,
           role: 'tutor',
-          text: `Could not start Live Voice (${err instanceof Error ? err.message : 'server offline'}). Try the quick prompt chips below!`,
+          text: `Could not start Live Voice (${err instanceof Error ? err.message : 'server offline'}). Try the prompts below.`,
         },
       ]);
     }
@@ -247,14 +233,12 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
     const client = liveClientRef.current;
 
-    // If Live Voice is connected, send straight into the Live session
     if (client && (liveState === 'connected' || liveState === 'speaking')) {
       client.sendLiveText(text);
       setIsSending(false);
       return;
     }
 
-    // Otherwise call POST /api/tutor/turn + POST /api/assess (with graceful offline demo fallback)
     try {
       if (!client) throw new Error('Client unavailable');
       const history = messages
@@ -276,7 +260,6 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         },
       ]);
 
-      // Adaptive assessment via Decisions API
       void client
         .assessUtterance(text)
         .then((res) => {
@@ -284,15 +267,14 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         })
         .catch(() => {});
     } catch {
-      // Built-in local Socratic fallback if backend isn't running (e.g., static preview)
       const lower = text.toLowerCase();
       let reply =
-        'Great question! Look closely at how the ball’s vertical motion slows down near the top and bottom even while the orbit speed stays constant. What do you notice about the strobe dot spacing?';
+        'Look closely at how the capsule’s vertical motion slows near the top and bottom even while the wheel rotates steadily. What happens to the strobe spacing?';
       let localCall: TutorToolCall | null = null;
 
       if (lower.includes('cluster') || lower.includes('top') || lower.includes('dot')) {
         reply =
-          'Look at the circle vs the vertical line: near the top, the ball moves mostly sideways, so its height barely changes during each equal time step Δt. What happens to its vertical velocity v_y right at the peak?';
+          'Near the top of the Ferris wheel, the capsule glides mostly sideways—so its height barely changes during each equal time step Δt. What does that tell you about its vertical velocity v_y?';
         localCall = {
           name: 'highlight_feature',
           args: {
@@ -302,14 +284,14 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         };
       } else if (lower.includes('period') || lower.includes('halve') || lower.includes('double') || lower.includes('b')) {
         reply =
-          'Let’s test it together! I’ve set speed B to 2× with the 1× baseline ghost overlaid. Count how many complete cycles fit inside the original 1× period T₀ — and check whether amplitude A changed!';
+          'Let’s test it live: I’ve set speed B to 2× with the 1× baseline ghost overlaid. Count how many emerald cycles fit inside one dashed 1× period T₀—and notice whether amplitude A changed.';
         localCall = {
           name: 'set_playback_speed',
           args: { speed: 2, showBaselineGhost: true },
         };
       } else if (lower.includes('3d') || lower.includes('helix')) {
         reply =
-          'Switching to the 3D Helix! Drag to orbit from the Front (Circle) to the Side Wall — you’ll see that a sine wave is literally the side shadow of circular motion extruded through time.';
+          'Switching to the 3D Ferris Wheel Helix. Orbit from Front (Wheel) to Side (Sine Wall) to see how a sine wave is literally circular motion extruded through time.';
         localCall = { name: 'set_camera_perspective', args: { perspective: '3d-helix' } };
       }
 
@@ -321,97 +303,76 @@ export const TutorDock: React.FC<TutorDockProps> = ({
       }
       setMessages((prev) => [
         ...prev,
-        { id: `t-${Date.now()}`, role: 'tutor', text: reply, provider: 'Demo Socratic Guide' },
+        { id: `t-${Date.now()}`, role: 'tutor', text: reply, provider: 'Socratic Guide' },
       ]);
     } finally {
       setIsSending(false);
     }
   };
 
-  if (!open) {
-    return (
-      <button
-        onClick={onToggleOpen}
-        className="fixed bottom-16 right-5 z-30 studio-glass rounded-full pl-3 pr-4 py-2 shadow-2xl border border-cyan-400/40 hover:border-cyan-300/70 transition flex items-center gap-2.5 group"
-      >
-        <span
-          className={`w-7 h-7 rounded-full flex items-center justify-center ${
-            liveState === 'speaking' || liveState === 'connected'
-              ? 'bg-emerald-500/25 text-emerald-300 animate-pulse'
-              : 'bg-cyan-500/20 text-cyan-300'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-        </span>
-        <div className="text-left leading-tight">
-          <div className="text-xs font-semibold text-slate-100">Gemini Tutor</div>
-          <div className="text-[10px] text-slate-400 font-mono">
-            {masteredCount}/{totalObjectives} concepts
-          </div>
-        </div>
-      </button>
-    );
-  }
+  if (!open) return null;
 
   const isVoiceActive = liveState === 'connected' || liveState === 'speaking';
 
   return (
-    <aside className="fixed top-16 right-4 bottom-20 w-[356px] z-40 studio-glass rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-cyan-500/35">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center border transition ${
-              liveState === 'speaking'
-                ? 'bg-emerald-500/25 border-emerald-400/60 shadow-[0_0_16px_rgba(52,211,153,0.45)]'
-                : isVoiceActive
-                  ? 'bg-cyan-500/25 border-cyan-400/60'
-                  : 'bg-slate-800/90 border-slate-700'
-            }`}
-          >
-            {liveState === 'speaking' ? (
-              <Volume2 className="w-4 h-4 text-emerald-300 animate-pulse" />
-            ) : (
-              <Sparkles className="w-4 h-4 text-cyan-300" />
+    <aside className="fixed top-[56px] right-0 bottom-0 w-[356px] z-40 bg-[#FBF9F4]/96 backdrop-blur-lg border-l border-[#181613]/12 flex flex-col">
+      {/* Editorial Header */}
+      <div className="px-6 py-4 border-b border-[#181613]/10 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          {/* Organic Riso-Ink Audio Ripple Orb */}
+          <div className="relative w-8 h-8 flex items-center justify-center">
+            {liveState === 'speaking' && (
+              <span className="absolute inset-0 rounded-full bg-[#E63B2E]/25 animate-ping" />
             )}
+            <span
+              className={`w-6 h-6 rounded-full transition-transform duration-150 ${
+                liveState === 'speaking'
+                  ? 'bg-[#E63B2E] scale-110'
+                  : isVoiceActive
+                    ? 'bg-[#0D8A65]'
+                    : 'bg-[#181613]'
+              }`}
+              style={
+                isVoiceActive
+                  ? { transform: `scale(${1 + Math.min(0.35, micLevel * 2.5)})` }
+                  : undefined
+              }
+            />
           </div>
+
           <div className="leading-tight">
-            <div className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
-              Gemini Voice Tutor
-              <span
-                className={`px-1.5 py-0.5 rounded text-[9px] font-mono ${
-                  serverMode === 'live'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-300'
-                }`}
-              >
-                {serverMode === 'live' ? 'LIVE 4' : 'DEMO'}
-              </span>
+            <div className="font-serif-editorial text-[20px] text-[#181613] leading-none">
+              Gemini <em className="italic text-[#E63B2E]">Tutor</em>
             </div>
-            <div className="text-[10px] text-slate-400 flex items-center gap-1">
-              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
-              {masteredCount}/{totalObjectives} conceptual signals
+            <div className="mt-1 font-mono text-[10px] text-[#6E685F] flex items-center gap-2">
+              <span className={serverMode === 'live' ? 'text-[#0D8A65]' : 'text-[#D98A00]'}>
+                ● {serverMode === 'live' ? 'LIVE 4' : 'DEMO'}
+              </span>
+              <span>·</span>
+              <span>
+                {masteredCount}/{totalObjectives} concepts
+              </span>
             </div>
           </div>
         </div>
 
         <button
           onClick={onToggleOpen}
-          className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition"
+          className="p-1 text-[#6E685F] hover:text-[#181613] transition cursor-pointer"
           title="Collapse Tutor Dock"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Voice Orb Control Strip */}
-      <div className="px-3.5 py-2.5 bg-slate-900/65 border-b border-slate-800/80 flex items-center justify-between gap-2">
+      {/* Minimal Voice Action Row */}
+      <div className="px-6 py-3 border-b border-[#181613]/10 flex items-center justify-between gap-3">
         <button
           onClick={handleToggleVoice}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition ${
+          className={`flex-1 py-2 px-4 rounded-full text-[12px] font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
             isVoiceActive
-              ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50'
-              : 'bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.3)]'
+              ? 'bg-[#E63B2E] text-[#FBF9F4]'
+              : 'bg-[#181613] hover:bg-[#E63B2E] text-[#FBF9F4]'
           }`}
         >
           {isVoiceActive ? (
@@ -422,7 +383,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
           ) : (
             <>
               <Mic className="w-3.5 h-3.5" />
-              {liveState === 'connecting' ? 'Connecting...' : 'Talk to Gemini'}
+              {liveState === 'connecting' ? 'Connecting...' : 'Start Voice Session'}
             </>
           )}
         </button>
@@ -434,10 +395,8 @@ export const TutorDock: React.FC<TutorDockProps> = ({
               setMicMuted(next);
               liveClientRef.current?.setMicMuted(next);
             }}
-            className={`p-2 rounded-xl border transition ${
-              micMuted
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                : 'bg-slate-800 text-cyan-300 border-slate-700'
+            className={`p-2 rounded-full transition cursor-pointer ${
+              micMuted ? 'text-[#E63B2E]' : 'text-[#181613]'
             }`}
             title={micMuted ? 'Unmute microphone' : 'Mute microphone'}
           >
@@ -447,30 +406,18 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
         <button
           onClick={() => setShowDemoTools((s) => !s)}
-          className={`p-2 rounded-xl border transition ${
-            showDemoTools
-              ? 'bg-violet-500/20 text-violet-200 border-violet-400/50'
-              : 'bg-slate-800/80 text-slate-400 border-slate-700/70 hover:text-slate-200'
+          className={`font-mono text-[10.5px] transition cursor-pointer ${
+            showDemoTools ? 'text-[#1C4ED8] font-semibold' : 'text-[#6E685F] hover:text-[#181613]'
           }`}
-          title="Toggle Demo AI Tool Shortcuts"
+          title="Toggle Quick Tool Triggers"
         >
-          <Wand2 className="w-4 h-4" />
+          Tools
         </button>
       </div>
 
-      {/* Live Mic Level Bar when Voice is active */}
-      {isVoiceActive && (
-        <div className="h-1 w-full bg-slate-900 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-75"
-            style={{ width: `${Math.min(100, Math.round(micLevel * 500))}%` }}
-          />
-        </div>
-      )}
-
-      {/* Optional Demo AI Tools Quick-Trigger Strip */}
+      {/* Optional Tool Shortcuts Strip (borderless inline links) */}
       {showDemoTools && (
-        <div className="px-3 py-2 bg-slate-950/75 border-b border-slate-800/80 flex flex-wrap gap-1.5">
+        <div className="px-6 py-2.5 bg-[#EFEAE0]/70 border-b border-[#181613]/10 flex flex-wrap gap-x-3 gap-y-1.5">
           {DEMO_TOOL_SHORTCUTS.map((item) => (
             <button
               key={item.label}
@@ -483,7 +430,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
                   { id: `demo-${Date.now()}`, role: 'tool', text: summary },
                 ]);
               }}
-              className="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-900 hover:bg-slate-800 text-cyan-200 border border-slate-700/80 transition"
+              className="font-mono text-[10.5px] text-[#1C4ED8] hover:text-[#E63B2E] underline underline-offset-4 cursor-pointer"
             >
               {item.label}
             </button>
@@ -491,70 +438,69 @@ export const TutorDock: React.FC<TutorDockProps> = ({
         </div>
       )}
 
-      {/* Messages Feed */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 flex flex-col gap-2.5">
+      {/* Editorial Transcript Stream (Zero Chat Bubbles!) */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-5">
         {messages.map((m) =>
           m.role === 'tool' ? (
             <div
               key={m.id}
-              className="self-center px-2.5 py-1 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-[10px] font-mono text-cyan-200"
+              className="border-l-2 border-[#0D8A65] pl-3 py-0.5 font-mono text-[10.5px] text-[#0D8A65]"
             >
-              ✦ {m.text}
+              {m.text}
             </div>
           ) : (
-            <div
-              key={m.id}
-              className={`max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
-                m.role === 'student'
-                  ? 'self-end bg-cyan-500/20 text-cyan-50 border border-cyan-400/35'
-                  : 'self-start bg-slate-900/90 text-slate-200 border border-slate-800'
-              }`}
-            >
-              <div>{m.text}</div>
-              {m.provider && (
-                <div className="mt-1 text-[9px] font-mono text-slate-500">{m.provider}</div>
-              )}
+            <div key={m.id} className="flex flex-col gap-1">
+              <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.12em]">
+                <span className={m.role === 'student' ? 'text-[#1C4ED8]' : 'text-[#E63B2E]'}>
+                  {m.role === 'student' ? 'You' : 'Gemini'}
+                </span>
+                {m.provider && <span className="text-[#6E685F]/75">{m.provider}</span>}
+              </div>
+              <p className="text-[13px] leading-[1.6] text-[#181613] m-0">{m.text}</p>
             </div>
           )
         )}
       </div>
 
-      {/* Quick Prompt Chips */}
-      <div className="px-3 pt-2 pb-1.5 border-t border-slate-800/70 flex flex-wrap gap-1.5">
+      {/* Unobtrusive Prompt Links */}
+      <div className="px-6 py-2.5 border-t border-[#181613]/10 flex flex-col gap-1.5">
         {QUICK_PROMPTS.map((q) => (
           <button
             key={q}
             onClick={() => void handleSendText(q)}
             disabled={isSending}
-            className="px-2.5 py-1 rounded-full text-[10px] font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-cyan-200 border border-slate-700/70 transition"
+            className="text-left text-[11.5px] text-[#6E685F] hover:text-[#181613] transition flex items-center justify-between group cursor-pointer"
           >
-            {q}
+            <span>{q}</span>
+            <span className="font-mono text-[10px] opacity-0 group-hover:opacity-100 text-[#E63B2E] transition">
+              →
+            </span>
           </button>
         ))}
       </div>
 
-      {/* Text Input */}
+      {/* Hairline Underlined Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void handleSendText();
         }}
-        className="p-3 pt-1.5 flex items-center gap-2"
+        className="px-6 py-3 border-t border-[#181613]/10 flex items-center gap-2"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Ask about clustering, slope, period..."
-          className="flex-1 bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 outline-none"
+          className="flex-1 bg-transparent text-[12.5px] text-[#181613] placeholder:text-[#6E685F]/70 outline-none"
         />
         <button
           type="submit"
           disabled={!inputText.trim() || isSending}
-          className="p-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 transition"
+          className="p-1.5 text-[#181613] hover:text-[#E63B2E] disabled:opacity-30 transition cursor-pointer"
           title="Send message"
         >
-          <Send className="w-3.5 h-3.5" />
+          <Send className="w-4 h-4" />
         </button>
       </form>
     </aside>

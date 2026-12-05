@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type {
   AppContextSnapshot,
   AppControlAPI,
@@ -27,12 +27,13 @@ import {
 import { TopStageNav, type ExperimentModuleId } from './components/TopStageNav';
 import { PredictCanvas } from './components/PredictCanvas';
 import { CaptureStage2 } from './components/CaptureStage2';
-import { MotionStage2D } from './components/MotionStage2D';
+import { MotionStage2D, type VisualThemeMode } from './components/MotionStage2D';
 import { HelixStage3D } from './components/HelixStage3D';
 import { AngularHudOverlay } from './components/AngularHudOverlay';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ReflectView } from './components/ReflectView';
 import { TutorDock } from './components/TutorDock';
+import { FlightPreviewSheet } from './components/FlightPreviewSheet';
 import { BounceModule, SoundModule } from './modules';
 import type { GeminiLiveAudioClient } from './ai/liveAudioClient';
 
@@ -66,6 +67,7 @@ const VALID_LAYERS = new Set<keyof VisualState['layers']>([
 
 export const App: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ExperimentModuleId>('rotation');
+  const [visualThemeMode, setVisualThemeMode] = useState<VisualThemeMode>('ferris');
   const [trial, setTrial] = useState<CapturedTrial>(DEMO_TRIALS.standard);
   const [visualState, setVisualState] = useState<VisualState>(() =>
     getVisualStateForStage('construct')
@@ -183,9 +185,9 @@ export const App: React.FC = () => {
 
   const handleSelectStage = useCallback(
     (stage: LearningStage) => {
+      setToolToast(null);
       setVisualState((prev) => getVisualStateForStage(stage, prev));
       pushEvent(`Switched to Stage: ${stage}`);
-      // Push compact context update to active Gemini Live session on stage transitions
       window.setTimeout(() => {
         liveClientRef.current?.sendContextUpdate({
           trigger: 'stage_transition',
@@ -196,7 +198,6 @@ export const App: React.FC = () => {
     [pushEvent]
   );
 
-  // Refs for stable AppControlAPI snapshot
   const latestRef = useRef({
     activeModule,
     trial,
@@ -214,7 +215,6 @@ export const App: React.FC = () => {
     recentEvents,
   };
 
-  // Full defensively-guarded AppControlAPI implementation from shared/contracts.ts
   const appControlApi = useMemo<AppControlAPI>(
     () => ({
       executeToolCall(call: TutorToolCall) {
@@ -260,7 +260,6 @@ export const App: React.FC = () => {
                 prev.stage === 'capture' || prev.stage === 'project' || prev.stage === 'cluster';
               const nextStage =
                 prev.stage === 'predict' || prev.stage === 'reflect' ? 'experiment' : prev.stage;
-              // Do NOT prematurely reveal Stage 5 sine curve when slowing down in Stages 2-4
               const revealCurve = !isEarlyStage || Boolean(showBaselineGhost);
               return {
                 ...prev,
@@ -346,7 +345,9 @@ export const App: React.FC = () => {
               },
               simOverrides: {
                 amplitudeScale:
-                  typeof amplitudeScale === 'number' && Number.isFinite(amplitudeScale) && amplitudeScale > 0.1
+                  typeof amplitudeScale === 'number' &&
+                  Number.isFinite(amplitudeScale) &&
+                  amplitudeScale > 0.1
                     ? Math.min(3, amplitudeScale)
                     : prev.simOverrides.amplitudeScale,
                 verticalShiftOffset:
@@ -484,8 +485,8 @@ export const App: React.FC = () => {
   ).length;
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#070b14] text-slate-100 overflow-hidden select-none">
-      {/* Top 8-Stage Navigation + Module Switcher + Data Source Badge */}
+    <div className="h-screen w-screen flex flex-col bg-[#F7F3EA] text-[#181613] overflow-hidden select-none">
+      {/* Whisper-thin Editorial Header (56px) */}
       <TopStageNav
         activeModule={activeModule}
         onSelectModule={setActiveModule}
@@ -496,16 +497,18 @@ export const App: React.FC = () => {
         onToggleTutor={() => setTutorOpen((o) => !o)}
       />
 
-      {/* Main Canvas-First Studio Workspace */}
+      {/* Full-Bleed Borderless Atelier Workspace */}
       <main className="relative flex-1 min-h-0 w-full overflow-hidden">
         {activeModule === 'bounce' ? (
-          <div className="h-full w-full overflow-y-auto">
+          <div className="h-full w-full overflow-y-auto atelier-paper">
             <BounceModule />
           </div>
         ) : activeModule === 'sound' ? (
-          <div className="h-full w-full overflow-y-auto">
+          <div className="h-full w-full overflow-y-auto atelier-paper">
             <SoundModule />
           </div>
+        ) : activeModule === 'flight' ? (
+          <FlightPreviewSheet onReturnToRotation={() => setActiveModule('rotation')} />
         ) : visualState.stage === 'predict' ? (
           <PredictCanvas
             points={studentPrediction}
@@ -526,6 +529,7 @@ export const App: React.FC = () => {
             <CaptureStage2
               trial={trial}
               visualState={visualState}
+              visualThemeMode={visualThemeMode}
               studentPrediction={studentPrediction}
               onSeekTime={(t) =>
                 setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
@@ -589,11 +593,16 @@ export const App: React.FC = () => {
         ) : (
           <>
             {visualState.perspective === '3d-helix' ? (
-              <HelixStage3D trial={trial} visualState={visualState} />
+              <HelixStage3D
+                trial={trial}
+                visualState={visualState}
+                visualThemeMode={visualThemeMode}
+              />
             ) : (
               <MotionStage2D
                 trial={trial}
                 visualState={visualState}
+                visualThemeMode={visualThemeMode}
                 studentPrediction={studentPrediction}
                 onSeekTime={(t) =>
                   setVisualState((prev) => ({ ...prev, currentTimeSec: t }))
@@ -625,7 +634,10 @@ export const App: React.FC = () => {
             <BottomControlDock
               trial={trial}
               visualState={visualState}
+              visualThemeMode={visualThemeMode}
+              tutorOpen={tutorOpen}
               hasPrediction={studentPrediction.length > 7}
+              onSetVisualThemeMode={setVisualThemeMode}
               onTogglePlay={() =>
                 setVisualState((prev) => ({ ...prev, isPlaying: !prev.isPlaying }))
               }
@@ -683,37 +695,35 @@ export const App: React.FC = () => {
           </>
         )}
 
-        {/* Non-Intrusive Floating Gemini Tool-Action Toast (anchored top-left to never overlap HUD/Tutor) */}
+        {/* Whisper-Minimal Tool Action Status Line (top-left below callout) */}
         {toolToast && (
-          <div className="absolute top-[52px] left-4 z-30 studio-glass rounded-full px-3.5 py-1.5 border border-emerald-400/50 shadow-2xl flex items-center gap-2 text-xs font-medium text-emerald-200">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-            <span>{toolToast}</span>
+          <div className="absolute top-[48px] left-7 z-30 border-l-2 border-[#0D8A65] pl-2.5 py-0.5 bg-[#F7F3EA]/90 font-mono text-[11px] font-medium text-[#0D8A65]">
+            {toolToast}
           </div>
         )}
 
-        {/* Active Gemini Challenge Banner */}
+        {/* Editorial Challenge Margin Note */}
         {activeChallenge && (
-          <div className="absolute bottom-20 left-4 z-30 max-w-sm studio-glass rounded-2xl p-3.5 border border-cyan-400/45 shadow-2xl">
+          <div className="absolute bottom-16 left-6 z-30 max-w-sm bg-[#FBF9F4]/95 border-l-2 border-[#E63B2E] pl-3.5 pr-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] font-semibold text-[#E63B2E]">
                 {activeChallenge.title}
               </div>
               <button
                 onClick={() => setActiveChallenge(null)}
-                className="text-slate-400 hover:text-slate-100"
+                className="text-[#6E685F] hover:text-[#181613] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <p className="mt-1.5 text-xs text-slate-200 leading-relaxed">
+            <p className="mt-1 text-[12px] text-[#181613] leading-relaxed">
               {activeChallenge.prompt}
             </p>
           </div>
         )}
       </main>
 
-      {/* Floating Collapsible Gemini Live Voice + Text + Decisions API Tutor Dock */}
+      {/* Editorial Slide-Over Gemini Voice & Text Tutor Drawer */}
       <TutorDock
         open={tutorOpen}
         onToggleOpen={() => setTutorOpen((o) => !o)}

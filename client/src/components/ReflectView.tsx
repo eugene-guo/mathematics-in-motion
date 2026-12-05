@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Circle, AlertTriangle, Sparkles, Mic } from 'lucide-react';
+import { Mic, ArrowRight } from 'lucide-react';
 import type {
   CapturedTrial,
   ConceptObjectiveId,
@@ -21,35 +21,12 @@ interface ReflectViewProps {
   onAskReflectionPrompt: (prompt: string) => void;
 }
 
-const SIGNAL_STYLES: Record<
-  UnderstandingSignal,
-  { label: string; badge: string; icon: React.ReactNode }
-> = {
-  not_observed: {
-    label: 'Not observed',
-    badge: 'bg-slate-800/80 text-slate-400 border-slate-700/60',
-    icon: <Circle className="w-3.5 h-3.5 text-slate-500" />,
-  },
-  misconception_detected: {
-    label: 'Revisit',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-    icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />,
-  },
-  emerging: {
-    label: 'Emerging',
-    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-    icon: <Sparkles className="w-3.5 h-3.5 text-amber-400" />,
-  },
-  developing: {
-    label: 'Developing',
-    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
-    icon: <Sparkles className="w-3.5 h-3.5 text-cyan-400" />,
-  },
-  demonstrated: {
-    label: 'Demonstrated',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-    icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />,
-  },
+const SIGNAL_STYLES: Record<UnderstandingSignal, { label: string; color: string }> = {
+  not_observed: { label: 'Not observed', color: 'text-[#6E685F]' },
+  misconception_detected: { label: 'Revisit', color: 'text-[#E63B2E]' },
+  emerging: { label: 'Emerging', color: 'text-[#D98A00]' },
+  developing: { label: 'Developing', color: 'text-[#1C4ED8]' },
+  demonstrated: { label: 'Demonstrated', color: 'text-[#0D8A65]' },
 };
 
 export const ReflectView: React.FC<ReflectViewProps> = ({
@@ -69,192 +46,183 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
   ).length;
 
   return (
-    <div className="h-full w-full overflow-y-auto px-5 pb-6 pt-2">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left 8 cols: Discovery Journey + 7 Conceptual Objective Pills */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
-          {/* Discovery Summary Card */}
-          <div className="studio-glass rounded-2xl p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-medium uppercase tracking-wider text-cyan-400">
-                  Your Discovery Summary
-                </div>
-                <h2 className="mt-1 text-xl font-semibold text-slate-100">
-                  From Physical Rotation to{' '}
-                  <span className="font-mono text-emerald-300">y(t) = A sin(Bt + φ) + C</span>
-                </h2>
-              </div>
-              <div className="font-mono text-xs px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-slate-200">
-                y(t) = <span className="text-emerald-300">{eff.amplitude.toFixed(1)}</span> sin(
-                <span className="text-cyan-300">{eff.angularSpeed.toFixed(2)}</span>t
-                {Math.abs(eff.phase) > 0.02
-                  ? `${eff.phase >= 0 ? '+' : '−'}${Math.abs(eff.phase).toFixed(2)}`
-                  : ''}
-                )
-                {eff.verticalShift >= 0 ? ' + ' : ' − '}
-                <span className="text-amber-300">{Math.abs(eff.verticalShift).toFixed(1)}</span>{' '}
-                <span className="text-slate-500">{trial.unitLabel}</span>
-              </div>
+    <div className="h-full w-full overflow-y-auto px-8 py-7 atelier-paper">
+      <div className="max-w-6xl mx-auto">
+        {/* Editorial Hero Synthesis Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#181613]/12 pb-5">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E63B2E]">
+              08 · Synthesis & Reflection
             </div>
-
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-900/75 border border-slate-800/80 p-3">
-                <div className="text-[11px] text-slate-400">Stage 1 Prediction</div>
-                <div className="mt-1 text-sm font-semibold text-rose-300">
-                  {studentPrediction.length > 7 ? predClass.label : 'Not sketched yet'}
-                </div>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  {studentPrediction.length > 7
-                    ? predClass.description
-                    : 'Try sketching in Stage 1 to compare intuition vs reality.'}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-slate-900/75 border border-slate-800/80 p-3">
-                <div className="text-[11px] text-slate-400">Key Physical Insight</div>
-                <div className="mt-1 text-sm font-semibold text-amber-300">
-                  v_y = 0 at Peaks & Troughs
-                </div>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  Equal-time strobe dots crowd near extrema, forcing the graph’s slope to flatten smoothly.
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-slate-900/75 border border-slate-800/80 p-3">
-                <div className="text-[11px] text-slate-400">Inverse Speed–Period Law</div>
-                <div className="mt-1 text-sm font-semibold text-violet-300 font-mono">
-                  T = 2π / |B| = {eff.period.toFixed(2)} s
-                </div>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  Doubling angular speed B packs 2 full cycles into the original period without changing A or C.
-                </p>
-              </div>
-            </div>
+            <h1 className="mt-1.5 font-serif-editorial text-[38px] leading-[1.06] text-[#181613]">
+              From Physical Rotation to{' '}
+              <em className="italic text-[#0D8A65]">Sinusoidal Law</em>
+            </h1>
           </div>
 
-          {/* 7 Conceptual Objective Progress Pills */}
-          <div className="studio-glass rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100">
-                  Conceptual Mastery Signals (Provisional)
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Updated live as you experiment or discuss with the Gemini Voice Tutor.
-                </p>
-              </div>
-              <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                {demonstratedCount} / {CONCEPT_OBJECTIVES.length} active
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {CONCEPT_OBJECTIVES.map((obj) => {
-                const assessment = assessments[obj.id];
-                const style = SIGNAL_STYLES[assessment.signal];
-                return (
-                  <div
-                    key={obj.id}
-                    className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3 flex flex-col justify-between gap-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {style.icon}
-                        <span className="text-xs font-semibold text-slate-200">{obj.title}</span>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${style.badge}`}
-                      >
-                        {style.label}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed">
-                      {assessment.evidenceSummary || obj.shortDesc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="font-mono text-[15px] text-[#181613] pb-1">
+            y(t) = <span className="text-[#0D8A65] font-semibold">{eff.amplitude.toFixed(1)}</span>{' '}
+            sin(<span className="text-[#1C4ED8] font-semibold">{eff.angularSpeed.toFixed(2)}</span>t
+            {Math.abs(eff.phase) > 0.02
+              ? `${eff.phase >= 0 ? '+' : '−'}${Math.abs(eff.phase).toFixed(2)}`
+              : ''}
+            )
+            {eff.verticalShift >= 0 ? ' + ' : ' − '}
+            <span className="text-[#D98A00] font-semibold">{Math.abs(eff.verticalShift).toFixed(1)}</span>{' '}
+            <span className="text-[#6E685F] text-[12px]">{trial.unitLabel}</span>
           </div>
         </div>
 
-        {/* Right 4 cols: Socratic Voice & Prompt Reflection Studio */}
-        <div className="lg:col-span-4 studio-glass rounded-2xl p-5 flex flex-col justify-between min-h-[380px] border border-cyan-500/25">
-          <div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500/30 to-emerald-500/25 border border-cyan-400/45 flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-cyan-300" />
+        {/* Main 2-Column Borderless Editorial Grid */}
+        <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Left 8 cols: Key Insights + 7 Conceptual Signals */}
+          <div className="lg:col-span-8 flex flex-col gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-[#181613]/12 pb-6">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                  Stage 01 Prediction
                 </div>
-                <div>
-                  <div className="text-sm font-semibold text-slate-100">Reflect with Gemini</div>
-                  <div className="text-[11px] text-emerald-400">Live Voice & Socratic Check-In</div>
+                <div className="mt-1.5 text-[14px] font-semibold text-[#E63B2E]">
+                  {studentPrediction.length > 7 ? predClass.label : 'Not sketched yet'}
                 </div>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
+                  {studentPrediction.length > 7
+                    ? predClass.description
+                    : 'Sketch in Stage 01 to compare intuition vs reality.'}
+                </p>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-                Live Ready
-              </span>
+
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                  Key Physical Insight
+                </div>
+                <div className="mt-1.5 text-[14px] font-semibold text-[#D98A00]">
+                  v_y = 0 at Extrema
+                </div>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
+                  Equal-time strobe dots crowd at peaks and troughs, forcing the gradient to flatten
+                  smoothly.
+                </p>
+              </div>
+
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E685F]">
+                  Inverse Speed–Period Law
+                </div>
+                <div className="mt-1.5 font-mono text-[14px] font-semibold text-[#7C3AED]">
+                  T = 2π / |B| = {eff.period.toFixed(2)} s
+                </div>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#6E685F]">
+                  Doubling angular speed B packs 2 cycles into the original period while leaving A
+                  and C unchanged.
+                </p>
+              </div>
             </div>
 
-            <p className="mt-3 text-xs text-slate-400 leading-relaxed">
-              Explain your discoveries in your own words — tap a reflection prompt below or start a
-              live voice conversation:
-            </p>
+            {/* 7 Conceptual Mastery Signals (Hairline Editorial Table, Zero Boxes) */}
+            <div>
+              <div className="flex items-baseline justify-between mb-3">
+                <h2 className="font-serif-editorial text-[24px] text-[#181613]">
+                  Conceptual Mastery Signals
+                </h2>
+                <span className="font-mono text-[11px] text-[#0D8A65]">
+                  {demonstratedCount} / {CONCEPT_OBJECTIVES.length} active
+                </span>
+              </div>
 
-            <div className="mt-3 flex flex-col gap-2">
-              {[
-                {
-                  tag: 'Dot Clustering',
-                  prompt:
-                    'Why did the vertical strobe dots bunch up near the top and bottom even though the ball spun at constant speed?',
-                },
-                {
-                  tag: 'Inverse B–T Law',
-                  prompt:
-                    'When we doubled angular speed B to 2×, why did the period T halve while amplitude A stayed the same?',
-                },
-                {
-                  tag: '3D Geometry',
-                  prompt:
-                    'How does the 3D Helix prove that a sine wave is just circular motion viewed from the side through time?',
-                },
-              ].map((item) => (
-                <button
-                  key={item.tag}
-                  onClick={() => onAskReflectionPrompt(item.prompt)}
-                  className="w-full text-left rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-400/45 p-3 transition group"
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono text-cyan-300 mb-1">
-                    <span>{item.tag}</span>
-                    <span className="text-slate-500 group-hover:text-cyan-300 transition">Ask Gemini →</span>
-                  </div>
-                  <div className="text-xs text-slate-200 leading-snug">“{item.prompt}”</div>
-                </button>
-              ))}
+              <div className="divide-y divide-[#181613]/10 border-t border-b border-[#181613]/12">
+                {CONCEPT_OBJECTIVES.map((obj) => {
+                  const assessment = assessments[obj.id];
+                  const style = SIGNAL_STYLES[assessment.signal];
+                  return (
+                    <div
+                      key={obj.id}
+                      className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[#181613]">{obj.title}</div>
+                        <div className="text-[12px] text-[#6E685F]">
+                          {assessment.evidenceSummary || obj.shortDesc}
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] shrink-0 ${style.color}`}
+                      >
+                        ● {style.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-2">
-            <button
-              onClick={onOpenTutor}
-              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 transition shadow-[0_0_16px_rgba(34,211,238,0.3)] flex items-center justify-center gap-2"
-            >
-              <Mic className="w-3.5 h-3.5" />
-              Start Voice Reflection with Gemini
-            </button>
-            <button
-              onClick={() => onJumpToStage('experiment')}
-              className="w-full py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 transition"
-            >
-              Return to Stage 7 Experimentation
-            </button>
-            <button
-              onClick={() => onJumpToStage('construct')}
-              className="w-full py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition"
-            >
-              Replay Stage 5 Unspool Choreography
-            </button>
+          {/* Right 4 cols: Socratic Voice Reflection Column */}
+          <div className="lg:col-span-4 lg:border-l border-[#181613]/12 lg:pl-8 flex flex-col justify-between gap-6">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0D8A65]">
+                Live Voice Check-In
+              </div>
+              <h2 className="mt-1 font-serif-editorial text-[26px] leading-tight text-[#181613]">
+                Reflect with <em className="italic text-[#E63B2E]">Gemini</em>
+              </h2>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-[#6E685F]">
+                Explain your discoveries in your own words. Select a prompt below or start a live
+                voice reflection:
+              </p>
+
+              <div className="mt-4 divide-y divide-[#181613]/10 border-t border-b border-[#181613]/12">
+                {[
+                  {
+                    tag: 'Dot Clustering',
+                    prompt:
+                      'Why did the vertical strobe dots bunch up near the top and bottom even though the wheel spun at constant speed?',
+                  },
+                  {
+                    tag: 'Inverse B–T Law',
+                    prompt:
+                      'When we doubled angular speed B to 2×, why did the period T halve while amplitude A stayed unchanged?',
+                  },
+                  {
+                    tag: '3D Helix',
+                    prompt:
+                      'How does the 3D Ferris Wheel Helix prove that a sine wave is circular motion viewed through time?',
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.tag}
+                    onClick={() => onAskReflectionPrompt(item.prompt)}
+                    className="w-full text-left py-3 group cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#1C4ED8]">
+                      <span>{item.tag}</span>
+                      <span className="text-[#E63B2E] opacity-70 group-hover:opacity-100 transition">
+                        Ask →
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[12.5px] leading-snug text-[#181613] group-hover:text-[#E63B2E] transition">
+                      “{item.prompt}”
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={onOpenTutor}
+                className="w-full py-2.5 rounded-full text-[12px] font-semibold bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Mic className="w-3.5 h-3.5" />
+                Start Voice Reflection with Gemini
+              </button>
+              <button
+                onClick={() => onJumpToStage('experiment')}
+                className="w-full py-1.5 text-[12px] font-medium text-[#6E685F] hover:text-[#181613] flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                Return to 07 Experiment <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

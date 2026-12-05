@@ -179,8 +179,8 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
 
           // Obsidian background
           const bg = ctx.createLinearGradient(0, 0, 0, cssH);
-          bg.addColorStop(0, '#070b14');
-          bg.addColorStop(1, '#0c1324');
+          bg.addColorStop(0, '#F7F3EA');
+          bg.addColorStop(1, '#F7F3EA');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, cssW, cssH);
 
@@ -200,7 +200,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
           for (let ms = 0; ms <= SCOPE_WINDOW_MS; ms += 1) {
             const x = toX(ms);
             ctx.strokeStyle =
-              ms % 2 === 0 ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.06)';
+              ms % 2 === 0 ? 'rgba(24, 22, 19, 0.10)' : 'rgba(24, 22, 19, 0.06)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(x, padT);
@@ -214,7 +214,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
           }
 
           // Center midline
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+          ctx.strokeStyle = 'rgba(24, 22, 19, 0.28)';
           ctx.beginPath();
           ctx.moveTo(padL, midY);
           ctx.lineTo(cssW - padR, midY);
@@ -278,7 +278,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
 
           // Main glowing waveform trace
           ctx.save();
-          ctx.strokeStyle = isMicActive ? '#34d399' : '#22d3ee';
+          ctx.strokeStyle = isMicActive ? '#0D8A65' : '#1C4ED8';
           ctx.shadowColor = isMicActive ? 'rgba(52, 211, 153, 0.5)' : 'rgba(34, 211, 238, 0.55)';
           ctx.shadowBlur = 10;
           ctx.lineWidth = 2.3;
@@ -303,7 +303,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
             const x1 = toX(periodMs);
             const bracketY = padT + 10;
 
-            ctx.strokeStyle = '#fbbf24';
+            ctx.strokeStyle = '#D98A00';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.moveTo(x0, bracketY - 4);
@@ -342,25 +342,25 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
   const blackKeys = PIANO_OCTAVE_KEYS.filter((k) => k.isSharp);
 
   return (
-    <div className="flex flex-col gap-4 text-slate-100">
+    <div className="flex flex-col gap-4 text-[#181613]">
       {/* Header Bar */}
       <div className="studio-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-semibold tracking-tight text-slate-100">
+            <h2 className="text-base font-semibold tracking-tight text-[#181613]">
               Mathematics in Sound
             </h2>
             <span
               className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold border ${
                 isMicActive
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
-                  : 'bg-violet-500/15 text-violet-300 border-violet-400/40'
+                  ? 'bg-emerald-500/15 text-[#0D8A65] border-emerald-400/40'
+                  : 'bg-violet-500/15 text-[#7C3AED] border-violet-400/40'
               }`}
             >
               {isMicActive ? 'LIVE MIC · MEASURED' : 'SYNTH · SIMULATED'}
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#6E685F] mt-0.5">
             Acoustic sine waves y(t) = A sin(2πft), inverse period T = 1/f &amp; exponential octave ratios
           </p>
         </div>
@@ -372,7 +372,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
               isDoubleOctaveActive
                 ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                : 'bg-slate-900/60 border-slate-700/60 text-slate-200 hover:border-amber-400/50'
+                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613] hover:border-amber-400/50'
             }`}
           >
             {isDoubleOctaveActive ? 'A5 880 Hz (2× A4)' : 'Compare A4 ↔ A5 (2× f)'}
@@ -383,8 +383,8 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
             onClick={toggleAudio}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
               isAudioOn
-                ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-                : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:border-cyan-400/50'
+                ? 'bg-cyan-500/20 border-cyan-400/60 text-[#1C4ED8]'
+                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:border-cyan-400/50'
             }`}
           >
             {isAudioOn ? 'Tone: ON' : 'Play Tone'}
@@ -396,7 +396,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
               isMicActive
                 ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
-                : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:border-emerald-400/50'
+                : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:border-emerald-400/50'
             }`}
           >
             {isMicActive ? 'Stop Mic Pitch' : 'Live Mic Pitch'}
@@ -415,10 +415,10 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
         {/* Left: Oscilloscope */}
         <div className="lg:col-span-7 studio-glass rounded-2xl p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#6E685F]">
               Trigger-Locked Oscilloscope (10 ms Window)
             </span>
-            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#181613]/85 cursor-pointer">
               <input
                 type="checkbox"
                 checked={ghostFreqHz !== null}
@@ -429,27 +429,27 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
             </label>
           </div>
 
-          <div className="rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b14]">
+          <div className="rounded-xl overflow-hidden border border-[#181613]/12 bg-[#F7F3EA]">
             <canvas ref={canvasRef} className="w-full h-[270px] block" />
           </div>
 
           {/* Equation linking Sound back to Rotation */}
           <div className="studio-glass-subtle rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-            <span className="text-cyan-200">
-              y(t) = A sin(2π · <strong className="text-amber-300">{activeNote.frequencyHz.toFixed(1)}</strong> · t)
+            <span className="text-[#1C4ED8]">
+              y(t) = A sin(2π · <strong className="text-[#D98A00]">{activeNote.frequencyHz.toFixed(1)}</strong> · t)
             </span>
-            <span className="text-slate-400">
-              B = 2πf = <strong className="text-emerald-300">{activeNote.angularSpeedRadPerSec.toFixed(0)} rad/s</strong>
+            <span className="text-[#6E685F]">
+              B = 2πf = <strong className="text-[#0D8A65]">{activeNote.angularSpeedRadPerSec.toFixed(0)} rad/s</strong>
             </span>
           </div>
 
           {/* Interactive Piano Keyboard (C4 -> C5) + A5 Octave Jump */}
           <div className="studio-glass-subtle rounded-xl p-3 flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300 font-medium">
+              <span className="text-[#181613]/85 font-medium">
                 Interactive Octave Explorer (C4 → C5 + A5)
               </span>
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[11px] text-[#6E685F]">
                 Ratio vs A4: {(activeNote.frequencyHz / A4_FREQ_HZ).toFixed(3)}×
               </span>
             </div>
@@ -465,11 +465,11 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                     className={`flex-1 h-20 rounded-b-lg border flex flex-col items-center justify-end pb-1.5 transition ${
                       isSelected
                         ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
-                        : 'bg-slate-900/90 border-slate-700/80 text-slate-300 hover:bg-slate-800'
+                        : 'bg-[#FBF9F4] border-[#181613]/15 text-[#181613]/85 hover:bg-[#EFEAE0]'
                     }`}
                   >
                     <span className="text-[11px] font-mono font-semibold">{key.noteName}</span>
-                    <span className="text-[9px] font-mono text-slate-400">
+                    <span className="text-[9px] font-mono text-[#6E685F]">
                       {key.frequencyHz.toFixed(0)}
                     </span>
                   </button>
@@ -487,7 +487,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                 }`}
               >
                 <span className="text-[11px] font-mono font-semibold">A5</span>
-                <span className="text-[9px] font-mono text-amber-300/80">880 Hz</span>
+                <span className="text-[9px] font-mono text-[#D98A00]/80">880 Hz</span>
               </button>
             </div>
 
@@ -503,7 +503,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                     className={`px-2.5 py-1 rounded-md border text-[10px] font-mono transition ${
                       isSelected
                         ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100'
-                        : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-slate-600'
+                        : 'bg-[#F7F3EA] border-[#181613]/12 text-[#6E685F] hover:border-slate-600'
                     }`}
                   >
                     {key.noteName} ({key.frequencyHz.toFixed(0)} Hz)
@@ -519,44 +519,44 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
           {/* Primary Note + Frequency + Period Cards */}
           <div className="grid grid-cols-3 gap-2">
             <div className="studio-glass-subtle rounded-xl p-3 text-center">
-              <div className="text-[10px] font-mono text-slate-400">NOTE</div>
-              <div className="text-2xl font-mono font-bold text-cyan-300 mt-0.5">
+              <div className="text-[10px] font-mono text-[#6E685F]">NOTE</div>
+              <div className="text-2xl font-mono font-bold text-[#1C4ED8] mt-0.5">
                 {activeNote.noteName}
               </div>
-              <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+              <div className="text-[10px] font-mono text-[#6E685F] mt-0.5">
                 {activeNote.centsError >= 0 ? '+' : ''}
                 {activeNote.centsError.toFixed(0)}¢
               </div>
             </div>
 
             <div className="studio-glass-subtle rounded-xl p-3 text-center">
-              <div className="text-[10px] font-mono text-slate-400">FREQUENCY f</div>
-              <div className="text-xl font-mono font-bold text-emerald-300 mt-1">
+              <div className="text-[10px] font-mono text-[#6E685F]">FREQUENCY f</div>
+              <div className="text-xl font-mono font-bold text-[#0D8A65] mt-1">
                 {activeNote.frequencyHz.toFixed(1)}
               </div>
-              <div className="text-[10px] font-mono text-slate-400 mt-0.5">Hz (cycles/s)</div>
+              <div className="text-[10px] font-mono text-[#6E685F] mt-0.5">Hz (cycles/s)</div>
             </div>
 
             <div className="studio-glass-subtle rounded-xl p-3 text-center">
-              <div className="text-[10px] font-mono text-slate-400">PERIOD T = 1/f</div>
-              <div className="text-xl font-mono font-bold text-amber-300 mt-1">
+              <div className="text-[10px] font-mono text-[#6E685F]">PERIOD T = 1/f</div>
+              <div className="text-xl font-mono font-bold text-[#D98A00] mt-1">
                 {activeNote.periodMs.toFixed(2)}
               </div>
-              <div className="text-[10px] font-mono text-slate-400 mt-0.5">ms / cycle</div>
+              <div className="text-[10px] font-mono text-[#6E685F] mt-0.5">ms / cycle</div>
             </div>
           </div>
 
           {/* Cents Tuning Gauge / Mic Signal Indicator */}
           <div className="studio-glass-subtle rounded-xl p-3">
             <div className="flex items-center justify-between text-[11px] font-mono mb-2">
-              <span className="text-slate-400">
+              <span className="text-[#6E685F]">
                 {isMicActive ? 'LIVE HUM / WHISTLE TUNER' : 'PITCH TUNING ACCURACY'}
               </span>
-              <span className="text-emerald-300">
+              <span className="text-[#0D8A65]">
                 {isMicActive ? `Conf ${Math.round(micConfidence * 100)}%` : 'Exact Equal Temp'}
               </span>
             </div>
-            <div className="relative h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div className="relative h-3 rounded-full bg-[#FBF9F4] border border-[#181613]/12 overflow-hidden">
               <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-emerald-400/80" />
               <div
                 className="absolute top-0.5 bottom-0.5 w-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-75"
@@ -565,7 +565,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
                 }}
               />
             </div>
-            <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+            <div className="flex justify-between text-[10px] font-mono text-[#6E685F] mt-1">
               <span>−50¢ flat</span>
               <span>0¢ in tune</span>
               <span>+50¢ sharp</span>
@@ -574,19 +574,19 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
 
           {/* Parallel Discovery Box: Rotation vs Sound */}
           <div className="studio-glass-subtle rounded-xl p-3 space-y-1.5">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-violet-300">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#7C3AED]">
               Same Inverse Law as Rotation!
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
-              <div className="bg-slate-950/70 rounded-lg p-2 border border-slate-800">
-                <div className="text-slate-400 text-[10px]">A4 Reference</div>
-                <div className="text-violet-300 font-semibold">440 Hz</div>
-                <div className="text-slate-400 text-[10px]">T = 2.27 ms</div>
+              <div className="bg-[#F7F3EA] rounded-lg p-2 border border-[#181613]/12">
+                <div className="text-[#6E685F] text-[10px]">A4 Reference</div>
+                <div className="text-[#7C3AED] font-semibold">440 Hz</div>
+                <div className="text-[#6E685F] text-[10px]">T = 2.27 ms</div>
               </div>
-              <div className="bg-slate-950/70 rounded-lg p-2 border border-slate-800">
-                <div className="text-slate-400 text-[10px]">A5 (+1 Octave)</div>
-                <div className="text-amber-300 font-semibold">880 Hz (2×)</div>
-                <div className="text-emerald-300 text-[10px]">T = 1.14 ms (½)</div>
+              <div className="bg-[#F7F3EA] rounded-lg p-2 border border-[#181613]/12">
+                <div className="text-[#6E685F] text-[10px]">A5 (+1 Octave)</div>
+                <div className="text-[#D98A00] font-semibold">880 Hz (2×)</div>
+                <div className="text-[#0D8A65] text-[10px]">T = 1.14 ms (½)</div>
               </div>
             </div>
           </div>
@@ -594,7 +594,7 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
           {/* Formula Reveal */}
           <div className="studio-glass-subtle rounded-xl p-3 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-300">
+              <span className="text-xs font-medium text-[#181613]/85">
                 {revealFormula ? 'Exponential Octave Law' : 'How do semitones step up?'}
               </span>
               <button
@@ -606,14 +606,14 @@ export const SoundModule: React.FC<SoundModuleProps> = ({ onSummaryChange }) => 
               </button>
             </div>
             {revealFormula ? (
-              <div className="font-mono text-xs bg-slate-950/80 border border-amber-500/30 rounded-lg px-3 py-2 text-amber-200">
+              <div className="font-mono text-xs bg-[#F7F3EA] border border-amber-500/30 rounded-lg px-3 py-2 text-amber-200">
                 fₙ = 440 · 2^(n/12) Hz &nbsp;|&nbsp; +12 semitones ⇒ 2× f &amp; ½ T
               </div>
             ) : (
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Click <span className="font-mono text-amber-300">Compare A4 ↔ A5</span> and count the
+              <p className="text-[11px] text-[#6E685F] leading-relaxed">
+                Click <span className="font-mono text-[#D98A00]">Compare A4 ↔ A5</span> and count the
                 wave cycles inside the 10 ms window. Musical octaves multiply frequency by{' '}
-                <span className="font-mono text-cyan-300">2</span> — never adding a fixed Hz!
+                <span className="font-mono text-[#1C4ED8]">2</span> — never adding a fixed Hz!
               </p>
             )}
           </div>
