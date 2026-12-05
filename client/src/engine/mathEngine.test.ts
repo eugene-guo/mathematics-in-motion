@@ -365,13 +365,19 @@ describe('demoTrials - 4 Reproducible Presets', () => {
       strobeIntervalSec: 1 / 12, // Would only give 6 dots/rev without adaptive period/12 scaling!
     });
 
-    // Outliers rejected -> high circle quality & accurate sine recovery
-    expect(trial.samples.length).toBeLessThan(raw.length);
+    // Outliers rejected -> high circle quality, accurate sine recovery, and smooth zero-jump playback!
     expect(trial.circleFit.quality).toBeGreaterThan(0.88);
     expect(trial.fittedModel.period).toBeCloseTo(0.5, 1);
     expect(trial.fittedModel.rSquared).toBeGreaterThan(0.97);
+    expect(trial.durationSec).toBeGreaterThanOrEqual(3.0);
 
-    // Adaptive strobe density yields ~12 dots/rev -> >= 20 strobe dots across 2.0s (~4 revolutions)
+    // Verify zero-jump smooth playback along the fitted motion
+    for (let i = 1; i < trial.samples.length; i++) {
+      const stepY = Math.abs(trial.samples[i].y - trial.samples[i - 1].y);
+      expect(stepY).toBeLessThan(3.0);
+    }
+
+    // Adaptive strobe density yields ~12 dots/rev across the clean playback window
     const strobeCount = trial.samples.filter((s) => s.isStrobe).length;
     expect(strobeCount).toBeGreaterThanOrEqual(36);
   });

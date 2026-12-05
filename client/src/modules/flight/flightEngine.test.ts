@@ -128,4 +128,61 @@ describe('flightEngine - Quadratic Regression, Vertex & Axis of Symmetry', () =>
     expect(fit.vertexH).toBeCloseTo(8, 6);
     expect(fit.rSquared).toBeCloseTo(1, 6);
   });
+
+  it('trims pre-release and post-catch jumpiness to the clean airborne parabola with smooth replay', () => {
+    const raw: RawTrackingPoint[] = [];
+    // Pre-release hand-fumble / walk-back frames (stationary/jumpy at bottom-left)
+    for (let i = 0; i < 8; i++) {
+      raw.push({
+        t: i / 30,
+        nx: 0.14 + (i % 2) * 0.04,
+        ny: 0.85 - (i % 3) * 0.05,
+        radiusNorm: 0.035,
+        confidence: 0.9,
+      });
+    }
+    // Clean airborne toss (30 frames)
+    const trueA = -0.014;
+    const vx = 110;
+    const vh = 145;
+    for (let i = 0; i <= 30; i++) {
+      const t = (8 + i) / 30;
+      const xCm = 32 + (i / 30) * 156;
+      const hCm = trueA * (xCm - vx) ** 2 + vh;
+      raw.push({
+        t,
+        nx: xCm / FLIGHT_FRAME_WIDTH_CM,
+        ny: 1 - hCm / FLIGHT_FRAME_HEIGHT_CM,
+        radiusNorm: 0.035,
+        confidence: 0.95,
+      });
+    }
+    // Post-catch jumpy frames
+    for (let i = 1; i <= 8; i++) {
+      raw.push({
+        t: (38 + i) / 30,
+        nx: 0.88 - (i % 2) * 0.05,
+        ny: 0.72 + (i % 2) * 0.12,
+        radiusNorm: 0.035,
+        confidence: 0.9,
+      });
+    }
+
+    const trial = buildFlightTrialFromPoints(raw, {
+      id: 'live-trimmed-throw',
+      label: 'Live Trimmed Throw',
+      trimToArc: true,
+    });
+
+    expect(trial.spatialFit.vertexX).toBeCloseTo(vx, 0);
+    expect(trial.spatialFit.vertexH).toBeCloseTo(vh, 0);
+    expect(trial.spatialFit.rSquared).toBeGreaterThan(0.99);
+    expect(trial.secondDiffs.constancyScore).toBeGreaterThan(0.98);
+
+    // Verify smooth monotonic horizontal glide with zero pre/post jumpiness
+    for (let i = 1; i < trial.samples.length; i++) {
+      expect(trial.samples[i].x).toBeGreaterThanOrEqual(trial.samples[i - 1].x);
+      expect(Math.abs(trial.samples[i].h - trial.samples[i - 1].h)).toBeLessThan(8);
+    }
+  });
 });

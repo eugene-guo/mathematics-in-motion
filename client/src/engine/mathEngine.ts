@@ -71,6 +71,11 @@ export interface BuildTrialOptions extends ReconstructMotionOptions {
   smoothSamples?: boolean;
   /** Maximum fractional radial deviation |r - R| / R to keep during inlier refinement (default 0.35) */
   radialOutlierTolerance?: number;
+  /**
+   * Resample playback trajectory smoothly along the fitted real motion (A, B, phi, C)
+   * to eliminate pre/post-spin jumpiness on live webcam recordings (default: true for non-demo captures).
+   */
+  resampleSmoothPlayback?: boolean;
 }
 
 /**
@@ -1083,12 +1088,36 @@ export function buildCapturedTrialFromPoints(
   // Pass 2: iterative radial-inlier refinement dropping stray spikes > 0.35 * R
   if (circleFit.radius > 1e-4 && valid.length >= 10) {
     const maxRadialErr = radialTol * circleFit.radius;
-    const inliers = valid.filter((p) => {
+    let inliers = valid.filter((p) => {
       const dist = Math.hypot((p.nx - circleFit.cx) * aspectRatio, p.ny - circleFit.cy);
       return Math.abs(dist - circleFit.radius) <= maxRadialErr;
     });
 
-    if (inliers.length >= Math.max(8, Math.floor(valid.length * 0.45)) && inliers.length < valid.length) {
+    // Trim leading/trailing stationary pre-spin / post-spin frames where angular step is tiny
+    if (inliers.length >= 12) {
+      const angles = inliers.map((p) =>
+        Math.atan2(-(p.ny - circleFit.cy), (p.nx - circleFit.cx) * aspectRatio),
+      );
+      let firstMoving = 0;
+      while (
+        firstMoving + 1 < inliers.length - 8 &&
+        Math.abs(wrapAngleDelta(angles[firstMoving + 1] - angles[firstMoving])) < 0.025
+      ) {
+        firstMoving++;
+      }
+      let lastMoving = inliers.length - 1;
+      while (
+        lastMoving - 1 > firstMoving + 8 &&
+        Math.abs(wrapAngleDelta(angles[lastMoving] - angles[lastMoving - 1])) < 0.025
+      ) {
+        lastMoving--;
+      }
+      if (lastMoving - firstMoving + 1 >= 8) {
+        inliers = inliers.slice(firstMoving, lastMoving + 1);
+      }
+    }
+
+    if (inliers.length >= Math.max(8, Math.floor(valid.length * 0.4)) && inliers.length < valid.length) {
       workingPoints = inliers;
       circleFit = fitCircle(workingPoints, {
         minConfidence: minConf,
@@ -1115,6 +1144,8 @@ export function buildCapturedTrialFromPoints(
   }
 
   const fittedModel = fitSineModel(samples);
+  const rawDurationSec =
+    samples.length >= 2 ? samples[samples.length - 1].t - samples[0].t : 0;
 
   // Adaptive equal-time strobe interval: ensure fast hand spins (e.g. T ~ 0.5s)
   // always get ~12 crisp equal-time dots per revolution rather than <8 sparse dots.
@@ -1129,19 +1160,40 @@ export function buildCapturedTrialFromPoints(
     }
   }
 
-  if (effectiveStrobeInterval !== undefined && effectiveStrobeInterval > 0 && samples.length > 0) {
+  // Smooth reconstructed playback for live captures: evaluate clean 60Hz trajectory
+  // directly from the student's fitted real motion (A, B, phi, C) over a clean window
+  // so Stages 3-7 replay smoothly with zero before/after jumpiness.
+  const shouldResampleSmooth =
+    options.resampleSmoothPlayback ?? (!options.id.startsWith('demo-') && fittedModel.amplitude > 1e-4 && Math.abs(fittedModel.angularSpeed) > 1e-3);
+
+  let durationSec = rawDurationSec;
+  if (shouldResampleSmooth && fittedModel.period > 0.1) {
+    durationSec = Math.min(6.0, Math.max(rawDurationSec, 2 * fittedModel.period, 3.0));
+    samples = generateSimulatedSamples(
+      fittedModel,
+      durationSec,
+      60,
+      effectiveStrobeInterval,
+    );
+  } else if (
+    effectiveStrobeInterval !== undefined &&
+    effectiveStrobeInterval > 0 &&
+    samples.length > 0
+  ) {
     const strobeSet = new Set(selectStrobeIndices(samples, effectiveStrobeInterval));
     for (let i = 0; i < samples.length; i++) {
       samples[i].isStrobe = strobeSet.has(i);
     }
   }
 
-  const durationSec =
-    samples.length >= 2 ? samples[samples.length - 1].t - samples[0].t : 0;
+  const trackedNote =
+    !options.id.startsWith('demo-') && !options.label.includes('tracked')
+      ? `${options.label} (${workingPoints.length} tracked frames)`
+      : options.label;
 
   return {
     id: options.id,
-    label: options.label,
+    label: trackedNote,
     source: options.source ?? 'measured',
     createdAtIso: options.createdAtIso ?? new Date().toISOString(),
     durationSec,
