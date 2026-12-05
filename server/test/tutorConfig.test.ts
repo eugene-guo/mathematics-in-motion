@@ -30,7 +30,11 @@ describe('tutorConfig', () => {
     ]);
   });
 
-  it('encodes Socratic Singapore math pedagogy with h = A sin(Bt + C) + D notation', () => {
+  it('encodes Socratic Gemini Coach pedagogy with Stay-Put guardrail and h = A sin(Bt + C) + D notation', () => {
+    expect(TUTOR_SYSTEM_INSTRUCTION).toContain('Gemini Coach');
+    expect(TUTOR_SYSTEM_INSTRUCTION).toContain("STAY ON THE STUDENT'S CURRENT TAB & STAGE");
+    expect(TUTOR_SYSTEM_INSTRUCTION).toContain('Stage 1 (predict)');
+    expect(TUTOR_SYSTEM_INSTRUCTION).toContain('Test It Live');
     expect(TUTOR_SYSTEM_INSTRUCTION).toContain('Experience before explanation');
     expect(TUTOR_SYSTEM_INSTRUCTION).toContain('Singapore');
     expect(TUTOR_SYSTEM_INSTRUCTION).toContain('NEVER lecture');
