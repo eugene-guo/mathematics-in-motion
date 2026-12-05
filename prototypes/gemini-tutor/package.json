@@ -1,0 +1,35 @@
+{
+  "name": "@math-in-motion/gemini-tutor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "build:client": "esbuild client/liveAudioClient.ts --bundle --platform=browser --format=esm --target=es2022 --minify --sourcemap --outfile=public/liveAudioClient.js && esbuild client/pcmCaptureWorklet.ts --bundle --platform=browser --format=esm --target=es2022 --minify --outfile=public/pcmCaptureWorklet.js && esbuild client/harness.ts --bundle --platform=browser --format=esm --target=es2022 --minify --sourcemap --outfile=public/harness.js",
+    "build:server": "tsc -p tsconfig.json",
+    "build": "npm run build:server && npm run build:client",
+    "start": "node dist/prototypes/gemini-tutor/server/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "ws": "^8.18.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.13.0",
+    "@types/supertest": "^6.0.2",
+    "@types/ws": "^8.18.0",
+    "esbuild": "^0.25.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
+  }
+}
