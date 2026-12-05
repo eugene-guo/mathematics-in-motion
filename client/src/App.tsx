@@ -33,6 +33,8 @@ import { AngularHudOverlay } from './components/AngularHudOverlay';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ReflectView } from './components/ReflectView';
 import { TutorDock } from './components/TutorDock';
+import { RecordedCoachDock } from './components/RecordedCoachDock';
+import { RECORDED_COACH } from './copyMode';
 import { FlightModule, BounceModule, SoundModule } from './modules';
 import type { GeminiLiveAudioClient } from './ai/liveAudioClient';
 
@@ -65,8 +67,18 @@ const VALID_LAYERS = new Set<keyof VisualState['layers']>([
   'showBaselineGhostOverlay',
 ]);
 
+// '' for the full version; '/builds/mathematics-in-motion/app' for the keyless copy.
+const ROUTE_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function stripRouteBase(pathname: string): string {
+  if (ROUTE_BASE && pathname.startsWith(ROUTE_BASE)) {
+    return pathname.slice(ROUTE_BASE.length) || '/';
+  }
+  return pathname;
+}
+
 function parseRoute(pathname: string): { module: ExperimentModuleId; stage: LearningStage } {
-  const segments = pathname
+  const segments = stripRouteBase(pathname)
     .toLowerCase()
     .split('/')
     .map((s) => s.trim())
@@ -95,9 +107,9 @@ function parseRoute(pathname: string): { module: ExperimentModuleId; stage: Lear
 function buildRoutePath(module: ExperimentModuleId, stage: LearningStage): string {
   if (module === 'rotation') {
     const idx = STAGE_ORDER.indexOf(stage);
-    return `/rotation/${idx >= 0 ? idx + 1 : 1}`;
+    return `${ROUTE_BASE}/rotation/${idx >= 0 ? idx + 1 : 1}`;
   }
-  return `/${module}`;
+  return `${ROUTE_BASE}/${module}`;
 }
 
 export const App: React.FC = () => {
@@ -282,6 +294,8 @@ export const App: React.FC = () => {
 
   // One-time Camera + Mic permission pre-warm on app load (green LED stays OFF until needed)
   useEffect(() => {
+    // The keyless copy asks for the camera or microphone only when a stage needs it.
+    if (RECORDED_COACH) return;
     let cancelled = false;
     const prewarmMediaPermissions = async () => {
       try {
@@ -834,19 +848,30 @@ export const App: React.FC = () => {
       </main>
 
       {/* Always-Open Co-Present Gemini Companion Sidebar (Flex Sibling — Zero Overlap!) */}
-      <TutorDock
-        open={tutorOpen}
-        currentStage={visualState.stage}
-        onToggleOpen={() => setTutorOpen((o) => !o)}
-        api={appControlApi}
-        liveClientRef={liveClientRef}
-        masteredCount={masteredCount}
-        totalObjectives={CONCEPT_OBJECTIVES.length}
-        pendingPrompt={pendingPrompt}
-        onConsumePendingPrompt={() => setPendingPrompt(null)}
-        onMergeAssessments={mergeAssessments}
-        onToolToast={showToolToast}
-      />
+      {RECORDED_COACH ? (
+        <RecordedCoachDock
+          open={tutorOpen}
+          currentStage={visualState.stage}
+          activeModule={activeModule}
+          onToggleOpen={() => setTutorOpen((o) => !o)}
+          api={appControlApi}
+          onToolToast={showToolToast}
+        />
+      ) : (
+        <TutorDock
+          open={tutorOpen}
+          currentStage={visualState.stage}
+          onToggleOpen={() => setTutorOpen((o) => !o)}
+          api={appControlApi}
+          liveClientRef={liveClientRef}
+          masteredCount={masteredCount}
+          totalObjectives={CONCEPT_OBJECTIVES.length}
+          pendingPrompt={pendingPrompt}
+          onConsumePendingPrompt={() => setPendingPrompt(null)}
+          onMergeAssessments={mergeAssessments}
+          onToolToast={showToolToast}
+        />
+      )}
       </div>
     </div>
   );

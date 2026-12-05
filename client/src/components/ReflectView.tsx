@@ -8,6 +8,7 @@ import type {
   VisualState,
 } from '../../../shared/contracts';
 import { getEffectiveModel } from '../data/demoTrials';
+import { RECORDED_COACH } from '../copyMode';
 
 interface ReflectViewProps {
   trial: CapturedTrial;
@@ -191,23 +192,25 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
               className="w-full bg-[#FBF9F4]/80 rounded-xl border border-[#181613]/14 focus:border-[#0D8A65] outline-none p-4 text-[16px] leading-relaxed text-[#181613] placeholder:text-[#2D2924]/50 resize-none transition"
             />
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                onClick={handleShareWithCoach}
-                className="px-5 py-2.5 rounded-full text-[14px] font-bold bg-[#181613] hover:bg-[#0D8A65] text-[#F7F3EA] transition flex items-center gap-2 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                {shared ? 'Shared with Gemini Coach ✓' : 'Share with Gemini Coach →'}
-              </button>
+            {!RECORDED_COACH && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  onClick={handleShareWithCoach}
+                  className="px-5 py-2.5 rounded-full text-[14px] font-bold bg-[#181613] hover:bg-[#0D8A65] text-[#F7F3EA] transition flex items-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  {shared ? 'Shared with Gemini Coach ✓' : 'Share with Gemini Coach →'}
+                </button>
 
-              <button
-                onClick={onOpenTutor}
-                className="px-4 py-2.5 rounded-full text-[13.5px] font-bold border border-[#E63B2E]/40 text-[#E63B2E] hover:bg-[#E63B2E]/8 transition flex items-center gap-2 cursor-pointer"
-              >
-                <Mic className="w-4 h-4" />
-                Hold [Space] to talk it through
-              </button>
-            </div>
+                <button
+                  onClick={onOpenTutor}
+                  className="px-4 py-2.5 rounded-full text-[13.5px] font-bold border border-[#E63B2E]/40 text-[#E63B2E] hover:bg-[#E63B2E]/8 transition flex items-center gap-2 cursor-pointer"
+                >
+                  <Mic className="w-4 h-4" />
+                  Hold [Space] to talk it through
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

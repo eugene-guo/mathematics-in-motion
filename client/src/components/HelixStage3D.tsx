@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { CapturedTrial, VisualState } from '../../../shared/contracts';
 import type { VisualThemeMode } from './MotionStage2D';
 import { evaluateMotionAtTime, getEffectiveModel, getEqualTimeStrobeDots } from '../data/demoTrials';
+import { RECORDED_COACH } from '../copyMode';
 
 interface HelixStage3DProps {
   trial: CapturedTrial;
@@ -426,7 +427,9 @@ export const HelixStage3D: React.FC<HelixStage3DProps> = ({
           change the wave and period T?
         </p>
         <p className="mt-1 text-[13px] font-bold text-[#E63B2E]">
-          Hold [Space] to explain your thinking to Gemini Coach →
+          {RECORDED_COACH
+            ? 'Ask Gemini Coach on the right to hear its recorded answer →'
+            : 'Hold [Space] to explain your thinking to Gemini Coach →'}
         </p>
       </div>
     </div>

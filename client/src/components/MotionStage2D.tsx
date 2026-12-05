@@ -9,6 +9,7 @@ import {
   getEffectiveModel,
   getEqualTimeStrobeDots,
 } from '../data/demoTrials';
+import { RECORDED_COACH } from '../copyMode';
 
 export type VisualThemeMode = 'geometry' | 'ferris';
 
@@ -1048,7 +1049,13 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         const coachPromptY = 29 + shownLines.length * 20 + 2;
         ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
         ctx.fillStyle = RISO.vermilion;
-        ctx.fillText('Hold [Space] to explain your thinking to Gemini Coach →', 37, coachPromptY);
+        ctx.fillText(
+          RECORDED_COACH
+            ? 'Ask Gemini Coach on the right to hear its recorded answer →'
+            : 'Hold [Space] to explain your thinking to Gemini Coach →',
+          37,
+          coachPromptY,
+        );
         ctx.restore();
       }
 

@@ -24,6 +24,7 @@ import {
 import { buildCapturedTrialFromPoints } from '../engine/mathEngine';
 import { DEMO_TRIAL_SPECS, type DemoTrialPresetId } from '../engine/demoTrials';
 import { MotionStage2D, type VisualThemeMode } from './MotionStage2D';
+import { RECORDED_COACH } from '../copyMode';
 
 interface CaptureStage2Props {
   trial: CapturedTrial;
@@ -217,18 +218,20 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
                       strobeIntervalSec: 1 / 12,
                     });
                     onTrialCapturedRef.current(captured);
-                    fetch('/api/debug/capture', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        pointsCount: pts.length,
-                        validCount,
-                        durationSec: captured.durationSec,
-                        circleFit: captured.circleFit,
-                        fittedModel: captured.fittedModel,
-                        sampleHead: captured.samples.slice(0, 6),
-                      }),
-                    }).catch(() => {});
+                    if (!RECORDED_COACH) {
+                      fetch('/api/debug/capture', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          pointsCount: pts.length,
+                          validCount,
+                          durationSec: captured.durationSec,
+                          circleFit: captured.circleFit,
+                          fittedModel: captured.fittedModel,
+                          sampleHead: captured.samples.slice(0, 6),
+                        }),
+                      }).catch(() => {});
+                    }
                     setCaptureStatus(
                       `Captured! Pratt circle fit ${(captured.circleFit.quality * 100).toFixed(0)}%, R² = ${(captured.fittedModel.rSquared ?? 0).toFixed(3)}, T = ${captured.fittedModel.period.toFixed(2)}s`
                     );
