@@ -19,3 +19,6 @@ build/
 
 # Git worktrees for parallel swarm workers
 .worktrees/
+
+# Local-only debug capture telemetry from the dev server
+.debug/

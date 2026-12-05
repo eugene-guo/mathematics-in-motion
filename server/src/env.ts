@@ -58,6 +58,8 @@ export interface TutorServerConfig {
   textTutorModel: string;
   corsOrigin: string;
   clientDistDir: string;
+  /** Local-only debug sink file, kept inside the repo (gitignored), never in a shared temp folder. */
+  debugCapturePath: string;
   ephemeralTokenTtlMinutes: number;
   ephemeralNewSessionTtlSeconds: number;
 }
@@ -93,6 +95,7 @@ export function getServerConfig(): TutorServerConfig {
     textTutorModel: process.env.GEMINI_TEXT_MODEL?.trim() || 'gemini-4-hydrogen',
     corsOrigin: process.env.CORS_ORIGIN?.trim() || '*',
     clientDistDir: resolveClientDistDir(),
+    debugCapturePath: path.join(repoRoot, '.debug', 'last-capture-telemetry.json'),
     ephemeralTokenTtlMinutes: Number(process.env.LIVE_TOKEN_TTL_MINUTES) || 30,
     ephemeralNewSessionTtlSeconds: Number(process.env.LIVE_NEW_SESSION_TTL_SECONDS) || 120,
   };

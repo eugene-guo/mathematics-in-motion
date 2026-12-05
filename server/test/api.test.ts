@@ -4,6 +4,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { getServerConfig, resolveRepoRoot } from '../src/env.js';
 import { buildLiveConnectConfig, translateLiveServerMessage } from '../src/liveTransport.js';
 import { TUTOR_SYSTEM_INSTRUCTION } from '../src/tutorConfig.js';
 import { makeSampleContext } from './fixtures.js';
@@ -102,6 +103,30 @@ describe('Express API, security hardening, and static serving', () => {
       });
     expect(assessRes.status).toBe(200);
     expect(assessRes.body.detectedMisconceptions[0].id).toBe('misc_b_amplitude');
+  });
+
+  it('POST /api/debug/capture writes to its configured file in development and is off in production', async () => {
+    expect(getServerConfig().debugCapturePath).toBe(
+      path.join(resolveRepoRoot(), '.debug', 'last-capture-telemetry.json'),
+    );
+
+    const target = path.join(tmpClientDir, 'debug', 'last-capture-telemetry.json');
+    const app = createApp({ clientDistDir: tmpClientDir, debugCapturePath: target });
+
+    const devRes = await request(app).post('/api/debug/capture').send({ fps: 30 });
+    expect(devRes.status).toBe(200);
+    expect(JSON.parse(fs.readFileSync(target, 'utf8')).fps).toBe(30);
+    fs.rmSync(target, { force: true });
+
+    const originalEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const prodRes = await request(app).post('/api/debug/capture').send({ fps: 30 });
+      expect(prodRes.status).toBe(404);
+      expect(fs.existsSync(target)).toBe(false);
+    } finally {
+      process.env.NODE_ENV = originalEnv;
+    }
   });
 
   it('buildLiveConnectConfig locks immutable systemInstruction (no prompt injection) and all 12 tools', () => {

@@ -60,11 +60,13 @@ function formatServerError(err: unknown): { details?: string } {
 
 export interface CreateAppOptions {
   clientDistDir?: string;
+  debugCapturePath?: string;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
   const cfg = getServerConfig();
   const clientDistDir = options.clientDistDir ?? cfg.clientDistDir;
+  const debugCapturePath = options.debugCapturePath ?? cfg.debugCapturePath;
   const app = express();
 
   app.disable('x-powered-by');
@@ -240,8 +242,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     }
 
     try {
-      const telemetryPath =
-        '/Users/eugeneguoyoujun/.gemini/antigravity/brain/2aedc93b-ea20-4db2-934b-977e47390dc9/scratch/last-capture-telemetry.json';
+      const telemetryPath = debugCapturePath;
       fs.mkdirSync(path.dirname(telemetryPath), { recursive: true });
       const payload = {
         receivedAtIso: new Date().toISOString(),
