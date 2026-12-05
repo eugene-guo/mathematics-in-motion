@@ -196,6 +196,38 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     ctx.fillStyle = '#2D2924';
     ctx.fillText('1 rev', padL + plotW * 0.5, padT - 12);
 
+    // Quarter-turn Mid / Max / Min anchor dots across 2 full rotations (students think through how to connect them!)
+    const anchors: Array<{ tNorm: number; yNorm: number; label?: string }> = [
+      { tNorm: 0, yNorm: 0, label: 'Mid' },
+      { tNorm: 0.125, yNorm: 1, label: 'Max' },
+      { tNorm: 0.25, yNorm: 0, label: 'Mid' },
+      { tNorm: 0.375, yNorm: -1, label: 'Min' },
+      { tNorm: 0.5, yNorm: 0, label: 'Mid' },
+      { tNorm: 0.625, yNorm: 1 },
+      { tNorm: 0.75, yNorm: 0 },
+      { tNorm: 0.875, yNorm: -1 },
+      { tNorm: 1.0, yNorm: 0 },
+    ];
+    anchors.forEach((a) => {
+      const ax = padL + a.tNorm * plotW;
+      const ay = midY - a.yNorm * (plotH * 0.36);
+      ctx.fillStyle = '#D98A00';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#181613';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (a.label) {
+        ctx.fillStyle = '#181613';
+        ctx.font = '700 12.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        const labelOffset = a.yNorm > 0 ? -14 : a.yNorm < 0 ? 22 : -14;
+        ctx.fillText(a.label, ax + (a.tNorm === 0 ? 14 : 0), ay + labelOffset);
+      }
+    });
+
     // Student prediction curve in bold Riso Vermilion ink
     if (points.length > 1) {
       ctx.save();
@@ -214,9 +246,13 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
       ctx.restore();
     } else {
       ctx.fillStyle = '#2D2924';
-      ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Draw your predicted height curve h across the paper', padL + plotW / 2, midY - 22);
+      ctx.fillText(
+        'Sketch how height h connects Mid → Max → Mid → Min',
+        padL + plotW / 2,
+        padT + plotH * 0.96
+      );
     }
 
     ctx.restore();
@@ -274,26 +310,6 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
     onChangePoints(prev);
   };
 
-  const loadSamplePrediction = (kind: 'zigzag' | 'curved') => {
-    setHistory((h) => [...h.slice(-10), points]);
-    const pts: StudentPredictionPoint[] = [];
-    const N = 80;
-    for (let i = 0; i <= N; i++) {
-      const tNorm = i / N;
-      let yNorm = 0;
-      if (kind === 'zigzag') {
-        const phase = (tNorm * 2) % 1;
-        if (phase < 0.25) yNorm = phase * 4;
-        else if (phase < 0.75) yNorm = 1 - (phase - 0.25) * 4;
-        else yNorm = -1 + (phase - 0.75) * 4;
-      } else {
-        yNorm = Math.sin(tNorm * 4 * Math.PI);
-      }
-      pts.push({ tNorm, yNorm });
-    }
-    onChangePoints(pts);
-  };
-
   return (
     <div className="h-full w-full grid grid-cols-1 lg:grid-cols-12 atelier-paper">
       {/* Left 5 cols: Bold High-Contrast Editorial Question & Orbit Reference */}
@@ -342,33 +358,23 @@ export const PredictCanvas: React.FC<PredictCanvasProps> = ({
 
           <div className="flex items-center gap-4 text-[15px]">
             <button
-              onClick={() => loadSamplePrediction('zigzag')}
-              className="font-semibold text-[#2D2924] hover:text-[#181613] transition cursor-pointer"
-            >
-              Try Zigzag
-            </button>
-            <button
-              onClick={() => loadSamplePrediction('curved')}
-              className="font-semibold text-[#2D2924] hover:text-[#181613] transition cursor-pointer"
-            >
-              Try Wave
-            </button>
-            <button
               onClick={handleUndo}
-              className="text-[#2D2924] hover:text-[#181613] transition cursor-pointer"
+              className="text-[#2D2924] hover:text-[#181613] transition cursor-pointer flex items-center gap-1 font-semibold"
               title="Undo"
             >
               <Undo2 className="w-4 h-4" />
+              <span>Undo</span>
             </button>
             <button
               onClick={() => {
                 setHistory((h) => [...h.slice(-10), points]);
                 onChangePoints([]);
               }}
-              className="text-[#2D2924] hover:text-[#E63B2E] transition cursor-pointer"
+              className="text-[#2D2924] hover:text-[#E63B2E] transition cursor-pointer flex items-center gap-1 font-semibold"
               title="Clear sketch"
             >
               <Eraser className="w-4 h-4" />
+              <span>Clear</span>
             </button>
 
             <span className="h-4 w-px bg-[#181613]/20" />

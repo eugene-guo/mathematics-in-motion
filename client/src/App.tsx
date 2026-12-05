@@ -71,19 +71,7 @@ export const App: React.FC = () => {
   const [visualState, setVisualState] = useState<VisualState>(() =>
     getVisualStateForStage('construct')
   );
-  const [studentPrediction, setStudentPrediction] = useState<StudentPredictionPoint[]>(() => {
-    const pts: StudentPredictionPoint[] = [];
-    for (let i = 0; i <= 80; i++) {
-      const tNorm = i / 80;
-      const phase = (tNorm * 2) % 1;
-      let yNorm = 0;
-      if (phase < 0.25) yNorm = phase * 4;
-      else if (phase < 0.75) yNorm = 1 - (phase - 0.25) * 4;
-      else yNorm = -1 + (phase - 0.75) * 4;
-      pts.push({ tNorm, yNorm });
-    }
-    return pts;
-  });
+  const [studentPrediction, setStudentPrediction] = useState<StudentPredictionPoint[]>([]);
   const [assessments, setAssessments] = useState<Record<ConceptObjectiveId, ObjectiveAssessment>>(
     createInitialAssessments
   );

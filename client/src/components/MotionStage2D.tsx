@@ -253,7 +253,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         ctx.restore();
       }
 
-      if (mode === 'ferris' && vs.layers.showTrajectory) {
+      const isLanyardCapture = vs.stage === 'capture';
+      const showFerris = mode === 'ferris' && !isLanyardCapture;
+
+      if (showFerris && vs.layers.showTrajectory) {
         // Ground datum line anchored neatly beneath the wheel (y = C - A - margin)
         const groundPy = yToPx(eff.verticalShift - eff.amplitude) + 20;
         const legSpan = Math.max(26, orbitRadiusPx * 0.62 * xScaleFactor);
@@ -461,9 +464,55 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
         });
       }
 
-      // Hero Vermilion Capsule (Ferris mode) or Luminous Vermilion Ball (Geometry mode)
+      // Hero Vermilion Capsule (Ferris mode), Tracked Netted Ball on Lanyard (Stage 2), or Ball (Geometry)
       ctx.save();
-      if (mode === 'ferris') {
+      if (isLanyardCapture) {
+        // Center hand-pivot ring
+        ctx.fillStyle = RISO.paper;
+        ctx.strokeStyle = RISO.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(circleCx, circleCenterPy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sleek lanyard tether line from pivot to netted ball
+        ctx.strokeStyle = '#2D2924';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(circleCx, circleCenterPy);
+        ctx.lineTo(ballX, ballY);
+        ctx.stroke();
+
+        // Netted ball body + subtle mesh cross-hatch + red optical crosshair reticle
+        ctx.fillStyle = '#0D8A65';
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#181613';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ballX - 7, ballY - 6);
+        ctx.lineTo(ballX + 7, ballY + 6);
+        ctx.moveTo(ballX + 7, ballY - 6);
+        ctx.lineTo(ballX - 7, ballY + 6);
+        ctx.stroke();
+
+        // Red optical crosshair reticle
+        ctx.strokeStyle = RISO.vermilion;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 17, 0, Math.PI * 2);
+        ctx.moveTo(ballX - 22, ballY);
+        ctx.lineTo(ballX - 13, ballY);
+        ctx.moveTo(ballX + 13, ballY);
+        ctx.lineTo(ballX + 22, ballY);
+        ctx.moveTo(ballX, ballY - 22);
+        ctx.lineTo(ballX, ballY - 13);
+        ctx.moveTo(ballX, ballY + 13);
+        ctx.lineTo(ballX, ballY + 22);
+        ctx.stroke();
+      } else if (showFerris) {
         // Subtle warm halo
         ctx.fillStyle = 'rgba(230, 59, 46, 0.14)';
         ctx.beginPath();
@@ -503,13 +552,15 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
       ctx.font = '700 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
-        edgeCollapse > 0.5
-          ? 'EDGE-ON VIEW · 1D VERTICAL'
-          : mode === 'ferris'
-            ? 'SINGAPORE FLYER MODEL · EQUAL Δt'
-            : 'CIRCULAR ORBIT · EQUAL Δt',
+        isLanyardCapture
+          ? 'TRACKED NETTED BALL ON LANYARD · EQUAL Δt'
+          : edgeCollapse > 0.5
+            ? 'EDGE-ON VIEW · 1D VERTICAL'
+            : showFerris
+              ? 'SINGAPORE FLYER MODEL · EQUAL Δt'
+              : 'CIRCULAR ORBIT · EQUAL Δt',
         circleCx,
-        Math.min(safeBottom + 28, circleCenterPy + orbitRadiusPx + (mode === 'ferris' ? 42 : 34))
+        Math.min(safeBottom + 28, circleCenterPy + orbitRadiusPx + (showFerris ? 42 : 34))
       );
 
       // ──────────────────────────────────────────────────────────────────
@@ -769,25 +820,28 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
           ctx.restore();
         }
 
-        // Signature Stage 5 Unspooling Choreography (zero permanent horizontal orange clutter!)
+        // Signature Stage 5 Two-Phase Unspooling Choreography:
+        // Phase 1 (0.00 -> 0.55): strobe dots glide smoothly to 100% exact final targetX
+        // Phase 2 (0.55 -> 1.00): emerald curve threads dead-center through the landed dots
         if (vs.layers.showStrobeDots) {
+          const dotGlide = Math.min(1, unspool / 0.55);
+          const eased = 1 - Math.pow(1 - dotGlide, 3);
           strobeDots.forEach((d) => {
             const targetX = tToGraphX(d.t);
             const dotY = yToPx(d.y);
-            const eased = 1 - Math.pow(1 - unspool, 3);
             const currentX = axisX + (targetX - axisX) * eased;
 
             const isPastPlayhead = d.t <= vs.currentTimeSec + 0.02;
-            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.45)';
+            ctx.fillStyle = isPastPlayhead ? RISO.ochre : 'rgba(217, 138, 0, 0.48)';
             ctx.beginPath();
-            ctx.arc(currentX, dotY, isPastPlayhead ? 4.2 : 3.1, 0, Math.PI * 2);
+            ctx.arc(currentX, dotY, isPastPlayhead ? 4.4 : 3.2, 0, Math.PI * 2);
             ctx.fill();
           });
         }
 
-        // Riso Emerald Fitted / Simulated Sine Curve
+        // Riso Emerald Curve (threads through landed dots during Phase 2: 0.55 -> 1.00)
         if (vs.layers.showSineCurve) {
-          const curveReveal = Math.max(0, Math.min(1, (unspool - 0.35) / 0.65));
+          const curveReveal = Math.max(0, Math.min(1, (unspool - 0.55) / 0.45));
           if (curveReveal > 0.01) {
             ctx.save();
             ctx.strokeStyle = RISO.emerald;
@@ -797,8 +851,10 @@ export const MotionStage2D: React.FC<MotionStage2DProps> = ({
             const maxStep = Math.floor(steps * curveReveal);
             for (let i = 0; i <= maxStep; i++) {
               const t = (i / steps) * safeDurationSec;
+              // In Stage 5 (construct) with measured data, thread directly through evaluateMotionAtTime so every dot is 0.0px dead-center!
+              const useExactMeasured = vs.stage === 'construct' && !eff.isSimulated;
               const yVal =
-                vs.layers.showFittedModel || eff.isSimulated
+                !useExactMeasured && (vs.layers.showFittedModel || eff.isSimulated)
                   ? eff.amplitude * Math.sin(eff.angularSpeed * t + eff.phase) + eff.verticalShift
                   : evaluateMotionAtTime(tr, vs, t).y;
               const px = tToGraphX(t);

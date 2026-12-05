@@ -137,7 +137,7 @@ export function getVisualStateForStage(stage: LearningStage, prev?: VisualState)
       baseLayers.showFittedModel = true;
       baseLayers.showStudentPrediction = true;
       baseLayers.showAngularGauge = true;
-      unspoolProgress = prev?.stage === 'construct' ? prev.unspoolProgress : 0.72;
+      unspoolProgress = prev?.stage === 'construct' ? prev.unspoolProgress : 1;
       break;
     case 'explain':
       perspective = '2d-front';

@@ -326,19 +326,8 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
 
   return (
     <div className="relative w-full h-full flex flex-col atelier-paper">
-      {/* Borderless Editorial Mode Switcher (top-left) */}
+      {/* Borderless Editorial Mode Switcher (Live Webcam FIRST on left!) */}
       <div className="absolute top-4 left-6 z-20 flex items-center gap-4 text-[14px]">
-        <button
-          onClick={() => setMode('demo')}
-          className={`pb-0.5 transition cursor-pointer ${
-            mode === 'demo'
-              ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
-              : 'font-semibold text-[#2D2924] hover:text-[#181613]'
-          }`}
-        >
-          Demo Trials
-        </button>
-        <span className="text-[#181613]/25">/</span>
         <button
           onClick={() => setMode('webcam')}
           className={`pb-0.5 flex items-center gap-1.5 transition cursor-pointer ${
@@ -349,6 +338,17 @@ export const CaptureStage2: React.FC<CaptureStage2Props> = ({
         >
           <Camera className="w-4 h-4" />
           Live Webcam (Netted Ball)
+        </button>
+        <span className="text-[#181613]/25">/</span>
+        <button
+          onClick={() => setMode('demo')}
+          className={`pb-0.5 transition cursor-pointer ${
+            mode === 'demo'
+              ? 'font-bold text-[#181613] border-b-2 border-[#181613]'
+              : 'font-semibold text-[#2D2924] hover:text-[#181613]'
+          }`}
+        >
+          Demo Trials
         </button>
       </div>
 
