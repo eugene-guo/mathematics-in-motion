@@ -483,7 +483,7 @@ export const TutorDock: React.FC<TutorDockProps> = ({
 
           <div className="leading-tight">
             <div className="font-serif-editorial text-[24px] text-[#181613] leading-none">
-              Gemini <em className="italic text-[#E63B2E]">Companion</em>
+              Gemini <em className="italic text-[#E63B2E]">Coach</em>
             </div>
             <div className="mt-1 font-mono text-[11.5px] font-bold text-[#2D2924] flex items-center gap-2">
               <span className={serverMode === 'live' ? 'text-[#0D8A65]' : 'text-[#D98A00]'}>

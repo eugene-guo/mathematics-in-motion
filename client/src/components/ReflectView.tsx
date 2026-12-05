@@ -164,7 +164,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
                 Live Voice Check-In
               </div>
               <h2 className="mt-1 font-serif-editorial text-[26px] leading-tight text-[#181613]">
-                Reflect with <em className="italic text-[#E63B2E]">Gemini</em>
+                Reflect with <em className="italic text-[#E63B2E]">Gemini Coach</em>
               </h2>
               <p className="mt-2 text-[12.5px] leading-relaxed text-[#2D2924]">
                 Explain your discoveries in your own words. Select a prompt below or start a live
@@ -214,7 +214,7 @@ export const ReflectView: React.FC<ReflectViewProps> = ({
                 className="w-full py-2.5 rounded-full text-[12px] font-semibold bg-[#181613] hover:bg-[#E63B2E] text-[#F7F3EA] transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Mic className="w-3.5 h-3.5" />
-                Start Voice Reflection with Gemini
+                Start Voice Reflection with Gemini Coach
               </button>
               <button
                 onClick={() => onJumpToStage('experiment')}
